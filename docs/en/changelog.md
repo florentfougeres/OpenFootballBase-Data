@@ -4,6 +4,13 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.27.0 — 2026-11-30
+- **95 more 2025/26 squads** in championships outside the main coverage (read stopped after 547 clubs): 10,551 → 10,645 club-seasons with a squad. Their players went through identification, career and enrichment passes: players in squads with a Wikidata identifier 65,862 → 67,842.
+- A player whose Wikipedia link redirects to their club no longer takes the club's identifier (and is no longer removed from the squad as a "non-player").
+- **Results read from Wikipedia for 14 more championships** (second divisions of England, France, Germany, Spain and Italy, Austria, Greece, Saudi Arabia, Algeria, Egypt, South Africa, China, Japan, Kazakhstan), for the current season and the previous one. Scored matches: 160,015 → 164,501.
+- **Bundesliga: matches of 1. FC Köln and Borussia Mönchengladbach have their scores again**: team codes with accents (KÖL, MÖN) were ignored. The same fix completes the Süper Lig.
+- A play-off table no longer replaces the regular-season score of the same fixture; a results table filled on both sides is refused; a match is not created when one with an unrecognised club name may already be it.
+
 ## Data 1.26.1 — 2026-11-30
 - **Players of the new squads are now identified**: the identification, career and enrichment passes that Data 1.26.0 lacked have run. Players in squads with a Wikidata identifier: 61,128 → 65,862.
 - **Birth dates**: 63,002 → 67,797. **Career lines**: 485,815 → 509,666. **Season statistics lines**: 911,657 → 948,027. **National team lines**: 90,858 → 96,723. **Transfermarkt / FBref identifiers**: 61,745 → 66,293.

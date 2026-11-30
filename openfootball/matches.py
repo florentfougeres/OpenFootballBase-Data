@@ -223,6 +223,7 @@ CLUB_ALIASES: dict[str, str] = {
     "Gallos Blancos": "Querétaro F.C.", "Monarcas Morelia": "Atlético Morelia", "SBV Excelsior": "Excelsior Rotterdam", "PSV": "PSV Eindhoven",
     "NEC": "NEC Nijmegen", "AVS": "AVS Futebol SAD", "CSKA Moskva": "PFC CSKA Moscow", "Zenit St. Petersburg": "FC Zenit Saint Petersburg",
     "Dinamo Kiev": "FC Dynamo Kyiv", "Spartak Moskva": "FC Spartak Moscow", "Lokomotiv Moskva": "FC Lokomotiv Moscow", "FC Steaua Bucureşti": "FCSB",
+    "Tobyl Kostanay": "FC Tobol", "Elimai": "FC Yelimay", "FC Elimai": "FC Yelimay", "Amedspor": "Amed S.F.K.",
 }
 
 

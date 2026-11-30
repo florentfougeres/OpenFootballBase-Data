@@ -456,3 +456,16 @@ def test_a_missing_score_is_filled_from_another_reading_of_the_same_source_but_a
     got = [Match("Galatasaray", "Besiktas JK", day=date(2018, 5, 31), ft=(5, 0)), Match("Besiktas JK", "Galatasaray", day=date(2018, 6, 7), ft=(0, 9))]
     assert complete_scores(c, "TUR-SL", "2017/18", got) == 1
     assert c.execute("SELECT id, ft_home, ft_away FROM match ORDER BY id").fetchall() == [(1, 5, 0), (2, 3, 3)]
+
+
+def test_a_person_whose_link_redirects_to_the_club_keeps_the_squad_row_without_the_club_qid():
+    from openfootball.reconcile import detach_club_redirects, remove_non_players
+    c = _db()
+    for pid, name in ((30, "Ethan Cox"), (31, "Galatasaray SK")):
+        c.execute("INSERT INTO player (id, name, link_lang, link_title) VALUES (?, ?, 'en', ?)", [pid, name, name + " page"])
+        c.execute("INSERT INTO player_club_season (id, player_id, club_season_id, confidence, source, stint) VALUES (?, ?, 1, 'attested', 'wikipedia_season', 'full')", [pid, pid])
+    c.execute("INSERT INTO player_wikidata (player_id, qid) VALUES (30, 'Q495299')")
+    assert detach_club_redirects(c) == 1
+    remove_non_players(c)
+    assert c.execute("SELECT count(*) FROM player_wikidata WHERE player_id = 30").fetchone() == (0,)
+    assert c.execute("SELECT count(*) FROM player_club_season WHERE player_id = 30").fetchone() == (1,)

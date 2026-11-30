@@ -30,7 +30,7 @@ from openfootball.reconstruct import reconstruct, reconstruct_from_careers
 from openfootball.stats import COUNTRIES, StatsClient, clean_implausible_apps, clean_implausible_goals, import_stats, select_active_players, select_all_players, select_players, select_without_stats
 from openfootball.transfers import mark_moves_from_careers, apply_transfers, drop_stale_current_rows, drop_summer_departures, drop_unlisted_departures
 from openfootball.reconcile import (apply_player_aliases, clean_player_names, drop_impossible_births, merge_split_players, remove_orphan_players, merge_squad_duplicates, normalize_player_names, reconcile_by_infobox, reconcile_by_name,
-                                    reconcile_by_wikidata, reconcile_players, remove_non_players, purge_misplaced_squads, split_implausible_stays)
+                                    reconcile_by_wikidata, reconcile_players, detach_club_redirects, remove_non_players, purge_misplaced_squads, split_implausible_stays)
 from openfootball.export import export_all, pack, verify_continuity
 from openfootball.scopes import load_scopes
 from openfootball.store import FreezeRefused, SeasonFrozen, freeze
@@ -471,6 +471,9 @@ def reconcile_cmd(args: argparse.Namespace) -> int:
     if renamed:
         print(f"{renamed} noms de joueurs complétés d'après le titre de leur page (« Lloris » -> « Hugo Lloris »)")
     purge_misplaced_squads(con)
+    redirected = detach_club_redirects(con)
+    if redirected:
+        print(f"{redirected} joueurs détachés d'un lien qui redirigeait vers leur club")
     fake = remove_non_players(con)
     if fake:
         print(f"{fake} faux joueurs retirés (date, valeur de tableau, club, fédération ou code pays lu comme un nom)")
@@ -533,6 +536,8 @@ def reconcile_cmd(args: argparse.Namespace) -> int:
     split = split_implausible_stays(con)                  # en dernier : une fusion peut réunir un séjour et un homonyme impossible
     if split.merged:
         print(f"{split.merged} lignes d'effectif détachées d'un homonyme impossible après les fusions")
+    detach_club_redirects(con)                            # la résolution des liens vient de leur redonner le QID du club
+    remove_non_players(con)
     births = drop_impossible_births(con)
     if births:
         print(f"{births} dates de naissance impossibles effacées (homonyme historique ou erreur Wikidata)")
@@ -756,10 +761,13 @@ def matches_cmd(args: argparse.Namespace) -> int:
         done |= import_txt_repos(con, client, already=set(done))
         langs = ("en", "fr", "es")
         # saisons passées d'abord, depuis le cache (elles ne changent plus) : clients créés AVANT le mode « frais », qui est lu à la création
-        past = {k: v for k, v in WIKI_LEAGUES.items() if k in ("ENG-PL", "ITA-SA", "DEU-BL", "ESP-LL", "FRA-L1")}
+        big = ("ENG-PL", "ITA-SA", "DEU-BL", "ESP-LL", "FRA-L1")
         os.environ.pop("OPENFOOTBALL_FRESH", None)
-        import_wikipedia_results(con, {l: WikipediaClient(f"cache/wikipedia_results_{l}", lang=l) for l in langs}, leagues=past,
+        past_wps = {l: WikipediaClient(f"cache/wikipedia_results_{l}", lang=l) for l in langs}
+        import_wikipedia_results(con, past_wps, leagues={k: WIKI_LEAGUES[k] for k in big},
                                  years=list(range(max(args.since, 2010), current_start_year())))      # les cinq premières divisions : seconde source, trous comblés, désaccords signalés
+        import_wikipedia_results(con, past_wps, leagues={k: v for k, v in WIKI_LEAGUES.items() if k not in big},
+                                 years=[current_start_year() - 1])                                    # les autres : la saison précédente seulement (OpenFootball s'arrête souvent avant la fin)
         os.environ["OPENFOOTBALL_FRESH"] = "1"                         # les pages de résultats changent chaque jour : toujours relues
         import_wikipedia_results(con, {l: WikipediaClient(f"cache/wikipedia_results_{l}", lang=l) for l in langs})        # saison en cours : complète OpenFootball (en retard)
         dropped = drop_cancelled_fixtures(con)

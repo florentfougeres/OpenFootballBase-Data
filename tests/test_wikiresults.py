@@ -128,3 +128,34 @@ def test_score_pour_un_match_a_venir_ou_invraisemblable_refuse(con):
     rep = apply_results(con, "ENG-PL", "2026/27", names, ms, "wikipedia:test", today=datetime.date(2026, 11, 18))
     assert (rep.updated, rep.inserted, len(rep.skipped)) == (1, 1, 2)                  # seul AVL–ARS 2-1 est pris ; ARS–AVL (à venir) et BOU–ARS 9-0 (invraisemblable) refusés
     assert con.execute("SELECT home_name, ft_home FROM match ORDER BY id").fetchall()[:2] == [("Arsenal FC", None), ("Aston Villa FC", 2)]      # 4-4 : créé (plausible)
+
+
+def test_codes_accentues_et_saison_reguliere_avant_phase_finale():
+    page = """|name_KÖL=[[1. FC Köln]]
+|name_MÖN=[[Borussia Mönchengladbach]]
+|match_KÖL_MÖN=[[Rhine derby|2–1]]
+|match_MÖN_KÖL=
+== Play-offs ==
+|match_KÖL_MÖN=0–3
+"""
+    names, ms = parse_matrix(page)
+    assert set(names) == {"KÖL", "MÖN"}
+    assert [(m.home, m.away, m.ft) for m in ms] == [("KÖL", "MÖN", (2, 1))]
+
+
+def test_plusieurs_noms_sur_une_ligne():
+    names, _ = parse_matrix("|team1=ANI|name_ANI=[[Albirex Niigata]]|team2=AFU|name_AFU={{nowrap|[[Avispa Fukuoka|Avispa]]}}\n|match_ANI_AFU=1–0\n")
+    assert names == {"ANI": ("Albirex Niigata", "Albirex Niigata"), "AFU": ("Avispa Fukuoka", "Avispa")}
+
+
+def test_pas_de_doublon_quand_un_club_du_match_existant_est_inconnu(con):
+    con.execute("INSERT INTO match (id, competition_code, season_label, home_name, away_name, home_club_id, away_club_id, source_ref) VALUES (1, 'ENG-PL', '2026/27', 'Arsenal', 'Inconnu', 1, NULL, 'x')")
+    names, ms = parse_matrix(PAGE)
+    apply_results(con, "ENG-PL", "2026/27", names, [m for m in ms if (m.home, m.away) == ("ARS", "AVL")], "wikipedia:test")
+    assert con.execute("SELECT count(*) FROM match").fetchone() == (1,)
+
+
+def test_tableau_en_miroir_refuse():
+    teams = [f"T{i}" for i in range(6)]
+    page = "".join(f"|name_{t}=[[{t}]]\n" for t in teams) + "".join(f"|match_{a}_{b}={1 + (a > b)}–{1 + (b > a)}\n" for a in teams for b in teams if a != b)
+    assert parse_matrix(page)[1] == []

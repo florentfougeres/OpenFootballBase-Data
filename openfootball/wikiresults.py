@@ -10,7 +10,7 @@ modèle « Sports table », avec la définition des équipes `name_<DOM> = [[Tit
 
 Le club d'une équipe est reconnu par le titre de sa page Wikipedia (le même que `club.wikipedia_title`), le nom affiché servant de secours.
 Trois formats de matrice : le modèle « Sports table » anglais (`match_`/`name_`), son équivalent espagnol « football results » (`partido_`/`nombre_`, Liga) et le
-tableau croisé français « Foot résultat » (Ligue 1). Les autres championnats n'ont pas de matrice : seuls ceux de `LEAGUES` sont lus.
+tableau croisé français « Foot résultat » (Ligue 1). Seuls les championnats de `LEAGUES`, dont la page porte une matrice, sont lus (la MLS n'en a pas).
 """
 from __future__ import annotations
 
@@ -35,14 +35,31 @@ LEAGUES: dict[str, list[tuple[str, str]]] = {
     "PRT-PL": [("en", "{y}–{yy} Primeira Liga")],
     "ESP-LL": [("es", "Primera División de España {y}-{yy}")],
     "FRA-L1": [("fr", "Championnat de France de football {y}-{Y}")],
+    "ENG-CH": [("en", "{y}–{yy} EFL Championship")],
+    "FRA-L2": [("en", "{y}–{yy} Ligue 2")],
+    "DEU-B2": [("en", "{y}–{yy} 2. Bundesliga"), ("en", "Template:{y}–{yy} 2. Bundesliga table")],
+    "ESP-SD": [("en", "{y}–{yy} Segunda División")],
+    "ITA-SB": [("en", "{y}–{yy} Serie B")],
+    "AUT-L1": [("en", "{y}–{yy} Austrian Football Bundesliga")],
+    "GRC-L1": [("en", "{y}–{yy} Super League Greece")],
+    "SAU-PL": [("en", "{y}–{yy} Saudi Pro League")],
+    "DZA-L1": [("en", "{y}–{yy} Algerian Ligue Professionnelle 1")],
+    "EGY-L1": [("en", "{y}–{yy} Egyptian Premier League")],
+    "ZAF-L1": [("en", "{y}–{yy} South African Premiership")],
+    "CHN-L1": [("en", "{y} Chinese Super League")],
+    "JPN-L1": [("en", "{y} J1 League")],
+    "KAZ-L1": [("en", "{y} Kazakhstan Premier League")],
 }
+
+# Championnats joués sur l'année civile : saison « 2026 » et non « 2026/27 ».
+CALENDAR_YEAR = {"CHN-L1", "JPN-L1", "KAZ-L1"}
 
 # Pages de repli, lues seulement quand les pages de `LEAGUES` n'ont aucune matrice : la page française de Ligue 1 n'en a pas pour 2010/11 à 2016/17, 2021/22 et 2023/24 (la page anglaise, si).
 FALLBACK: dict[str, list[tuple[str, str]]] = {"FRA-L1": [("en", "{y}–{yy} Ligue 1")], "BEL-PL": [("en", "{y}–{yy} Belgian First Division A")]}      # la page belge s'appelait « First Division A » de 2016/17 à 2019/20
 
-_NAME = re.compile(r"\|\s*(?:name|nombre)_([A-Za-z0-9]+)\s*=\s*([^\n]*)")
+_NAME = re.compile(r"\|\s*(?:name|nombre)_([^\W_]+)\s*=\s*((?:(?!\|\s*\w+\s*=)[^\n])*)")      # codes d\'équipe accentués compris (KÖL, MÖN, BEŞ)
 _LINK = re.compile(r"\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]")
-_MATCH = re.compile(r"\|\s*(?:match|partido)_([A-Za-z0-9]+)_([A-Za-z0-9]+)\s*=\s*((?:\[\[[^\]]*\]\]|[^\n|])*)")      # le score peut être un lien : [[Derbi madrileño|2-1]]
+_MATCH = re.compile(r"\|\s*(?:match|partido)_([^\W_]+)_([^\W_]+)\s*=\s*((?:\[\[[^\]]*\]\]|[^\n|])*)")      # le score peut être un lien : [[Derbi madrileño|2-1]]
 _FR_HEAD = re.compile(r"\{\{Foot résultat début\|(.*?)\}\}", re.S)
 _SCORE = re.compile(r"(\d+)\s*[–-]\s*(\d+)")
 
@@ -82,9 +99,13 @@ def parse_matrix(wikitext: str) -> tuple[dict[str, tuple[str, str]], list[WikiMa
     matches: dict[tuple[str, str], WikiMatch] = {}
     for home, away, value in _MATCH.findall(wikitext):
         if s := _SCORE.search(value):
-            matches[(home, away)] = WikiMatch(home, away, (int(s.group(1)), int(s.group(2))))
+            matches.setdefault((home, away), WikiMatch(home, away, (int(s.group(1)), int(s.group(2)))))      # la saison régulière précède les phases finales : la première valeur d'une affiche gagne
     if not matches:
         return parse_foot_resultat(wikitext)
+    # Championnat en matches simples dont le tableau est rempli des deux côtés (Égypte 2025/26) : on ne sait pas qui recevait, et chaque match compterait deux fois.
+    mirrored = sum((r := matches.get((m.away, m.home))) is not None and r.ft == m.ft[::-1] for m in matches.values())
+    if len(matches) > 20 and mirrored >= 0.9 * len(matches):
+        return names, []
     return names, list(matches.values())
 
 
@@ -134,9 +155,12 @@ def apply_results(con: duckdb.DuckDBPyConnection, code: str, label: str, names: 
         if abs(m.ft[0] - m.ft[1]) >= SUSPECT_MARGIN and label == season_label(current_start_year(today)):      # invraisemblable sur la saison en cours (éditée à la main) : écarté ; une saison passée est relue et corrigée depuis longtemps (Barcelone 8-0)
             report.skipped.append(f"{label_m} : score {m.ft[0]}-{m.ft[1]} invraisemblable (écart d'au moins {SUSPECT_MARGIN} buts), non repris")
             continue
-        row = con.execute("SELECT id, ft_home, ft_away, match_date FROM match WHERE competition_code = ? AND season_label = ? AND home_club_id = ? AND away_club_id = ?",
+        row = con.execute("SELECT id, ft_home, ft_away, match_date FROM match WHERE competition_code = ? AND season_label = ? AND home_club_id = ? AND away_club_id = ? ORDER BY match_date NULLS LAST, id",
                           [code, label, hid, aid]).fetchone()
-        if row is None:
+        if row is None and con.execute("""SELECT 1 FROM match WHERE competition_code = ? AND season_label = ?
+                AND ((home_club_id = ? AND away_club_id IS NULL) OR (away_club_id = ? AND home_club_id IS NULL))""", [code, label, hid, aid]).fetchone():
+            report.skipped.append(f"{label_m} : non créé, un match de la saison a peut-être déjà ce score sous un nom de club non reconnu")
+        elif row is None:
             con.execute("""INSERT INTO match (id, competition_code, season_label, home_name, away_name, home_club_id, away_club_id, ft_home, ft_away, source_ref)
                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                         [next_id, code, label, names[m.home][1], names[m.away][1], hid, aid, m.ft[0], m.ft[1], ref])
@@ -164,15 +188,20 @@ def import_wikipedia_results(con: duckdb.DuckDBPyConnection, wps: dict, *, leagu
     passage. À lancer APRÈS les imports OpenFootball (ils recréent les matchs). Une page absente (saison pas encore créée) ou sans matrice est signalée, jamais fatale.
     Sur une saison passée la matrice sert de seconde source : elle complète les matchs que la première n'a pas et signale chaque désaccord de score."""
     out: dict[str, Report] = {}
-    for year in years or [current_start_year()]:
-        out.update({f"{k} {season_label(year)}" if years else k: v for k, v in _import_season(con, wps, year, leagues, log_fn).items()})
+    chosen = leagues or LEAGUES
+    for calendar in (False, True):
+        group = {k: v for k, v in chosen.items() if (k in CALENDAR_YEAR) == calendar}
+        if not group:
+            continue
+        for year in years or [date.today().year if calendar else current_start_year()]:
+            label = str(year) if calendar else season_label(year)
+            out.update({f"{k} {label}" if years else k: v for k, v in _import_season(con, wps, year, label, group, log_fn).items()})
     return out
 
 
-def _import_season(con, wps: dict, year: int, leagues, log_fn) -> dict[str, Report]:
-    label = season_label(year)
+def _import_season(con, wps: dict, year: int, label: str, leagues, log_fn) -> dict[str, Report]:
     out: dict[str, Report] = {}
-    for code, pages in (leagues or LEAGUES).items():
+    for code, pages in leagues.items():
         names: dict[str, tuple[str, str]] = {}
         matches: dict[tuple[str, str], WikiMatch] = {}
         titles = [(lang, p.format(y=year, yy=str(year + 1)[2:], Y=year + 1)) for lang, p in pages]

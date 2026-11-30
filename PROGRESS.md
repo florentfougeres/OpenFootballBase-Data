@@ -9,7 +9,7 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | Saison | État | AFC-CL | AGO-L1 | ALB-L1 | AND-L1 | ARE-L1 | ARG-CA | ARG-PD | ARM-L1 | AUS-L1 | AUT-L1 | AZE-L1 | BEL-L1 | BEL-PL | BGR-L1 | BIH-L1 | BLR-L1 | BOL-L1 | BRA-CB | BRA-SA | BWA-L1 | CAF-CL | CHE-L1 | CHL-L1 | CHN-L1 | CIV-L1 | CMR-L1 | COD-L1 | COG-L1 | COL-L1 | CONMEBOL-CL | CYP-L1 | CZE-L1 | DEU-B2 | DEU-BL | DEU-DFB | DEU-L1 | DEU-SC | DNK-L1 | DZA-L1 | ECU-L1 | EGY-L1 | ENG-CH | ENG-CS | ENG-EFL | ENG-FAC | ENG-PL | ESP-CDR | ESP-LL | ESP-SD | EST-L1 | ETH-L1 | FIFA-CWC | FIFA-IC | FIN-L1 | FRA-CDF | FRA-CDL | FRA-L1 | FRA-L2 | FRA-TDC | GEO-L1 | GHA-L1 | GIB-L1 | GIN-L1 | GRC-L1 | HKG-L1 | HRV-L1 | HUN-L1 | IDN-L1 | IND-L1 | IRL-L1 | IRN-L1 | IRQ-L1 | ISL-L1 | ISR-L1 | ITA-CI | ITA-L1 | ITA-SA | ITA-SB | JOR-L1 | JPN-L1 | KAZ-L1 | KOR-L1 | LBY-L1 | LTU-L1 | LUX-L1 | LVA-L1 | MAR-L1 | MDA-L1 | MEX-L1 | MKD-L1 | MLI-L1 | MLT-L1 | MOZ-L1 | MRT-L1 | MYS-L1 | NGA-L1 | NIR-L1 | NLD-ED | NLD-JCS | NLD-KNVB | NLD-L1 | NOR-L1 | PER-L1 | PHL-L1 | POL-L1 | PRT-L1 | PRT-PL | PRT-TL | PRT-TP | PRY-L1 | QAT-L1 | ROU-L1 | RUS-L1 | SAU-PL | SCO-L1 | SCO-LC | SCO-SC | SDN-L1 | SEN-L1 | SGP-L1 | SRB-L1 | SVK-L1 | SVN-L1 | SWE-L1 | SWZ-L1 | TGO-L1 | THA-L1 | TJK-L1 | TKM-L1 | TUN-L1 | TUR-L1 | TUR-SL | TUR-TC | TZA-L1 | UEFA-CL | UEFA-CWC | UEFA-ECL | UEFA-EL | UEFA-SC | UEFA-UC | UGA-L1 | UKR-L1 | URY-L1 | USA-MLS | UZB-L1 | VEN-L1 | VNM-L1 | WAL-L1 | XKS-L1 | ZAF-L1 | ZMB-L1 | ZWE-L1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026/27 | open | — | 1/2 ⚠ | 10/10 ✓ | 1/1 ✓ | 14/14 ✓ | — | 30/30 ✓ | 12/12 ✓ | 12/12 ✓ | 12/12 ✓ | 12/12 ✓ | — | 18/18 ✓ | 14/14 ✓ | 10/10 ✓ | 16/16 ✓ | 15/16 ⚠ | — | 20/20 ✓ | — | — | 12/12 ✓ | 16/16 ✓ | 16/16 ✓ | — | 0/1 ⚠ | — | — | 20/20 ✓ | — | 14/14 ✓ | 16/16 ✓ | 18/18 ✓ | 18/18 ✓ | — | — | — | 12/12 ✓ | 16/16 ✓ | 14/16 ⚠ | 17/20 ⚠ | 24/24 ✓ | — | — | — | 20/20 ✓ | — | 20/20 ✓ | 22/22 ✓ | 10/10 ✓ | — | — | — | 12/12 ✓ | — | — | 18/18 ✓ | 18/18 ✓ | — | 9/10 ⚠ | — | 11/11 ✓ | 1/1 ✓ | 14/14 ✓ | — | 10/10 ✓ | 12/12 ✓ | — | — | 10/10 ✓ | 2/2 ✓ | 1/1 ✓ | — | 14/14 ✓ | — | — | 20/20 ✓ | 20/20 ✓ | — | 20/20 ✓ | 16/16 ✓ | 12/12 ✓ | — | 10/10 ✓ | 16/16 ✓ | 9/10 ⚠ | 13/16 ⚠ | 7/8 ⚠ | 18/18 ✓ | 10/10 ✓ | — | 12/12 ✓ | — | 0/1 ⚠ | 1/1 ✓ | — | 12/12 ✓ | 18/18 ✓ | — | — | — | 16/16 ✓ | 15/18 ⚠ | — | 18/18 ✓ | 1/1 ✓ | 18/18 ✓ | — | — | 10/12 ⚠ | 10/13 ⚠ | 16/16 ✓ | 16/16 ✓ | 18/18 ✓ | 12/12 ✓ | — | — | 1/1 ✓ | — | — | 14/14 ✓ | 12/12 ✓ | 9/10 ⚠ | 16/16 ✓ | — | — | 3/3 ✓ | — | — | 14/16 ⚠ | — | 18/18 ✓ | — | 2/2 ✓ | — | — | — | — | — | — | — | 17/17 ✓ | 16/16 ✓ | 30/30 ✓ | 2/2 ✓ | 2/2 ✓ | 14/14 ✓ | 16/16 ✓ | 10/10 ✓ | 10/16 ⚠ | — | — |
-| 2025/26 | backfill | — | 0/1 ⚠ | 0/10 ⚠ | 0/10 ⚠ | 1/14 ⚠ | — | 20/30 ⚠ | 4/10 ⚠ | 1/12 ⚠ | 5/12 ⚠ | 4/12 ⚠ | — | 12/16 ⚠ | 3/16 ⚠ | 1/10 ⚠ | 0/16 ⚠ | 1/16 ⚠ | — | 18/20 ⚠ | — | — | 6/12 ⚠ | 2/16 ⚠ | 3/16 ⚠ | — | — | 0/1 ⚠ | — | 2/20 ⚠ | — | 3/14 ⚠ | 5/16 ⚠ | 7/18 ⚠ | 18/18 ✓ | — | — | — | 5/12 ⚠ | 2/16 ⚠ | 2/16 ⚠ | 2/21 ⚠ | 24/24 ✓ | — | — | — | 20/20 ✓ | — | 20/20 ✓ | 5/22 ⚠ | 1/10 ⚠ | — | — | — | 1/12 ⚠ | — | — | 18/18 ✓ | 8/18 ⚠ | — | 0/10 ⚠ | — | 1/12 ⚠ | — | 5/14 ⚠ | — | 3/10 ⚠ | 2/12 ⚠ | — | — | 2/10 ⚠ | 1/1 ✓ | 1/1 ✓ | 1/12 ⚠ | 4/14 ⚠ | — | — | 20/20 ✓ | 20/20 ✓ | — | 3/20 ⚠ | 2/14 ⚠ | 3/12 ⚠ | — | 0/10 ⚠ | 0/16 ⚠ | 0/10 ⚠ | 0/16 ⚠ | 1/8 ⚠ | 0/18 ⚠ | 0/12 ⚠ | 0/1 ⚠ | 1/1 ✓ | — | — | 1/1 ✓ | 0/1 ⚠ | 0/12 ⚠ | 11/18 ⚠ | — | — | — | 6/16 ⚠ | 3/19 ⚠ | — | 4/18 ⚠ | — | 6/18 ⚠ | — | — | 1/12 ⚠ | 1/12 ⚠ | 4/16 ⚠ | 0/16 ⚠ | 18/18 ✓ | 4/12 ⚠ | — | — | 0/1 ⚠ | — | — | 2/16 ⚠ | 2/12 ⚠ | 1/10 ⚠ | 5/16 ⚠ | — | — | 1/1 ✓ | — | — | 1/16 ⚠ | — | 4/18 ⚠ | — | 2/2 ✓ | — | — | — | — | — | — | — | 3/16 ⚠ | 2/16 ⚠ | 29/30 ⚠ | 0/1 ⚠ | 0/2 ⚠ | 0/14 ⚠ | 0/12 ⚠ | 1/10 ⚠ | 1/16 ⚠ | 0/1 ⚠ | — |
+| 2025/26 | backfill | — | 0/1 ⚠ | 0/10 ⚠ | 0/10 ⚠ | 2/14 ⚠ | — | 20/30 ⚠ | 7/10 ⚠ | 7/12 ⚠ | 6/12 ⚠ | 5/12 ⚠ | — | 12/16 ⚠ | 3/16 ⚠ | 4/10 ⚠ | 0/16 ⚠ | 1/16 ⚠ | — | 18/20 ⚠ | — | — | 7/12 ⚠ | 5/16 ⚠ | 4/16 ⚠ | — | — | 0/1 ⚠ | — | 2/20 ⚠ | — | 3/14 ⚠ | 5/16 ⚠ | 7/18 ⚠ | 18/18 ✓ | — | — | — | 5/12 ⚠ | 12/16 ⚠ | 5/16 ⚠ | 2/21 ⚠ | 24/24 ✓ | — | — | — | 20/20 ✓ | — | 20/20 ✓ | 5/22 ⚠ | 2/10 ⚠ | — | — | — | 1/12 ⚠ | — | — | 18/18 ✓ | 8/18 ⚠ | — | 1/10 ⚠ | — | 1/12 ⚠ | — | 5/14 ⚠ | — | 5/10 ⚠ | 7/12 ⚠ | — | — | 4/10 ⚠ | 1/1 ✓ | 1/1 ✓ | 1/12 ⚠ | 4/14 ⚠ | — | — | 20/20 ✓ | 20/20 ✓ | — | 7/20 ⚠ | 4/14 ⚠ | 4/12 ⚠ | — | 0/10 ⚠ | 0/16 ⚠ | 0/10 ⚠ | 1/16 ⚠ | 1/8 ⚠ | 3/18 ⚠ | 0/12 ⚠ | 0/1 ⚠ | 1/1 ✓ | — | — | 1/1 ✓ | 0/1 ⚠ | 0/12 ⚠ | 11/18 ⚠ | — | — | — | 9/16 ⚠ | 4/19 ⚠ | — | 4/18 ⚠ | — | 6/18 ⚠ | — | — | 1/12 ⚠ | 1/12 ⚠ | 16/16 ✓ | 0/16 ⚠ | 18/18 ✓ | 11/12 ⚠ | — | — | 0/1 ⚠ | — | — | 3/16 ⚠ | 12/12 ✓ | 1/10 ⚠ | 7/16 ⚠ | — | — | 1/1 ✓ | — | — | 2/16 ⚠ | — | 4/18 ⚠ | — | 2/2 ✓ | — | — | — | — | — | — | — | 4/16 ⚠ | 2/16 ⚠ | 29/30 ⚠ | 0/1 ⚠ | 0/2 ⚠ | 1/14 ⚠ | 0/12 ⚠ | 1/10 ⚠ | 1/16 ⚠ | 0/1 ⚠ | — |
 | 2024/25 | backfill | — | 0/1 ⚠ | 0/10 ⚠ | 0/10 ⚠ | 1/14 ⚠ | — | 8/28 ⚠ | 4/11 ⚠ | 1/13 ⚠ | 6/12 ⚠ | 3/10 ⚠ | — | 13/16 ⚠ | 3/16 ⚠ | 1/12 ⚠ | 0/16 ⚠ | 0/16 ⚠ | — | 13/20 ⚠ | — | — | 4/12 ⚠ | 4/16 ⚠ | 3/16 ⚠ | 0/1 ⚠ | — | 0/2 ⚠ | — | 2/20 ⚠ | — | 3/14 ⚠ | 5/16 ⚠ | 5/18 ⚠ | 18/18 ✓ | — | — | — | 3/12 ⚠ | 2/16 ⚠ | 3/16 ⚠ | 2/18 ⚠ | 24/24 ✓ | — | — | — | 20/20 ✓ | — | 20/20 ✓ | 15/22 ⚠ | 1/10 ⚠ | — | — | — | 2/12 ⚠ | — | — | 18/18 ✓ | 8/18 ⚠ | — | 0/10 ⚠ | — | 0/11 ⚠ | — | 5/14 ⚠ | — | 3/10 ⚠ | 3/12 ⚠ | — | — | 3/10 ⚠ | 2/2 ✓ | 1/1 ✓ | 1/12 ⚠ | 2/14 ⚠ | — | — | 20/20 ✓ | 20/20 ✓ | — | 3/20 ⚠ | 3/13 ⚠ | 2/12 ⚠ | — | 0/10 ⚠ | 0/16 ⚠ | 1/10 ⚠ | 1/16 ⚠ | 1/8 ⚠ | 0/18 ⚠ | 0/12 ⚠ | 0/1 ⚠ | — | — | — | 1/1 ✓ | — | 0/12 ⚠ | 14/18 ⚠ | — | — | — | 8/16 ⚠ | 2/18 ⚠ | — | 3/18 ⚠ | — | 8/18 ⚠ | — | — | 2/12 ⚠ | 3/12 ⚠ | 2/16 ⚠ | 7/16 ⚠ | 18/18 ✓ | 4/12 ⚠ | — | — | 0/1 ⚠ | — | — | 3/16 ⚠ | 2/12 ⚠ | 2/10 ⚠ | 5/16 ⚠ | — | — | 1/1 ✓ | — | — | 1/16 ⚠ | — | 17/19 ⚠ | — | 0/1 ⚠ | — | — | — | — | — | — | — | 4/16 ⚠ | 2/16 ⚠ | 26/29 ⚠ | 1/1 ✓ | 0/2 ⚠ | 0/14 ⚠ | 0/12 ⚠ | 0/10 ⚠ | 2/16 ⚠ | — | — |
 | 2023/24 | backfill | — | 0/1 ⚠ | 0/10 ⚠ | 0/10 ⚠ | 1/14 ⚠ | — | 6/29 ⚠ | 4/10 ⚠ | 1/12 ⚠ | 6/12 ⚠ | 4/10 ⚠ | — | 16/16 ✓ | 3/16 ⚠ | 1/12 ⚠ | 1/15 ⚠ | 1/17 ⚠ | — | 15/20 ⚠ | 0/1 ⚠ | — | 7/12 ⚠ | 2/16 ⚠ | 3/16 ⚠ | 0/1 ⚠ | — | 0/1 ⚠ | — | 2/20 ⚠ | — | 4/14 ⚠ | 5/16 ⚠ | 18/18 ✓ | 18/18 ✓ | — | — | — | 6/13 ⚠ | 1/16 ⚠ | 3/16 ⚠ | 2/18 ⚠ | 24/24 ✓ | — | — | — | 20/20 ✓ | — | 20/20 ✓ | 22/22 ✓ | 1/10 ⚠ | — | — | — | 1/12 ⚠ | — | — | 18/18 ✓ | 20/20 ✓ | — | 0/10 ⚠ | 0/1 ⚠ | 0/11 ⚠ | — | 5/14 ⚠ | 1/1 ✓ | 3/10 ⚠ | 2/12 ⚠ | — | 1/1 ✓ | 2/10 ⚠ | 3/3 ✓ | 1/1 ✓ | 1/6 ⚠ | 3/14 ⚠ | — | — | 20/20 ✓ | 20/20 ✓ | 0/1 ⚠ | 4/19 ⚠ | 2/14 ⚠ | 4/12 ⚠ | — | 0/10 ⚠ | 0/16 ⚠ | 0/10 ⚠ | 1/16 ⚠ | 1/8 ⚠ | 0/18 ⚠ | 0/12 ⚠ | — | — | — | 0/1 ⚠ | 1/1 ✓ | — | 0/12 ⚠ | 18/18 ✓ | — | — | — | 8/16 ⚠ | 3/19 ⚠ | 0/1 ⚠ | 3/18 ⚠ | — | 17/18 ⚠ | — | — | 2/12 ⚠ | 1/12 ⚠ | 3/16 ⚠ | 8/16 ⚠ | 18/18 ✓ | 4/12 ⚠ | — | — | 0/1 ⚠ | — | 1/1 ✓ | 4/16 ⚠ | 2/12 ⚠ | 1/10 ⚠ | 4/16 ⚠ | — | — | 3/3 ✓ | 1/1 ✓ | 0/1 ⚠ | 1/14 ⚠ | — | 20/20 ✓ | — | 0/2 ⚠ | — | — | — | — | — | — | — | 4/16 ⚠ | 1/16 ⚠ | 29/29 ✓ | 1/4 ⚠ | 0/2 ⚠ | 1/14 ⚠ | 0/12 ⚠ | 1/10 ⚠ | 1/16 ⚠ | — | — |
 | 2022/23 | backfill | — | 0/1 ⚠ | 0/10 ⚠ | 0/8 ⚠ | 1/14 ⚠ | — | 8/28 ⚠ | 4/10 ⚠ | 2/12 ⚠ | 6/12 ⚠ | 4/10 ⚠ | — | 18/18 ✓ | 3/16 ⚠ | 0/12 ⚠ | 1/16 ⚠ | 0/16 ⚠ | — | 13/20 ⚠ | — | — | 8/11 ⚠ | 2/16 ⚠ | 3/18 ⚠ | — | 0/1 ⚠ | 0/1 ⚠ | — | 1/20 ⚠ | — | 4/14 ⚠ | 6/16 ⚠ | 18/18 ✓ | 18/18 ✓ | — | — | — | 5/12 ⚠ | 2/16 ⚠ | 2/16 ⚠ | 2/18 ⚠ | 24/24 ✓ | — | — | — | 20/20 ✓ | — | 20/20 ✓ | 20/22 ⚠ | 1/10 ⚠ | — | — | — | 1/12 ⚠ | — | — | 20/20 ✓ | 20/20 ✓ | — | 0/10 ⚠ | — | 0/11 ⚠ | 0/1 ⚠ | 6/14 ⚠ | 1/1 ✓ | 3/10 ⚠ | 3/12 ⚠ | — | 1/1 ✓ | 3/10 ⚠ | 2/2 ✓ | 0/1 ⚠ | — | 3/14 ⚠ | — | — | 20/20 ✓ | 20/20 ✓ | 0/1 ⚠ | 4/18 ⚠ | 2/14 ⚠ | 2/13 ⚠ | — | 1/10 ⚠ | 0/16 ⚠ | 1/10 ⚠ | 2/16 ⚠ | 1/1 ✓ | 0/18 ⚠ | 0/12 ⚠ | — | — | — | — | 1/1 ✓ | — | 0/12 ⚠ | 18/18 ✓ | — | — | — | 7/16 ⚠ | 2/19 ⚠ | 0/1 ⚠ | 4/18 ⚠ | — | 18/18 ✓ | — | — | 3/12 ⚠ | 1/12 ⚠ | 3/16 ⚠ | 6/16 ⚠ | 17/17 ✓ | 4/12 ⚠ | — | — | 0/2 ⚠ | — | 1/1 ✓ | 2/16 ⚠ | 1/12 ⚠ | 0/10 ⚠ | 4/16 ⚠ | — | — | 2/2 ✓ | 1/1 ✓ | 0/1 ⚠ | 1/16 ⚠ | — | 19/19 ✓ | — | 0/1 ⚠ | — | — | — | — | — | — | 0/1 ⚠ | 3/16 ⚠ | 2/16 ⚠ | 27/28 ⚠ | 1/2 ⚠ | 0/2 ⚠ | 0/13 ⚠ | 0/12 ⚠ | 1/10 ⚠ | 1/16 ⚠ | — | — |
@@ -36,7 +36,7 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2001/02 | backfill | — | — | 0/14 ⚠ | 0/8 ⚠ | — | — | — | 0/13 ⚠ | — | 1/10 ⚠ | 0/12 ⚠ | 1/1 ✓ | 4/17 ⚠ | 0/6 ⚠ | 0/16 ⚠ | 0/14 ⚠ | — | — | — | — | — | 2/2 ✓ | — | — | — | — | — | — | — | — | 0/14 ⚠ | 1/16 ⚠ | 18/18 ✓ | 18/18 ✓ | — | — | — | 1/12 ⚠ | — | — | — | 24/24 ✓ | — | — | — | 20/20 ✓ | — | 20/20 ✓ | 3/22 ⚠ | 0/7 ⚠ | — | — | — | 0/12 ⚠ | — | — | 18/18 ✓ | 20/20 ✓ | — | 0/12 ⚠ | — | — | — | 4/14 ⚠ | — | 2/16 ⚠ | 2/12 ⚠ | — | — | 1/12 ⚠ | — | — | 0/10 ⚠ | 1/12 ⚠ | — | 7/7 ✓ | — | 19/20 ⚠ | — | — | 0/17 ⚠ | — | — | 0/10 ⚠ | 0/12 ⚠ | 0/8 ⚠ | — | 0/8 ⚠ | — | 0/12 ⚠ | — | 0/10 ⚠ | — | — | — | — | 0/20 ⚠ | 8/16 ⚠ | — | — | 2/2 ✓ | 2/14 ⚠ | — | — | 0/16 ⚠ | 2/2 ✓ | 3/16 ⚠ | — | — | — | — | 1/16 ⚠ | 4/16 ⚠ | — | 3/12 ⚠ | — | — | — | — | — | 0/18 ⚠ | 0/10 ⚠ | 0/12 ⚠ | 1/14 ⚠ | — | — | — | — | — | — | 2/2 ✓ | 4/16 ⚠ | — | — | — | — | — | — | — | — | — | 1/14 ⚠ | — | — | — | — | — | 0/18 ⚠ | — | — | — | — |
 | 2000/01 | backfill | — | — | 0/14 ⚠ | — | — | — | — | 0/10 ⚠ | — | 2/10 ⚠ | 0/11 ⚠ | 1/1 ✓ | 5/17 ⚠ | 0/14 ⚠ | 0/22 ⚠ | 0/16 ⚠ | — | — | — | — | — | 1/9 ⚠ | — | — | — | — | — | — | — | — | 0/14 ⚠ | 1/16 ⚠ | 18/18 ✓ | 18/18 ✓ | — | — | — | 1/12 ⚠ | — | — | — | 24/24 ✓ | — | — | — | 20/20 ✓ | — | 19/20 ⚠ | 7/22 ⚠ | 0/7 ⚠ | — | — | — | 0/12 ⚠ | — | — | 18/18 ✓ | 7/20 ⚠ | — | 0/12 ⚠ | — | — | — | 4/16 ⚠ | — | 1/12 ⚠ | 1/16 ⚠ | — | — | 0/12 ⚠ | — | — | 0/10 ⚠ | 0/12 ⚠ | — | 6/6 ✓ | — | 18/20 ⚠ | — | — | 0/14 ⚠ | — | — | 0/10 ⚠ | 0/12 ⚠ | 0/8 ⚠ | — | 0/8 ⚠ | — | 0/14 ⚠ | — | 0/10 ⚠ | — | — | — | — | 0/20 ⚠ | 8/16 ⚠ | — | — | 2/2 ✓ | 2/14 ⚠ | — | — | 0/16 ⚠ | 1/1 ✓ | 3/17 ⚠ | — | — | — | — | 1/16 ⚠ | 3/16 ⚠ | — | 4/12 ⚠ | — | — | — | — | — | 0/18 ⚠ | 0/10 ⚠ | 0/12 ⚠ | 1/14 ⚠ | — | — | — | — | — | — | 2/2 ✓ | — | — | — | — | — | — | — | — | — | — | 2/14 ⚠ | — | — | — | — | — | 0/18 ⚠ | — | — | — | — |
 
-**Total : 10551 / 26674 effectifs (39.6 %).**
+**Total : 10645 / 26674 effectifs (39.9 %).**
 
 ## Manques : club-saisons sans effectif
 
@@ -96,7 +96,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | AND-L1 | Penya Encarnada d'Andorra | **non validé** |
 | 2025/26 | AND-L1 | UE Santa Coloma | **non validé** |
 | 2025/26 | ARE-L1 | Ajman Club | **non validé** |
-| 2025/26 | ARE-L1 | Al Ain FC | **non validé** |
 | 2025/26 | ARE-L1 | Al Bataeh Club | **non validé** |
 | 2025/26 | ARE-L1 | Al Dhafra FC | **non validé** |
 | 2025/26 | ARE-L1 | Al Jazira Club | **non validé** |
@@ -118,31 +117,20 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | ARG-PD | Independiente Rivadavia | **non validé** |
 | 2025/26 | ARG-PD | Instituto Atlético Central Córdoba | **non validé** |
 | 2025/26 | ARG-PD | San Martín de San Juan | **non validé** |
-| 2025/26 | ARM-L1 | FC Ararat Yerevan | **non validé** |
 | 2025/26 | ARM-L1 | FC BKMA Yerevan | **non validé** |
 | 2025/26 | ARM-L1 | FC Gandzasar Kapan | **non validé** |
-| 2025/26 | ARM-L1 | FC Urartu | **non validé** |
-| 2025/26 | ARM-L1 | FC Van | **non validé** |
 | 2025/26 | ARM-L1 | Shirak SC | **non validé** |
-| 2025/26 | AUS-L1 | Adelaide United FC | **non validé** |
-| 2025/26 | AUS-L1 | Auckland FC | **non validé** |
-| 2025/26 | AUS-L1 | Brisbane Roar FC | **non validé** |
-| 2025/26 | AUS-L1 | Central Coast Mariners FC | **non validé** |
-| 2025/26 | AUS-L1 | Macarthur FC | **non validé** |
-| 2025/26 | AUS-L1 | Melbourne Victory FC | **non validé** |
 | 2025/26 | AUS-L1 | Newcastle Jets FC | **non validé** |
 | 2025/26 | AUS-L1 | Perth Glory FC | **non validé** |
 | 2025/26 | AUS-L1 | Sydney FC | **non validé** |
 | 2025/26 | AUS-L1 | Wellington Phoenix FC | **non validé** |
 | 2025/26 | AUS-L1 | Western Sydney Wanderers FC | **non validé** |
 | 2025/26 | AUT-L1 | FC Blau-Weiß Linz | **non validé** |
-| 2025/26 | AUT-L1 | Grazer AK | **non validé** |
 | 2025/26 | AUT-L1 | SC Rheindorf Altach | **non validé** |
 | 2025/26 | AUT-L1 | SV Ried | **non validé** |
 | 2025/26 | AUT-L1 | TSV Hartberg | **non validé** |
 | 2025/26 | AUT-L1 | WSG Tirol | **non validé** |
 | 2025/26 | AUT-L1 | Wolfsberger AC | **non validé** |
-| 2025/26 | AZE-L1 | Araz-Naxçıvan PFK | **non validé** |
 | 2025/26 | AZE-L1 | Kapaz PFK | **non validé** |
 | 2025/26 | AZE-L1 | Karvan İK | **non validé** |
 | 2025/26 | AZE-L1 | Sumgayit FK | **non validé** |
@@ -170,10 +158,7 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | BIH-L1 | FK Borac Banja Luka | **non validé** |
 | 2025/26 | BIH-L1 | FK Radnik Bijeljina | **non validé** |
 | 2025/26 | BIH-L1 | FK Rudar Prijedor | **non validé** |
-| 2025/26 | BIH-L1 | FK Sarajevo | **non validé** |
 | 2025/26 | BIH-L1 | FK Sloga Doboj | **non validé** |
-| 2025/26 | BIH-L1 | FK Velež Mostar | **non validé** |
-| 2025/26 | BIH-L1 | FK Željezničar Sarajevo | **non validé** |
 | 2025/26 | BIH-L1 | HŠK Posušje | **non validé** |
 | 2025/26 | BIH-L1 | NK Široki Brijeg | **non validé** |
 | 2025/26 | BLR-L1 | FC Arsenal Dzerzhinsk | **non validé** |
@@ -214,22 +199,17 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | CHE-L1 | FC Sion | **non validé** |
 | 2025/26 | CHE-L1 | FC Winterthur | **non validé** |
 | 2025/26 | CHE-L1 | FC Zürich | **non validé** |
-| 2025/26 | CHE-L1 | Grasshopper Club Zurich | **non validé** |
 | 2025/26 | CHL-L1 | Audax Italiano | **non validé** |
 | 2025/26 | CHL-L1 | Club Deportivo Palestino | **non validé** |
-| 2025/26 | CHL-L1 | Club Deportivo Universidad Católica | **non validé** |
 | 2025/26 | CHL-L1 | Cobresal | **non validé** |
-| 2025/26 | CHL-L1 | Coquimbo Unido | **non validé** |
 | 2025/26 | CHL-L1 | Deportes Iquique | **non validé** |
 | 2025/26 | CHL-L1 | Deportes La Serena | **non validé** |
 | 2025/26 | CHL-L1 | Deportes Limache | **non validé** |
 | 2025/26 | CHL-L1 | Everton de Viña del Mar | **non validé** |
-| 2025/26 | CHL-L1 | Huachipato FC | **non validé** |
 | 2025/26 | CHL-L1 | O'Higgins F.C. | **non validé** |
 | 2025/26 | CHL-L1 | Unión Española | **non validé** |
 | 2025/26 | CHL-L1 | Unión La Calera | **non validé** |
 | 2025/26 | CHL-L1 | Ñublense | **non validé** |
-| 2025/26 | CHN-L1 | Beijing Guoan F.C. | **non validé** |
 | 2025/26 | CHN-L1 | Changchun Yatai F.C. | **non validé** |
 | 2025/26 | CHN-L1 | Dalian Yingbo F.C. | **non validé** |
 | 2025/26 | CHN-L1 | Henan F.C. | **non validé** |
@@ -301,16 +281,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | DNK-L1 | Sønderjyske Fodbold | **non validé** |
 | 2025/26 | DNK-L1 | Vejle Boldklub | **non validé** |
 | 2025/26 | DNK-L1 | Viborg FF | **non validé** |
-| 2025/26 | DZA-L1 | ASO Chlef | **non validé** |
-| 2025/26 | DZA-L1 | CR Belouizdad | **non validé** |
-| 2025/26 | DZA-L1 | CS Constantine | **non validé** |
-| 2025/26 | DZA-L1 | ES Ben Aknoun | **non validé** |
-| 2025/26 | DZA-L1 | ES Mostaganem | **non validé** |
-| 2025/26 | DZA-L1 | ES Sétif | **non validé** |
-| 2025/26 | DZA-L1 | JS Saoura | **non validé** |
-| 2025/26 | DZA-L1 | MB Rouissat | **non validé** |
-| 2025/26 | DZA-L1 | MC El Bayadh | **non validé** |
-| 2025/26 | DZA-L1 | MC Oran | **non validé** |
 | 2025/26 | DZA-L1 | Olympique Akbou | **non validé** |
 | 2025/26 | DZA-L1 | Paradou AC | **non validé** |
 | 2025/26 | DZA-L1 | USM Alger | **non validé** |
@@ -318,14 +288,11 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | ECU-L1 | Barcelona S.C. | **non validé** |
 | 2025/26 | ECU-L1 | C.D. Técnico Universitario | **non validé** |
 | 2025/26 | ECU-L1 | C.D. Universidad Católica (Ecuador) | **non validé** |
-| 2025/26 | ECU-L1 | Club Deportivo El Nacional | **non validé** |
 | 2025/26 | ECU-L1 | Club Deportivo Macará | **non validé** |
-| 2025/26 | ECU-L1 | Club Sport Emelec | **non validé** |
 | 2025/26 | ECU-L1 | Delfín S.C. | **non validé** |
 | 2025/26 | ECU-L1 | Deportivo Cuenca | **non validé** |
 | 2025/26 | ECU-L1 | Libertad F.C. (Ecuador) | **non validé** |
 | 2025/26 | ECU-L1 | Manta F.C. | **non validé** |
-| 2025/26 | ECU-L1 | Mushuc Runa | **non validé** |
 | 2025/26 | ECU-L1 | Orense S.C. | **non validé** |
 | 2025/26 | ECU-L1 | S.D. Aucas | **non validé** |
 | 2025/26 | ECU-L1 | Vinotinto F.C. Ecuador | **non validé** |
@@ -366,7 +333,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | ESP-SD | Sporting de Gijón | **non validé** |
 | 2025/26 | ESP-SD | UD Almería | **non validé** |
 | 2025/26 | EST-L1 | FC Kuressaare | **non validé** |
-| 2025/26 | EST-L1 | FCI Levadia Tallinn | **non validé** |
 | 2025/26 | EST-L1 | Harju JK Laagri | **non validé** |
 | 2025/26 | EST-L1 | JK Narva Trans | **non validé** |
 | 2025/26 | EST-L1 | JK Tallinna Kalev | **non validé** |
@@ -397,7 +363,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | FRA-L2 | USL Dunkerque | **non validé** |
 | 2025/26 | GEO-L1 | FC Dila Gori | **non validé** |
 | 2025/26 | GEO-L1 | FC Dinamo Batumi | **non validé** |
-| 2025/26 | GEO-L1 | FC Dinamo Tbilisi | **non validé** |
 | 2025/26 | GEO-L1 | FC Gagra | **non validé** |
 | 2025/26 | GEO-L1 | FC Gareji Sagarejo | **non validé** |
 | 2025/26 | GEO-L1 | FC Iberia 1999 | **non validé** |
@@ -427,26 +392,17 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | GRC-L1 | Volos F.C. | **non validé** |
 | 2025/26 | HRV-L1 | HNK Gorica | **non validé** |
 | 2025/26 | HRV-L1 | HNK Vukovar 1991 | **non validé** |
-| 2025/26 | HRV-L1 | NK Istra 1961 | **non validé** |
 | 2025/26 | HRV-L1 | NK Lokomotiva Zagreb | **non validé** |
-| 2025/26 | HRV-L1 | NK Osijek | **non validé** |
 | 2025/26 | HRV-L1 | NK Slaven Belupo | **non validé** |
 | 2025/26 | HRV-L1 | NK Varaždin (2012) | **non validé** |
-| 2025/26 | HUN-L1 | Diósgyőri VTK | **non validé** |
-| 2025/26 | HUN-L1 | Győri ETO FC | **non validé** |
-| 2025/26 | HUN-L1 | Kazincbarcikai SC | **non validé** |
-| 2025/26 | HUN-L1 | Kisvárda FC | **non validé** |
-| 2025/26 | HUN-L1 | MTK Budapest FC | **non validé** |
 | 2025/26 | HUN-L1 | Nyíregyháza Spartacus FC | **non validé** |
 | 2025/26 | HUN-L1 | Paksi FC | **non validé** |
 | 2025/26 | HUN-L1 | Puskás Akadémia FC | **non validé** |
 | 2025/26 | HUN-L1 | Zalaegerszegi TE | **non validé** |
 | 2025/26 | HUN-L1 | Újpest FC | **non validé** |
-| 2025/26 | IRL-L1 | Bohemian F.C. | **non validé** |
 | 2025/26 | IRL-L1 | Cork City F.C. | **non validé** |
 | 2025/26 | IRL-L1 | Derry City F.C. | **non validé** |
 | 2025/26 | IRL-L1 | Drogheda United F.C. | **non validé** |
-| 2025/26 | IRL-L1 | Galway United F.C. | **non validé** |
 | 2025/26 | IRL-L1 | Sligo Rovers F.C. | **non validé** |
 | 2025/26 | IRL-L1 | St Patrick's Athletic F.C. | **non validé** |
 | 2025/26 | IRL-L1 | Waterford F.C. | **non validé** |
@@ -476,10 +432,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | JPN-L1 | Cerezo Osaka | **non validé** |
 | 2025/26 | JPN-L1 | FC Tokyo | **non validé** |
 | 2025/26 | JPN-L1 | Fagiano Okayama | **non validé** |
-| 2025/26 | JPN-L1 | Gamba Osaka | **non validé** |
-| 2025/26 | JPN-L1 | Kashima Antlers | **non validé** |
-| 2025/26 | JPN-L1 | Kashiwa Reysol | **non validé** |
-| 2025/26 | JPN-L1 | Kawasaki Frontale | **non validé** |
 | 2025/26 | JPN-L1 | Kyoto Sanga FC | **non validé** |
 | 2025/26 | JPN-L1 | Nagoya Grampus | **non validé** |
 | 2025/26 | JPN-L1 | Shimizu S-Pulse | **non validé** |
@@ -493,8 +445,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | KAZ-L1 | FC Kaisar | **non validé** |
 | 2025/26 | KAZ-L1 | FC Kyzylzhar | **non validé** |
 | 2025/26 | KAZ-L1 | FC Okzhetpes | **non validé** |
-| 2025/26 | KAZ-L1 | FC Ordabasy | **non validé** |
-| 2025/26 | KAZ-L1 | FC Tobol | **non validé** |
 | 2025/26 | KAZ-L1 | FC Turan | **non validé** |
 | 2025/26 | KAZ-L1 | FC Ulytau | **non validé** |
 | 2025/26 | KAZ-L1 | FC Yelimay | **non validé** |
@@ -506,7 +456,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | KOR-L1 | Gimcheon Sangmu FC | **non validé** |
 | 2025/26 | KOR-L1 | Gwangju FC | **non validé** |
 | 2025/26 | KOR-L1 | Jeju SK FC | **non validé** |
-| 2025/26 | KOR-L1 | Jeonbuk Hyundai Motors | **non validé** |
 | 2025/26 | KOR-L1 | Pohang Steelers | **non validé** |
 | 2025/26 | KOR-L1 | Suwon FC | **non validé** |
 | 2025/26 | LTU-L1 | DFK Dainava | **non validé** |
@@ -550,7 +499,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | MAR-L1 | Difaâ Hassani El Jadidi | **non validé** |
 | 2025/26 | MAR-L1 | Fath Union Sport | **non validé** |
 | 2025/26 | MAR-L1 | Hassania Agadir | **non validé** |
-| 2025/26 | MAR-L1 | IR Tanger | **non validé** |
 | 2025/26 | MAR-L1 | KAC Marrakech | **non validé** |
 | 2025/26 | MAR-L1 | Maghreb Fez | **non validé** |
 | 2025/26 | MAR-L1 | Olympic Club Safi | **non validé** |
@@ -570,15 +518,12 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | MDA-L1 | FC Zimbru Chișinău | **non validé** |
 | 2025/26 | MEX-L1 | Atlas F.C. | **non validé** |
 | 2025/26 | MEX-L1 | Atlético San Luis | **non validé** |
-| 2025/26 | MEX-L1 | C.D. Guadalajara | **non validé** |
 | 2025/26 | MEX-L1 | C.F. Monterrey | **non validé** |
 | 2025/26 | MEX-L1 | C.F. Pachuca | **non validé** |
-| 2025/26 | MEX-L1 | Club América | **non validé** |
 | 2025/26 | MEX-L1 | Club León | **non validé** |
 | 2025/26 | MEX-L1 | Club Necaxa | **non validé** |
 | 2025/26 | MEX-L1 | Club Puebla | **non validé** |
 | 2025/26 | MEX-L1 | Club Tijuana | **non validé** |
-| 2025/26 | MEX-L1 | Cruz Azul | **non validé** |
 | 2025/26 | MEX-L1 | FC Juárez | **non validé** |
 | 2025/26 | MEX-L1 | Mazatlán F.C. | **non validé** |
 | 2025/26 | MEX-L1 | Pumas UNAM | **non validé** |
@@ -619,11 +564,8 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | NLD-ED | NAC Breda | **non validé** |
 | 2025/26 | NLD-ED | SC Heerenveen | **non validé** |
 | 2025/26 | NLD-ED | Sparta Rotterdam | **non validé** |
-| 2025/26 | NOR-L1 | Bryne FK | **non validé** |
 | 2025/26 | NOR-L1 | FK Haugesund | **non validé** |
-| 2025/26 | NOR-L1 | Fredrikstad FK | **non validé** |
 | 2025/26 | NOR-L1 | Hamarkameratene | **non validé** |
-| 2025/26 | NOR-L1 | KFUM-Kameratene Oslo | **non validé** |
 | 2025/26 | NOR-L1 | Kristiansund BK | **non validé** |
 | 2025/26 | NOR-L1 | Sandefjord Fotball | **non validé** |
 | 2025/26 | NOR-L1 | Sarpsborg 08 FF | **non validé** |
@@ -641,7 +583,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | PER-L1 | Cusco FC | **non validé** |
 | 2025/26 | PER-L1 | Deportivo Binacional FC | **non validé** |
 | 2025/26 | PER-L1 | Deportivo Garcilaso | **non validé** |
-| 2025/26 | PER-L1 | FBC Melgar | **non validé** |
 | 2025/26 | PER-L1 | Sport Boys | **non validé** |
 | 2025/26 | PER-L1 | Sport Huancayo | **non validé** |
 | 2025/26 | PER-L1 | Universidad Técnica de Cajamarca | **non validé** |
@@ -693,18 +634,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | QAT-L1 | Al-Wakrah SC | **non validé** |
 | 2025/26 | QAT-L1 | Qatar SC | **non validé** |
 | 2025/26 | QAT-L1 | Umm Salal SC | **non validé** |
-| 2025/26 | ROU-L1 | AFC Unirea Slobozia | **non validé** |
-| 2025/26 | ROU-L1 | FC Argeș Pitești | **non validé** |
-| 2025/26 | ROU-L1 | FC Botoșani | **non validé** |
-| 2025/26 | ROU-L1 | FC Dinamo București | **non validé** |
-| 2025/26 | ROU-L1 | FC Hermannstadt | **non validé** |
-| 2025/26 | ROU-L1 | FC Metaloglobus București | **non validé** |
-| 2025/26 | ROU-L1 | FC Petrolul Ploiești | **non validé** |
-| 2025/26 | ROU-L1 | FC Rapid București | **non validé** |
-| 2025/26 | ROU-L1 | FC UTA Arad | **non validé** |
-| 2025/26 | ROU-L1 | FC Universitatea Cluj | **non validé** |
-| 2025/26 | ROU-L1 | FCV Farul Constanța | **non validé** |
-| 2025/26 | ROU-L1 | FK Csíkszereda Miercurea Ciuc | **non validé** |
 | 2025/26 | RUS-L1 | FC Akhmat Grozny | **non validé** |
 | 2025/26 | RUS-L1 | FC Akron Tolyatti | **non validé** |
 | 2025/26 | RUS-L1 | FC Baltika Kaliningrad | **non validé** |
@@ -721,13 +650,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | RUS-L1 | PFC CSKA Moscow | **non validé** |
 | 2025/26 | RUS-L1 | PFC Krylia Sovetov Samara | **non validé** |
 | 2025/26 | RUS-L1 | PFC Sochi | **non validé** |
-| 2025/26 | SCO-L1 | Dundee F.C. | **non validé** |
-| 2025/26 | SCO-L1 | Dundee United F.C. | **non validé** |
-| 2025/26 | SCO-L1 | Falkirk F.C. | **non validé** |
-| 2025/26 | SCO-L1 | Hibernian F.C. | **non validé** |
-| 2025/26 | SCO-L1 | Kilmarnock F.C. | **non validé** |
-| 2025/26 | SCO-L1 | Livingston F.C. | **non validé** |
-| 2025/26 | SCO-L1 | Motherwell F.C. | **non validé** |
 | 2025/26 | SCO-L1 | St Mirren F.C. | **non validé** |
 | 2025/26 | SDN-L1 | Al Hilal Club (Omdurman) | **non validé** |
 | 2025/26 | SRB-L1 | FK IMT | **non validé** |
@@ -740,20 +662,9 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | SRB-L1 | FK Radnički Niš | **non validé** |
 | 2025/26 | SRB-L1 | FK Spartak Subotica | **non validé** |
 | 2025/26 | SRB-L1 | FK TSC | **non validé** |
-| 2025/26 | SRB-L1 | FK Vojvodina | **non validé** |
 | 2025/26 | SRB-L1 | FK Čukarički | **non validé** |
 | 2025/26 | SRB-L1 | FK Železničar Pančevo | **non validé** |
 | 2025/26 | SRB-L1 | OFK Beograd | **non validé** |
-| 2025/26 | SVK-L1 | 1. FC Tatran Prešov | **non validé** |
-| 2025/26 | SVK-L1 | AS Trenčín | **non validé** |
-| 2025/26 | SVK-L1 | FC DAC 1904 Dunajská Streda | **non validé** |
-| 2025/26 | SVK-L1 | FC Košice | **non validé** |
-| 2025/26 | SVK-L1 | FC Spartak Trnava | **non validé** |
-| 2025/26 | SVK-L1 | FK Železiarne Podbrezová | **non validé** |
-| 2025/26 | SVK-L1 | KFC Komárno | **non validé** |
-| 2025/26 | SVK-L1 | MFK Ružomberok | **non validé** |
-| 2025/26 | SVK-L1 | MFK Skalica | **non validé** |
-| 2025/26 | SVK-L1 | MFK Zemplín Michalovce | **non validé** |
 | 2025/26 | SVN-L1 | FC Koper | **non validé** |
 | 2025/26 | SVN-L1 | ND Primorje | **non validé** |
 | 2025/26 | SVN-L1 | NK Aluminij | **non validé** |
@@ -766,10 +677,8 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | SWE-L1 | Degerfors IF | **non validé** |
 | 2025/26 | SWE-L1 | GAIS | **non validé** |
 | 2025/26 | SWE-L1 | Halmstads BK | **non validé** |
-| 2025/26 | SWE-L1 | Hammarby Fotboll | **non validé** |
 | 2025/26 | SWE-L1 | IF Brommapojkarna | **non validé** |
 | 2025/26 | SWE-L1 | IF Elfsborg | **non validé** |
-| 2025/26 | SWE-L1 | IFK Göteborg | **non validé** |
 | 2025/26 | SWE-L1 | IFK Norrköping | **non validé** |
 | 2025/26 | SWE-L1 | IFK Värnamo | **non validé** |
 | 2025/26 | SWE-L1 | IK Sirius Fotboll | **non validé** |
@@ -779,7 +688,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | TUN-L1 | AS Soliman | **non validé** |
 | 2025/26 | TUN-L1 | CA Bizertin | **non validé** |
 | 2025/26 | TUN-L1 | CS Sfaxien | **non validé** |
-| 2025/26 | TUN-L1 | Club Africain | **non validé** |
 | 2025/26 | TUN-L1 | ES Métlaoui | **non validé** |
 | 2025/26 | TUN-L1 | ES Zarzis | **non validé** |
 | 2025/26 | TUN-L1 | JS El Omrane | **non validé** |
@@ -807,7 +715,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | UKR-L1 | FC Kharkiv | **non validé** |
 | 2025/26 | UKR-L1 | FC Kolos Kovalivka | **non validé** |
 | 2025/26 | UKR-L1 | FC Kryvbas Kryvyi Rih | **non validé** |
-| 2025/26 | UKR-L1 | FC Kudrivka | **non validé** |
 | 2025/26 | UKR-L1 | FC LNZ Cherkasy | **non validé** |
 | 2025/26 | UKR-L1 | FC Obolon Kyiv | **non validé** |
 | 2025/26 | UKR-L1 | FC Oleksandriya | **non validé** |
@@ -835,7 +742,6 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | 2025/26 | VEN-L1 | Carabobo F.C. | **non validé** |
 | 2025/26 | VEN-L1 | Deportivo Táchira F.C. | **non validé** |
 | 2025/26 | VNM-L1 | Becamex Ho Chi Minh City FC | **non validé** |
-| 2025/26 | VNM-L1 | Cong An Hanoi FC | **non validé** |
 | 2025/26 | VNM-L1 | Cong An Ho Chi Minh City FC | **non validé** |
 | 2025/26 | VNM-L1 | Cong An Nhan Dan FC (2026) | **non validé** |
 | 2025/26 | VNM-L1 | Haiphong FC | **non validé** |
@@ -16170,12 +16076,12 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 
 | Donnée | Manquants | Sur |
 |---|---|---|
-| Joueurs sans identité Wikidata (QID) | 26416 | 94521 |
-| Joueurs sans carrière (infobox) | 29480 | 94521 |
-| Joueurs sans date de naissance au jour près | 27318 | 94521 |
-| Lignes d'effectif sans nationalité | 7473 | 343540 |
-| Lignes d'effectif sans poste | 1714 | 343540 |
-| Lignes d'effectif à statut inconnu (prêt/transfert) | 293632 | 343540 |
+| Joueurs sans identité Wikidata (QID) | 26784 | 95240 |
+| Joueurs sans carrière (infobox) | 29939 | 95240 |
+| Joueurs sans date de naissance au jour près | 27701 | 95240 |
+| Lignes d'effectif sans nationalité | 7514 | 346640 |
+| Lignes d'effectif sans poste | 1714 | 346640 |
+| Lignes d'effectif à statut inconnu (prêt/transfert) | 296497 | 346640 |
 | Clubs à effectifs sans logo | 395 | 2822 |
 | Clubs à effectifs sans page Wikipedia française | 248 | 2822 |
 
@@ -16183,12 +16089,12 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 
 | Donnée | Clubs | Sur |
 |---|---|---|
-| Clubs au total (table `club`) | 45013 | 45013 |
-| … dont avec effectifs détaillés | 2822 | 45013 |
-| … avec un logo (infobox ou Commons) | 17986 | 45013 |
-| … avec stade | 9828 | 45013 |
-| … avec date de fondation | 23588 | 45013 |
-| … avec page Wikipedia anglaise | 27763 | 45013 |
+| Clubs au total (table `club`) | 45019 | 45019 |
+| … dont avec effectifs détaillés | 2822 | 45019 |
+| … avec un logo (infobox ou Commons) | 17987 | 45019 |
+| … avec stade | 9828 | 45019 |
+| … avec date de fondation | 23588 | 45019 |
+| … avec page Wikipedia anglaise | 27769 | 45019 |
 
 ## À faire
 

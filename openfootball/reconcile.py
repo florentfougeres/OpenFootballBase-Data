@@ -127,6 +127,19 @@ def purge_misplaced_squads(con: duckdb.DuckDBPyConnection, *, log=print) -> dict
     return done
 
 
+def detach_club_redirects(con: duckdb.DuckDBPyConnection) -> int:
+    """Un nom de PERSONNE dont le lien redirige vers la page de son club (« Ethan Cox (soccer) » -> « Adelaide United FC ») reçoit le QID du club : on lui retire
+    ce QID. Le joueur reste dans l'effectif ; sans cela `remove_non_players` le supprimerait. « Du club » : son nom n'a aucun mot commun avec celui du club."""
+    words: dict[str, set[str]] = {}
+    for qid, *names in con.execute("SELECT wikidata_qid, name_en, wikipedia_title, name_local, name_fr FROM club WHERE wikidata_qid IS NOT NULL").fetchall():
+        words.setdefault(qid, set()).update(w for n in names if n for w in _norm(n).split())
+    wrong = [pid for pid, name, qid in con.execute("SELECT p.id, p.name, w.qid FROM player p JOIN player_wikidata w ON w.player_id = p.id").fetchall()
+             if qid in words and len(name.split()) > 1 and not set(_norm(name).split()) & words[qid]]
+    for pid in wrong:                                    # `player` n'est pas modifié : DuckDB refuse de réécrire une ligne référencée
+        con.execute("DELETE FROM player_wikidata WHERE player_id = ?", [pid])
+    return len(wrong)
+
+
 def remove_non_players(con: duckdb.DuckDBPyConnection) -> int:
     """Retire les « joueurs » qui n'en sont pas (« 3 May » lu dans un tableau de suspensions, « Loan ») : sans page ni QID, avec un nom qui est une date ou une
     valeur de tableau. Leurs lignes d'effectif partent avec eux ; chaque retrait est tracé dans `amendment_log`. Une saison figée n'est jamais touchée.

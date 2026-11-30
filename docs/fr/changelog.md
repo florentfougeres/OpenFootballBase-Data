@@ -4,6 +4,13 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.27.0 — 2026-11-30
+- **95 effectifs 2025/26 de plus** dans des championnats hors couverture principale (lecture arrêtée après 547 clubs) : 10 551 → 10 645 club-saisons avec effectif. Leurs joueurs sont passés par l'identification, les carrières et l'enrichissement : joueurs d'effectifs avec identifiant Wikidata 65 862 → 67 842.
+- Un joueur dont le lien Wikipédia redirige vers son club ne reçoit plus l'identifiant du club (et n'est plus retiré de l'effectif comme « non-joueur »).
+- **Résultats lus sur Wikipedia pour 14 championnats de plus** (deuxièmes divisions d'Angleterre, de France, d'Allemagne, d'Espagne et d'Italie, Autriche, Grèce, Arabie saoudite, Algérie, Égypte, Afrique du Sud, Chine, Japon, Kazakhstan), pour la saison en cours et la précédente. Matchs avec score : 160 015 → 164 501.
+- **Bundesliga : les matchs du 1. FC Köln et du Borussia Mönchengladbach retrouvent leurs scores** : les codes d'équipe accentués (KÖL, MÖN) étaient ignorés. La même correction complète la Süper Lig.
+- Un tableau de phase finale ne remplace plus le score de saison régulière de la même affiche ; un tableau de résultats rempli des deux côtés est refusé ; un match n'est pas créé quand un autre, au nom de club non reconnu, est peut-être le même.
+
 ## Data 1.26.1 — 2026-11-30
 - **Les joueurs des nouveaux effectifs sont maintenant identifiés** : les passes d'identification, de carrières et d'enrichissement qui manquaient à Data 1.26.0 ont tourné. Joueurs d'effectifs avec identifiant Wikidata : 61 128 → 65 862.
 - **Dates de naissance** : 63 002 → 67 797. **Lignes de carrière** : 485 815 → 509 666. **Lignes de statistiques par saison** : 911 657 → 948 027. **Lignes en sélection** : 90 858 → 96 723. **Identifiants Transfermarkt / FBref** : 61 745 → 66 293.
