@@ -118,7 +118,8 @@ _NATIONAL_TITLE = """
 SELECT competition, year, team, player_name, player_qid, shirt_number, position FROM national_title ORDER BY competition, year, player_name"""
 
 _COACH_PROFILE = """
-SELECT coach_qid, birth_date, birth_year, birth_place, wikipedia_en, wikipedia_fr FROM coach_profile ORDER BY coach_qid"""
+SELECT coach_qid, birth_date, birth_year, birth_place, wikipedia_en, wikipedia_fr,
+       image_url AS photo_url, image_page AS photo_page, image_license AS photo_license, image_author AS photo_author FROM coach_profile ORDER BY coach_qid"""
 
 _COACH_CAREER = """
 SELECT coach_qid, seq, start_year, end_year, years_raw, team_name, team_link, assistant FROM coach_career ORDER BY coach_qid, seq"""
@@ -318,8 +319,8 @@ def export_all(con: duckdb.DuckDBPyConnection, out_dir: str | Path) -> dict:
 # À la une de l'accueil : listes FIXES (QID Wikidata, dans l'ordre d'affichage), pas un classement : un classement par notoriété
 # laissait entrer n'importe quel club ajouté plus tard (Coritiba avec le Brésil).
 HOME_COMPETITIONS = ("ENG-PL", "UEFA-CL", "UEFA-EL", "DEU-BL", "ESP-LL", "ITA-SA", "FRA-L1", "USA-MLS")
-HOME_CLUBS = ("Q7156", "Q18656", "Q8682", "Q1130849", "Q9616", "Q1422", "Q9617", "Q1543", "Q631", "Q15789", "Q8701", "Q50602")
-# Barcelone, Manchester United, Real Madrid, Liverpool, Chelsea, Juventus, Arsenal, AC Milan, Inter, Bayern, Atlético de Madrid, Manchester City
+HOME_CLUBS = ("Q9617", "Q18656", "Q1130849", "Q132885", "Q15789", "Q41420", "Q8682", "Q7156", "Q8701", "Q1543", "Q631", "Q2739")
+# Arsenal, Manchester United, Liverpool, Marseille, Bayern, Dortmund, Real Madrid, Barcelone, Atlético, AC Milan, Inter, Roma
 
 
 def _write_home(con, out: Path, manifest: dict) -> dict:

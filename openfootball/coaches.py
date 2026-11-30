@@ -12,7 +12,9 @@ from typing import Callable
 import duckdb
 
 from openfootball.countries import flag_code
-from openfootball.parse.infobox import parse_managerial
+from openfootball.enrich import _chunks, _file_title, parse_imageinfo
+from openfootball.parse.infobox import parse_managerial, parse_profile
+from openfootball.parse.league import article_title
 
 BATCH = 80
 
@@ -123,7 +125,7 @@ def import_coaches(con: duckdb.DuckDBPyConnection, wd, *, log: Callable[[str], N
                         [(clubs[club], coach, name, start, end, flags.get(coach)) for (club, coach, start), (name, end) in found.items() if club in clubs])
         if profiles:
             con.execute("DELETE FROM coach_profile")
-            con.executemany("INSERT INTO coach_profile VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+            con.executemany("INSERT INTO coach_profile (coach_qid, birth_date, birth_year, birth_place, wikipedia_en, wikipedia_fr) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
                             [(q, *v) for q, v in profiles.items() if q in {c for (_, c, _) in found}])
         con.execute("COMMIT")
     except Exception:
@@ -142,11 +144,15 @@ def import_coach_careers(con: duckdb.DuckDBPyConnection, wp, *, log: Callable[[s
         log("  carrières d'entraîneurs : aucune page à lire")
         return 0
     rows: list[tuple] = []
+    images: dict[str, list[str]] = {}                 # nom du fichier d'infobox -> entraîneurs
     todo = list(titles)
     for i in range(0, len(todo), 200):
         for page in wp.get_pages(todo[i:i + 200]):
             if not page.exists or not page.wikitext:
                 continue
+            profile = parse_profile(page.wikitext)
+            if profile and profile.image_file:
+                images.setdefault(profile.image_file, []).append(titles[page.title])
             for sp in parse_managerial(page.wikitext):
                 rows.append((titles[page.title], sp.seq, sp.start_year, sp.end_year, sp.years_raw, sp.team_name, sp.team_link, sp.assistant))
         log(f"  {min(i + 200, len(todo))}/{len(todo)} pages d'entraîneurs lues")
@@ -162,4 +168,45 @@ def import_coach_careers(con: duckdb.DuckDBPyConnection, wp, *, log: Callable[[s
         con.execute("ROLLBACK")
         raise
     log(f"  carrières d'entraîneurs : {len(rows)} lignes pour {len({r[0] for r in rows})} entraîneurs")
+    log(f"  mandats terminés d'après la fiche de l'entraîneur : {close_ended_mandates(con)}")
+    if images:
+        log(f"  photos d'entraîneurs : {_coach_photos(con, wp, images)}")
     return len(rows)
+
+
+def _coach_photos(con: duckdb.DuckDBPyConnection, wp, images: dict[str, list[str]]) -> int:
+    """Miniature, page, licence et auteur des photos d'infobox ; une licence non libre n'est pas gardée."""
+    done = 0
+    for chunk in _chunks(sorted(images), 50):
+        data = wp._call({"action": "query", "titles": "|".join(_file_title(n) for n in chunk), "prop": "imageinfo", "iiurlwidth": 300,
+                         "iiextmetadatafilter": "LicenseShortName|Artist|NonFree", "iiprop": "url|extmetadata", "redirects": 1})
+        for name, r in parse_imageinfo(data.get("query", {}), chunk).items():
+            if r["free"] and r["url"]:
+                for qid in images[name]:
+                    con.execute("UPDATE coach_profile SET image_url = ?, image_page = ?, image_license = ?, image_author = ? WHERE coach_qid = ?",
+                                [r["url"], r["page"], r["license"], r["author"], qid])
+                    done += 1
+    return done
+
+
+def close_ended_mandates(con: duckdb.DuckDBPyConnection, today: date | None = None) -> int:
+    """Wikidata oublie souvent la date de fin (Arbeloa restait « entraîneur du Real Madrid »). Un mandat sans fin est fermé quand la carrière de l'infobox
+    montre que l'entraîneur a quitté ce club : au moins un passage d'entraîneur principal finissant l'année du début du mandat ou après, et aucun passage en cours.
+    Le jour n'est pas connu : 30 juin de l'année de fin, borné entre le début du mandat et aujourd'hui (le site n'affiche que l'année)."""
+    today = today or date.today()
+    titles: dict[int, set[str]] = {}
+    for cid, title, url in con.execute("SELECT id, wikipedia_title, wikipedia_en_url FROM club").fetchall():
+        if title:
+            titles[cid] = {title, article_title(title, url)}
+    career: dict[str, list[tuple[str, int | None]]] = {}
+    for qid, link, end in con.execute("SELECT coach_qid, team_link, end_year FROM coach_career WHERE team_link IS NOT NULL AND coalesce(assistant, FALSE) = FALSE").fetchall():
+        career.setdefault(qid, []).append((link, end))
+    closed = 0
+    for cid, qid, start in con.execute("SELECT club_id, coach_qid, start_date FROM club_coach WHERE end_date IS NULL").fetchall():
+        spells = [end for link, end in career.get(qid, []) if link in titles.get(cid, ())]
+        if not spells or any(end is None for end in spells) or max(spells) < start.year:
+            continue
+        end = max(start, min(date(max(spells), 6, 30), today))
+        con.execute("UPDATE club_coach SET end_date = ? WHERE club_id = ? AND coach_qid = ? AND start_date = ?", [end, cid, qid, start])
+        closed += 1
+    return closed

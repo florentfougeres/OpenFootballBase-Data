@@ -4,6 +4,11 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.29.0 — 2026-11-30
+- **Home, featured clubs**: Arsenal, Manchester United, Liverpool, Marseille, Bayern, Dortmund, Real Madrid, Barcelona, Atlético, AC Milan, Inter, Roma.
+- **Coaches who have left are no longer shown as in charge** (Arbeloa at Real Madrid): a tenure with no end date on Wikidata is closed when the coach's Wikipedia page shows he has left; coach pages are reread at each run.
+- **Coach photos** (free licences) in `coach_profile`: `photo_url`, `photo_page`, `photo_license`, `photo_author`.
+
 ## Data 1.28.0 — 2026-11-30
 - **Goalscorers and cards of the five big championships, 2010/11 to today**, read from the match boxes of the English "club season" pages: matches with scorers 15,700 → 39,097, matches with cards 1,766 → 24,947, plus attendance and referee where missing. Gaps remain (Bundesliga and Ligue 1 scorers about 83–87%, 2010/11 about 64%). Line-ups are still 2025/26 only.
 - **2026/27 transfers**: tables whose column is just named "Club", headers with a broken style attribute and French tables with one cell per line are now read; clubs without an English season page use the French one.

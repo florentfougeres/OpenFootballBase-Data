@@ -258,7 +258,7 @@ def parse_imageinfo(q: dict, wanted: list[str]) -> dict[str, dict]:
         if not pg:
             continue
         ii = pg["imageinfo"][0]
-        meta = ii.get("extmetadata", {})
+        meta = ii.get("extmetadata") or {}               # fichier sans métadonnées : une LISTE vide
         license_ = (meta.get("LicenseShortName") or {}).get("value")
         author = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", (meta.get("Artist") or {}).get("value") or "")).strip() or None
         nonfree = str((meta.get("NonFree") or {}).get("value", "")).lower() == "true" or bool(re.search(r"fair use|non-free", license_ or "", re.I))

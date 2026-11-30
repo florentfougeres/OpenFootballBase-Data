@@ -4,6 +4,11 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.29.0 — 2026-11-30
+- **Accueil, clubs à la une** : Arsenal, Manchester United, Liverpool, Marseille, Bayern, Dortmund, Real Madrid, Barcelone, Atlético, AC Milan, Inter, Roma.
+- **Les entraîneurs partis ne sont plus affichés comme en poste** (Arbeloa au Real Madrid) : un mandat sans date de fin sur Wikidata est fermé quand la page Wikipedia de l'entraîneur montre qu'il est parti ; les pages d'entraîneurs sont relues à chaque passage.
+- **Photos des entraîneurs** (licences libres) dans `coach_profile` : `photo_url`, `photo_page`, `photo_license`, `photo_author`.
+
 ## Data 1.28.0 — 2026-11-30
 - **Buteurs et cartons des cinq grands championnats, de 2010/11 à aujourd'hui**, lus dans les encadrés de match des pages anglaises « saison du club » : matchs avec buteurs 15 700 → 39 097, matchs avec cartons 1 766 → 24 947, plus l'affluence et l'arbitre quand ils manquaient. Il reste des trous (buteurs de Bundesliga et de Ligue 1 autour de 83 à 87 %, 2010/11 autour de 64 %). Les compositions restent limitées à 2025/26.
 - **Transferts 2026/27** : les tableaux dont la colonne s'appelle seulement « Club », les en-têtes à l'attribut de style mal fermé et les tableaux français à une cellule par ligne sont lus ; les clubs sans page de saison anglaise utilisent la française.

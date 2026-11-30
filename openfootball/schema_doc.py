@@ -293,6 +293,10 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
             "birth_place": "Lieu de naissance (libellé anglais Wikidata).",
             "wikipedia_en": "Titre de la page Wikipedia anglaise.",
             "wikipedia_fr": "Titre de la page Wikipedia française.",
+            "photo_url": "Miniature (300 px) de la photo d'infobox, licence libre seulement.",
+            "photo_page": "Page du fichier (source de la photo).",
+            "photo_license": "Licence du fichier.",
+            "photo_author": "Auteur du fichier.",
         },
     ),
     "coach_career": (

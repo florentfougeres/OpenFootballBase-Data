@@ -288,6 +288,10 @@ TABLES_EN: dict[str, tuple[str, str, dict[str, str]]] = {
             "birth_place": "Place of birth (Wikidata English label).",
             "wikipedia_en": "Title of the English Wikipedia page.",
             "wikipedia_fr": "Title of the French Wikipedia page.",
+            "photo_url": "Thumbnail (300 px) of the infobox photo, free licences only.",
+            "photo_page": "File page (source of the photo).",
+            "photo_license": "Licence of the file.",
+            "photo_author": "Author of the file.",
         },
     ),
     "coach_career": (

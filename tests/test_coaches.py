@@ -119,3 +119,23 @@ def test_coaches_command_reads_spells_then_careers(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "import_coach_careers", lambda con, wp: calls.append("careers"))
     assert cli.main(["coaches", "--db", str(tmp_path / "t.duckdb"), "--wd-cache", str(tmp_path / "w")]) == 0
     assert calls == ["spells", "careers"]
+
+
+def test_an_open_mandate_is_closed_when_the_coach_page_says_he_left():
+    from datetime import date
+    from openfootball.coaches import close_ended_mandates
+    con = duckdb.connect(":memory:")
+    migrate(con)
+    con.execute("INSERT INTO club (id, name_en, wikipedia_title) VALUES (1, 'Real Madrid', 'Real Madrid CF')")
+    for qid, name, start in (("Q1", "Left", date(2026, 1, 13)), ("Q2", "Still there", date(2026, 1, 1)), ("Q3", "Stale page", date(2026, 7, 1))):
+        con.execute("INSERT INTO club_coach (club_id, coach_qid, coach_name, start_date) VALUES (1, ?, ?, ?)", [qid, name, start])
+    for qid, seq, start, end in (("Q1", 1, 2026, 2026), ("Q2", 1, 2026, None), ("Q3", 1, 2013, 2015)):
+        con.execute("INSERT INTO coach_career VALUES (?, ?, ?, ?, 'x', 'Real Madrid', 'Real Madrid CF', FALSE)", [qid, seq, start, end])
+    assert close_ended_mandates(con, today=date(2026, 11, 30)) == 1
+    assert con.execute("SELECT coach_name, end_date FROM club_coach ORDER BY coach_qid").fetchall() == [("Left", date(2026, 6, 30)), ("Still there", None), ("Stale page", None)]
+
+
+def test_a_file_without_metadata_is_not_free_and_does_not_fail():
+    from openfootball.enrich import parse_imageinfo
+    got = parse_imageinfo({"pages": [{"title": "File:A.jpg", "imageinfo": [{"url": "u", "extmetadata": []}]}]}, ["A.jpg"])
+    assert got["A.jpg"]["free"] is False
