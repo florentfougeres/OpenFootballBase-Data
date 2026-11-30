@@ -319,8 +319,8 @@ def export_all(con: duckdb.DuckDBPyConnection, out_dir: str | Path) -> dict:
 # À la une de l'accueil : listes FIXES (QID Wikidata, dans l'ordre d'affichage), pas un classement : un classement par notoriété
 # laissait entrer n'importe quel club ajouté plus tard (Coritiba avec le Brésil).
 HOME_COMPETITIONS = ("ENG-PL", "UEFA-CL", "UEFA-EL", "DEU-BL", "ESP-LL", "ITA-SA", "FRA-L1", "USA-MLS")
-HOME_CLUBS = ("Q9617", "Q18656", "Q1130849", "Q132885", "Q15789", "Q41420", "Q8682", "Q7156", "Q8701", "Q1543", "Q631", "Q2739")
-# Arsenal, Manchester United, Liverpool, Marseille, Bayern, Dortmund, Real Madrid, Barcelone, Atlético, AC Milan, Inter, Roma
+HOME_CLUBS = ("Q9617", "Q18656", "Q1130849", "Q132885", "Q15789", "Q41420", "Q8682", "Q7156", "Q8701", "Q1543", "Q631", "Q1422")
+# Arsenal, Manchester United, Liverpool, Marseille, Bayern, Dortmund, Real Madrid, Barcelone, Atlético, AC Milan, Inter, Juventus
 
 
 def _write_home(con, out: Path, manifest: dict) -> dict:

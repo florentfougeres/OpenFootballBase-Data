@@ -4,6 +4,9 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.29.1 — 2026-11-30
+- **Accueil, clubs à la une** : la Juventus remplace la Roma.
+
 ## Data 1.29.0 — 2026-11-30
 - **Accueil, clubs à la une** : Arsenal, Manchester United, Liverpool, Marseille, Bayern, Dortmund, Real Madrid, Barcelone, Atlético, AC Milan, Inter, Roma.
 - **Les entraîneurs partis ne sont plus affichés comme en poste** (Arbeloa au Real Madrid) : un mandat sans date de fin sur Wikidata est fermé quand la page Wikipedia de l'entraîneur montre qu'il est parti ; les pages d'entraîneurs sont relues à chaque passage.
