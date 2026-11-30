@@ -1,6 +1,7 @@
 """Entraîneurs : lecture des mandats Wikidata (début, fin, doublons) et écriture de `club_coach`."""
 import duckdb
 
+from openfootball import cli
 from openfootball.coaches import import_coach_careers, import_coaches, parse_coaches, parse_flags, parse_profiles
 from openfootball.db import migrate
 
@@ -110,3 +111,11 @@ def test_import_carrieres_ecrit_la_table():
             return [SimpleNamespace(title="Hansi Flick", exists=True, wikitext="{{Infobox football biography | manageryears1 = 2019–2021 | managerclubs1 = [[FC Bayern Munich]] }}")]
     assert import_coach_careers(con, Wp(), log=lambda _: None) == 1
     assert con.execute("SELECT coach_qid, team_name FROM coach_career").fetchall() == [("Q577384", "FC Bayern Munich")]
+
+
+def test_coaches_command_reads_spells_then_careers(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(cli, "import_coaches", lambda con, wd: calls.append("spells"))
+    monkeypatch.setattr(cli, "import_coach_careers", lambda con, wp: calls.append("careers"))
+    assert cli.main(["coaches", "--db", str(tmp_path / "t.duckdb"), "--wd-cache", str(tmp_path / "w")]) == 0
+    assert calls == ["spells", "careers"]

@@ -4,6 +4,14 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.26.1 — 2026-11-30
+- **Players of the new squads are now identified**: the identification, career and enrichment passes that Data 1.26.0 lacked have run. Players in squads with a Wikidata identifier: 61,128 → 65,862.
+- **Birth dates**: 63,002 → 67,797. **Career lines**: 485,815 → 509,666. **Season statistics lines**: 911,657 → 948,027. **National team lines**: 90,858 → 96,723. **Transfermarkt / FBref identifiers**: 61,745 → 66,293.
+- Weekly update of 30 November: active players' careers and statistics reread, matches and scores of the current season (159,703 → 160,015 scored matches).
+- **About 1,250 duplicate players merged** (same player under two spellings or without identifier): distinct players in squads 90,852 → 89,888, even though more of them are identified.
+- Wrongly linked namesakes detached; legends listed in a "Most capped players" section (Millonarios) removed from squads.
+- **`openfootball coaches`** reads the coaches' careers again: since they were added, the command skipped them and wrongly reported Wikipedia as unavailable.
+
 ## Data 1.26.0 — 2026-11-27
 - **2026/27 squads of the 20 "list only" countries** (Mexico, Japan, China, Egypt, Colombia, Morocco…): 292 of their 317 club-seasons now have a squad. The current season goes to 1,184 squads out of 1,216; all seasons: 10,303 → 10,551 out of 26,674 (39.6%). Earlier seasons of these countries still have no squads.
 - **`complete-clubs`** also covers the "list only" leagues (`squads = false`), whose squads no command was reading.

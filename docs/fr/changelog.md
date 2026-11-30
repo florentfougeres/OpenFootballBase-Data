@@ -4,6 +4,14 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.26.1 — 2026-11-30
+- **Les joueurs des nouveaux effectifs sont maintenant identifiés** : les passes d'identification, de carrières et d'enrichissement qui manquaient à Data 1.26.0 ont tourné. Joueurs d'effectifs avec identifiant Wikidata : 61 128 → 65 862.
+- **Dates de naissance** : 63 002 → 67 797. **Lignes de carrière** : 485 815 → 509 666. **Lignes de statistiques par saison** : 911 657 → 948 027. **Lignes en sélection** : 90 858 → 96 723. **Identifiants Transfermarkt / FBref** : 61 745 → 66 293.
+- Mise à jour hebdomadaire du 30 novembre : carrières et statistiques des joueurs en activité relues, matchs et scores de la saison en cours (159 703 → 160 015 matchs avec score).
+- **Environ 1 250 doublons de joueurs fusionnés** (même joueur sous deux orthographes ou sans identifiant) : joueurs distincts dans les effectifs 90 852 → 89 888, alors qu'ils sont plus nombreux à être identifiés.
+- Homonymes liés à tort détachés ; anciennes gloires listées dans une section « Most capped players » (Millonarios) retirées des effectifs.
+- **`openfootball coaches`** relit les carrières d'entraîneurs : depuis leur ajout, la commande les sautait en annonçant à tort que Wikipedia était indisponible.
+
 ## Data 1.26.0 — 2026-11-27
 - **Effectifs 2026/27 des 20 pays en « liste seulement »** (Mexique, Japon, Chine, Égypte, Colombie, Maroc…) : 292 de leurs 317 club-saisons ont maintenant un effectif. La saison en cours passe à 1 184 effectifs sur 1 216 ; toutes saisons : 10 303 → 10 551 sur 26 674 (39,6 %). Les saisons antérieures de ces pays restent sans effectifs.
 - **`complete-clubs`** couvre aussi les championnats en « liste seulement » (`squads = false`), dont aucune commande ne lisait les effectifs.

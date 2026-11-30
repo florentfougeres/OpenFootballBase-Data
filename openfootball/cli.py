@@ -11,7 +11,7 @@ from pathlib import Path
 
 from openfootball.audit import run_audit
 from openfootball.backfill import run_backfill
-from openfootball.coaches import import_coaches
+from openfootball.coaches import import_coach_careers, import_coaches
 from openfootball.playersdata import import_players
 from openfootball.wikiresults import LEAGUES as WIKI_LEAGUES, import_wikipedia_results
 from openfootball.matches import OpenFootballClient, current_start_year, drop_cancelled_fixtures, import_full, import_leagues, import_tournaments, import_txt_repos, link_match_players, purge_unseen
@@ -1008,6 +1008,7 @@ def main(argv: list[str] | None = None) -> int:
     co = sub.add_parser("coaches", help="entraîneurs des clubs : mandats avec dates (Wikidata)")
     co.add_argument("--db", default=DB_DEFAULT)
     co.add_argument("--wd-cache", default="cache/wikidata")
+    co.add_argument("--cache", default="cache/wikipedia")
     co.set_defaults(func=coaches_cmd)
     pd_ = sub.add_parser("players-data", help="taille et lieu de naissance des joueurs (OpenFootball, CC0), reliés par nom + date de naissance exacte")
     pd_.add_argument("--db", default=DB_DEFAULT)
