@@ -44,7 +44,16 @@ def parse_transfers_fr(wikitext: str) -> list[Transfer]:
         cols: dict[str, int] = {}
         for row in re.split(r"\n\|-+[^\n]*", tm.group(0)):
             lines = [ln for ln in row.splitlines() if ln.strip()]
-            if any(ln.lstrip().startswith("!") for ln in lines):
+            joined = " ".join(lines)
+            if header_seen and "colspan" in joined and "||" not in joined:       # « Arrivées » / « Départs », en cellule ordinaire ou en cellule de titre
+                low = joined.lower()
+                if re.search(r"arriv", low):
+                    direction = "in"
+                elif re.search(r"d[ée]part", low):
+                    direction = "out"
+                continue
+            data = [ln.strip() for ln in lines if ln.lstrip().startswith("|") and not ln.lstrip().startswith(("|}", "|+", "|-"))]
+            if any(ln.lstrip().startswith("!") for ln in lines) and not data:      # une ligne de données peut porter une cellule « ! » (séparateur vertical)
                 labels = []
                 for ln in lines:
                     if ln.lstrip().startswith("!"):
@@ -55,26 +64,18 @@ def parse_transfers_fr(wikitext: str) -> list[Transfer]:
                         cols["name"] = i
                     elif lab.startswith("poste"):
                         cols["pos"] = i
-                    elif "type" in lab:
+                    elif "type" in lab or lab == "transfert":
                         cols["kind"] = i
                     elif "provenance" in lab or "destination" in lab or lab.startswith("club"):
                         cols["club"] = i
                 header_seen = "name" in cols and "kind" in cols and "pos" in cols      # sans « Poste » : staff technique
                 continue
-            if not header_seen or not lines:
+            if not header_seen or not data or not direction:
                 continue
-            joined = " ".join(lines)
-            if "colspan" in joined and "||" not in joined:
-                low = joined.lower()
-                if re.search(r"arriv", low):
-                    direction = "in"
-                elif re.search(r"d[ée]part", low):
-                    direction = "out"
-                continue
-            if not direction:
-                continue
-            body = joined.lstrip("| ").strip()
-            cells = [c.strip() for c in re.split(r"\|\|", body)]
+            if "||" in " ".join(data):
+                cells = [c.strip() for c in re.split(r"\|\|", " ".join(data).lstrip("| "))]
+            else:                                                                  # une cellule par ligne
+                cells = [ln[1:].strip() for ln in data]
             cells = [re.sub(r"^[^|\[{]*\|\s*", "", c) if re.match(r"^\s*(align|style)=", c) else c for c in cells]
             if len(cells) <= max(cols["name"], cols["kind"]):
                 continue

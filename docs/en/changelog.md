@@ -4,6 +4,11 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.28.0 — 2026-11-30
+- **Goalscorers and cards of the five big championships, 2010/11 to today**, read from the match boxes of the English "club season" pages: matches with scorers 15,700 → 39,097, matches with cards 1,766 → 24,947, plus attendance and referee where missing. Gaps remain (Bundesliga and Ligue 1 scorers about 83–87%, 2010/11 about 64%). Line-ups are still 2025/26 only.
+- **2026/27 transfers**: tables whose column is just named "Club", headers with a broken style attribute and French tables with one cell per line are now read; clubs without an English season page use the French one.
+- Fixed: `transfers --season` reset the loan and mid-season statuses of **every** season before reading only one.
+
 ## Data 1.27.0 — 2026-11-30
 - **95 more 2025/26 squads** in championships outside the main coverage (read stopped after 547 clubs): 10,551 → 10,645 club-seasons with a squad. Their players went through identification, career and enrichment passes: players in squads with a Wikidata identifier 65,862 → 67,842.
 - A player whose Wikipedia link redirects to their club no longer takes the club's identifier (and is no longer removed from the squad as a "non-player").

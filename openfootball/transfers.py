@@ -14,7 +14,7 @@ from typing import Callable
 import duckdb
 
 from openfootball.merge import _tokens
-from openfootball.parse.league import season_label
+from openfootball.parse.league import article_title, season_label
 from openfootball.parse.squad import SquadEntry
 from openfootball.parse.transfers import Transfer, parse_transfers
 from openfootball.parse.transfers_fr import parse_transfers_fr
@@ -202,32 +202,31 @@ def apply_transfers(con: duckdb.DuckDBPyConnection, wp, *, fr_wp=None, start_yea
                     log: Callable[[str], None] = print) -> TransferReport:
     """Lit les transferts de chaque club-saison (non figé) dont la page anglaise est connue. Idempotent."""
     report = TransferReport()
-    # Repart de la page : ni joueur ajouté, ni statut daté posé par une lecture précédente (D13 révisé).
-    con.execute("""DELETE FROM player_club_season WHERE source_section LIKE 'Transfers (%' AND club_season_id IN
-                   (SELECT cs.id FROM club_season cs JOIN season s ON s.id = cs.season_id WHERE s.status <> 'frozen')""")
-    # Les prêts posés par une lecture précédente (ceux qui ont un mouvement) sont recalculés ; ceux déclarés par la page restent.
-    con.execute("""UPDATE player_club_season SET stint = 'unknown' WHERE stint IN ('loan_in', 'loan_out') AND EXISTS
-                   (SELECT 1 FROM squad_movement m WHERE m.club_season_id = player_club_season.club_season_id AND m.player_id = player_club_season.player_id)
-                   AND club_season_id IN (SELECT cs.id FROM club_season cs JOIN season s ON s.id = cs.season_id WHERE s.status <> 'frozen')""")
-    con.execute("""UPDATE player_club_season SET stint = 'unknown' WHERE stint IN ('left_mid', 'arrived_mid') AND club_season_id IN
-                   (SELECT cs.id FROM club_season cs JOIN season s ON s.id = cs.season_id WHERE s.status <> 'frozen')""")
+    # Repart de la page : ni joueur ajouté, ni statut daté posé par une lecture précédente (D13 révisé). Seules les saisons RELUES sont remises à zéro.
     where = "" if start_year is None else f"AND s.start_year = {int(start_year)}"
+    reread = f"""SELECT cs.id FROM club_season cs JOIN season s ON s.id = cs.season_id WHERE s.status <> 'frozen' {where}"""
+    con.execute(f"DELETE FROM player_club_season WHERE source_section LIKE 'Transfers (%' AND club_season_id IN ({reread})")
+    # Les prêts posés par une lecture précédente (ceux qui ont un mouvement) sont recalculés ; ceux déclarés par la page restent.
+    con.execute(f"""UPDATE player_club_season SET stint = 'unknown' WHERE stint IN ('loan_in', 'loan_out') AND EXISTS
+                    (SELECT 1 FROM squad_movement m WHERE m.club_season_id = player_club_season.club_season_id AND m.player_id = player_club_season.player_id)
+                    AND club_season_id IN ({reread})""")
+    con.execute(f"UPDATE player_club_season SET stint = 'unknown' WHERE stint IN ('left_mid', 'arrived_mid') AND club_season_id IN ({reread})")
     todo = con.execute(f"""SELECT cs.id, s.start_year, cl.wikipedia_title,
-            (SELECT ss.source_title FROM squad_source ss WHERE ss.club_season_id = cs.id AND ss.source_lang = 'en') AS en_title
+            (SELECT ss.source_title FROM squad_source ss WHERE ss.club_season_id = cs.id AND ss.source_lang = 'en') AS en_title, cl.wikipedia_en_url
           FROM club_season cs JOIN season s ON s.id = cs.season_id JOIN club cl ON cl.id = cs.club_id
           WHERE s.status <> 'frozen' AND EXISTS (SELECT 1 FROM player_club_season x WHERE x.club_season_id = cs.id) {where}
           ORDER BY s.start_year DESC, cl.wikipedia_title""").fetchall()
     for i in range(0, len(todo), 50):
         chunk = todo[i:i + 50]
-        titles = [en or f"{season_label(y)} {club} season" for _, y, club, en in chunk]
+        titles = [en or f"{season_label(y)} {article_title(club, url)} season" for _, y, club, en, url in chunk]
         pages = wp.get_pages(titles)
-        for (csid, y, club, en), title, page in zip(chunk, titles, pages):
-            if not page.exists:
+        for (csid, y, club, en, _), title, page in zip(chunk, titles, pages):
+            fr_title = con.execute("SELECT source_title FROM squad_source WHERE club_season_id = ? AND source_lang = 'fr'", [csid]).fetchone() if fr_wp is not None else None
+            if not page.exists and not fr_title:
                 continue
             report.club_seasons += 1
-            transfers = parse_transfers(page.wikitext or "")
+            transfers = parse_transfers(page.wikitext or "") if page.exists else []
             if fr_wp is not None:                      # page française : complète quand l'anglaise ne dit rien ou moins
-                fr_title = con.execute("SELECT source_title FROM squad_source WHERE club_season_id = ? AND source_lang = 'fr'", [csid]).fetchone()
                 fr_page = fr_wp.get_pages([fr_title[0]])[0] if fr_title else None
                 if fr_page is not None and fr_page.exists:
                     seen = {(_tokens(t.name), t.direction) for t in transfers}

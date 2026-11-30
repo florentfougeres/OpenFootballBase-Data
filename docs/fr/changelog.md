@@ -4,6 +4,11 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.28.0 — 2026-11-30
+- **Buteurs et cartons des cinq grands championnats, de 2010/11 à aujourd'hui**, lus dans les encadrés de match des pages anglaises « saison du club » : matchs avec buteurs 15 700 → 39 097, matchs avec cartons 1 766 → 24 947, plus l'affluence et l'arbitre quand ils manquaient. Il reste des trous (buteurs de Bundesliga et de Ligue 1 autour de 83 à 87 %, 2010/11 autour de 64 %). Les compositions restent limitées à 2025/26.
+- **Transferts 2026/27** : les tableaux dont la colonne s'appelle seulement « Club », les en-têtes à l'attribut de style mal fermé et les tableaux français à une cellule par ligne sont lus ; les clubs sans page de saison anglaise utilisent la française.
+- Corrigé : `transfers --season` effaçait les statuts de prêt et de mi-saison de **toutes** les saisons avant de n'en relire qu'une.
+
 ## Data 1.27.0 — 2026-11-30
 - **95 effectifs 2025/26 de plus** dans des championnats hors couverture principale (lecture arrêtée après 547 clubs) : 10 551 → 10 645 club-saisons avec effectif. Leurs joueurs sont passés par l'identification, les carrières et l'enrichissement : joueurs d'effectifs avec identifiant Wikidata 65 862 → 67 842.
 - Un joueur dont le lien Wikipédia redirige vers son club ne reçoit plus l'identifiant du club (et n'est plus retiré de l'effectif comme « non-joueur »).

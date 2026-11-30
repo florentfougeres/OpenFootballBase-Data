@@ -252,3 +252,73 @@ def test_departure_listed_only_in_altas_y_bajas_without_movement_is_dropped():
     c.execute("INSERT INTO squad_movement (club_season_id, player_id, direction, kind, moved_on, mid_season, source_title) VALUES (1, 2, 'in', 'transfer', DATE '2026-07-01', false, 'x')")
     assert drop_unlisted_departures(c) == 1
     assert sorted(r[0] for r in c.execute("SELECT player_id FROM player_club_season WHERE club_season_id = 1").fetchall()) == [2, 3]
+
+
+def test_reading_one_season_keeps_the_statuses_of_the_others(arsenal):
+    arsenal.execute("INSERT INTO season (id, start_year, label) VALUES (2, 2021, '2021/22')")
+    arsenal.execute("INSERT INTO club_season (id, club_id, season_id, competition_id) VALUES (2, 1, 2, 1)")
+    for pid, stint in ((1, "left_mid"), (2, "loan_out")):
+        arsenal.execute("INSERT INTO player_club_season (id, player_id, club_season_id, confidence, source, stint) VALUES (?, ?, 2, 'attested', 'wikipedia_season', ?)", [10 + pid, pid, stint])
+    arsenal.execute("INSERT INTO squad_movement (club_season_id, player_id, direction, kind, mid_season, source_title) VALUES (2, 2, 'out', 'loan', FALSE, 'x')")
+    apply_transfers(arsenal, _Wp({"2022–23 Arsenal F.C. season": _page()}), start_year=2022, log=lambda *_: None)
+    assert arsenal.execute("SELECT stint FROM player_club_season WHERE club_season_id = 2 ORDER BY player_id").fetchall() == [("left_mid",), ("loan_out",)]
+
+
+def test_a_column_named_club_takes_its_direction_from_the_heading():
+    text = """===Transfers in===
+{| class="wikitable"
+! Date !! Pos. !! Nat. !! Name !! Club !! Fee
+|-
+|7 May 2026
+|FW
+|{{flagicon|HAI}}
+|[[Kenny Quetant]]
+|{{flagicon|FRA}} [[Le Havre AC|Le Havre]]
+|Transfer
+|}
+===Loans out===
+{| class="wikitable"
+! Date !! Pos. !! Name !! Club
+|-
+| 1 July 2026 || MF || [[Some Player]] || [[Hamburger SV]]
+|}"""
+    assert [(t.direction, t.kind, t.name, t.other_link, t.moved_on) for t in parse_transfers(text)] == [
+        ("in", "transfer", "Kenny Quetant", "Le Havre AC", date(2026, 5, 7)), ("out", "loan", "Some Player", "Hamburger SV", date(2026, 7, 1))]
+
+
+def test_french_table_with_one_cell_per_line():
+    from openfootball.parse.transfers_fr import parse_transfers_fr
+    text = """== Tableau des transferts ==
+{| class="wikitable"
+|+ Mercato d'été
+|-
+! Nat.
+! Nom
+! Poste
+! Transfert
+! Provenance/Destination
+|-
+! colspan="5" | '''Arrivées'''
+|-
+| {{BFA-d}}
+| [[Hervé Koffi]]
+| Gardien
+| Retour de prêt
+| [[Angers SCO]]
+! rowspan="2" |
+|-
+| {{COM-d}}
+| [[Yannick Pandor]]
+| Gardien
+| Prêt
+| [[Royal Francs-Borains]]
+|-
+! colspan="5" | Départs
+|-
+| {{ARG-d}}
+| [[Facundo Medina]]
+| Défenseur
+| Transfert
+| [[Olympique de Marseille]]
+|}"""
+    assert [(t.direction, t.kind, t.name) for t in parse_transfers_fr(text)] == [("in", "loan", "Yannick Pandor"), ("out", "transfer", "Facundo Medina")]

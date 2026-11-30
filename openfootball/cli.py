@@ -14,6 +14,7 @@ from openfootball.backfill import run_backfill
 from openfootball.coaches import import_coach_careers, import_coaches
 from openfootball.playersdata import import_players
 from openfootball.wikiresults import LEAGUES as WIKI_LEAGUES, import_wikipedia_results
+from openfootball.footballbox import import_club_boxes
 from openfootball.matches import OpenFootballClient, current_start_year, drop_cancelled_fixtures, import_full, import_leagues, import_tournaments, import_txt_repos, link_match_players, purge_unseen
 from openfootball.checks import run_checks
 from openfootball.db import connect, migrate
@@ -768,8 +769,10 @@ def matches_cmd(args: argparse.Namespace) -> int:
                                  years=list(range(max(args.since, 2010), current_start_year())))      # les cinq premières divisions : seconde source, trous comblés, désaccords signalés
         import_wikipedia_results(con, past_wps, leagues={k: v for k, v in WIKI_LEAGUES.items() if k not in big},
                                  years=[current_start_year() - 1])                                    # les autres : la saison précédente seulement (OpenFootball s'arrête souvent avant la fin)
+        import_club_boxes(con, WikipediaClient("cache/wikipedia_boxes"), years=list(range(max(args.since, 2010), current_start_year())))      # buteurs et cartons des cinq grands
         os.environ["OPENFOOTBALL_FRESH"] = "1"                         # les pages de résultats changent chaque jour : toujours relues
         import_wikipedia_results(con, {l: WikipediaClient(f"cache/wikipedia_results_{l}", lang=l) for l in langs})        # saison en cours : complète OpenFootball (en retard)
+        import_club_boxes(con, WikipediaClient("cache/wikipedia_boxes"))      # saison en cours, après les scores
         dropped = drop_cancelled_fixtures(con)
         if dropped:
             print(f"  {dropped} matchs du calendrier jamais joués retirés (saisons arrêtées)")

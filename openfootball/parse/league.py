@@ -8,6 +8,7 @@ est un nombre d'équipes connu (20 pour les 4 championnats du périmètre) ; tou
 from __future__ import annotations
 
 import re
+from urllib.parse import unquote
 
 # `name_XXX=[[Club]]`, éventuellement enveloppé : `name_XXX={{nobr|[[Club]]}}`
 _NAME_PARAM = re.compile(
@@ -40,6 +41,12 @@ def league_teams(wikitext: str, expected: int | None = None) -> list[str]:
         if scoped and (expected is None or len(scoped) == expected):
             return scoped
     return _targets(wikitext)
+
+
+def article_title(club: str, url: str | None) -> str:
+    """Le titre RÉEL de l'article anglais d'un club, d'après son adresse : « Paris Saint-Germain F.C. » est une redirection vers « Paris Saint-Germain FC »,
+    et la page de saison porte le titre réel (« 2026–27 Paris Saint-Germain FC season »)."""
+    return unquote(url.split("/wiki/", 1)[1]).replace("_", " ") if url and "/wiki/" in url else club
 
 
 def season_label(start_year: int) -> str:

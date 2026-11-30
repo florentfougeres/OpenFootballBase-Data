@@ -91,7 +91,7 @@ def _cells(row: str) -> list[tuple[str, int]]:
         if line[0] in "|!":
             for seg in _split_cells(line[1:]):
                 parts = split_top_level(seg, "|")
-                attrs, content = (parts[0], parts[-1]) if len(parts) > 1 and "=" in parts[0] else ("", seg)
+                attrs, content = (parts[0], parts[-1]) if len(parts) > 1 and ("=" in parts[0] or parts[0].rstrip().endswith('"')) else ("", seg)      # « width:120px;"| Date » : attribut mal fermé
                 m = re.search(r"rowspan\s*=\s*[\"']?(\d+)", attrs)
                 out.append((content.strip(), int(m.group(1)) if m else 1))
         elif out:
@@ -115,7 +115,7 @@ def _columns(labels: list[str]) -> dict[str, int]:
             cols.setdefault("pos", i)
         elif "player" in l or l == "name":
             cols.setdefault("player", i)
-        elif re.search(r"\bfrom\b|\bto\b|moving|moved|loaned", l) and "signed" not in l:
+        elif (l in ("club", "team") or re.search(r"\bfrom\b|\bto\b|moving|moved|loaned", l)) and "signed" not in l:      # « Club » seul : le sens vient du titre de section
             cols.setdefault("club", i)
         elif "fee" in l or "type" in l or "notes" in l:
             cols.setdefault("fee", i)
