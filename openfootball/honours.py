@@ -224,6 +224,27 @@ def _season_titles(name: str, year: int, extra: tuple[str, ...]) -> list[str]:
     return [f"{p} {n}" for n in dict.fromkeys((name, *extra)) for p in (label, str(year))]
 
 
+def fill_uefa_cup_winners(con: duckdb.DuckDBPyConnection, wp, *, log: Callable[[str], None] = print) -> int:
+    """Vainqueurs de la Coupe de l'UEFA de 1971-72 à 1999-2000 (avant les saisons de la base), rangés sous la Ligue Europa, d'après l'infobox de chaque saison."""
+    row = con.execute("SELECT id FROM competition WHERE code = 'UEFA-EL'").fetchone()
+    if not row:
+        return 0
+    known = {y for y, in con.execute("SELECT season_start FROM competition_winner WHERE competition_id = ?", [row[0]]).fetchall()}
+    titles = {f"{y}–{(y + 1) % 100:02d} UEFA Cup" if y != 1999 else "1999–2000 UEFA Cup": y for y in range(1971, 2000) if y not in known}
+    found = {titles[p.title]: (p.title, w) for p in wp.get_pages(list(titles)) if p.exists and p.wikitext and p.title in titles and (w := infobox_winner(p.wikitext))}
+    qids = club_qids(wp, [w[0] for _, w in found.values()]) if found else {}
+    clubs = {q: cid for cid, q in con.execute("SELECT id, wikidata_qid FROM club WHERE wikidata_qid IS NOT NULL").fetchall()}
+    added = 0
+    for year, (page, (link, name)) in sorted(found.items()):
+        qid = qids.get(link)
+        if qid:
+            con.execute("INSERT INTO competition_winner (competition_id, season_start, winner_qid, winner_name, club_id, season_qid) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+                        [row[0], year, qid, name, clubs.get(qid), f"enwiki:{page}"])
+            added += 1
+    log(f"  vainqueurs de la Coupe de l'UEFA ajoutés : {added}")
+    return added
+
+
 def fill_winners_from_wikipedia(con: duckdb.DuckDBPyConnection, wp, *, since: int = 2000, log: Callable[[str], None] = print) -> int:
     """Vainqueur de chaque saison de la base depuis `since`, lu dans l'infobox de la page Wikipedia de la saison. La page fait foi : elle comble les
     saisons que Wikidata ne renseigne pas ET corrige celles où Wikidata se trompe (deux vainqueurs, un autre club). Le vainqueur est relié à un club de

@@ -27,7 +27,7 @@ PRIORITY_CLUBS = {"PRT-PL": ("Sporting CP", "S.L. Benfica", "FC Porto"), "NLD-ED
                   "TUR-SL": ("Galatasaray S.K. (football)", "Fenerbahçe S.K. (football)", "Beşiktaş J.K.", "Trabzonspor")}
 _START = re.compile(r"\{\{\s*(?:#invoke:\s*[Ff]ootball ?box\s*\|\s*main|[Ff]ootball ?box(?: collapsible)?|[Ff]euille de match|[Ii]ncontro di club)\s*(?=[|\n<])")
 _LINK = re.compile(r"\[\[([^\]|#]*)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]")
-_TOKEN = re.compile(r"\{\{\s*(goal|but|pengoal|owngoal|yel|sent ?off|yellow-red|red)\s*((?:\|[^{}]*)?)\}\}", re.I)
+_TOKEN = re.compile(r"\{\{\s*(goal|golden ?goal|silver ?goal|but|pengoal|owngoal|yel|sent ?off|yellow-red|red)\s*((?:\|[^{}]*)?)\}\}", re.I)
 _MONTHS = {m: i for names in ("january february march april may june july august september october november december",
                               "janvier février mars avril mai juin juillet août septembre octobre novembre décembre",
                               "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre")
@@ -125,7 +125,7 @@ def _events(value: str, side: str) -> tuple[list[Goal], list[tuple[str, str, str
         for tok in _TOKEN.finditer(chunk):
             kind = tok[1].lower().replace(" ", "")
             args = [a.strip() for a in tok[2].split("|")[1:]]
-            if kind in ("goal", "but", "pengoal", "owngoal"):
+            if kind in ("goal", "goldengoal", "silvergoal", "but", "pengoal", "owngoal"):
                 for k in range(0, len(args), 2):                        # {{goal|minute|note|minute|note}}
                     minute, note = args[k].rstrip("'"), (args[k + 1].lower().strip("() ") if k + 1 < len(args) else "")
                     if not re.match(r"\d", minute):
@@ -152,6 +152,7 @@ def parse_boxes(wikitext: str) -> list[Box]:
             p.update(team1=p["squadra 1"], team2=p.get("squadra 2", ""), goals1=p.get("marcatori 1", ""), goals2=p.get("marcatori 2", ""),
                      score=f"{p.get('punteggio 1', '')}-{p.get('punteggio 2', '')}", date=f"{p.get('giornomese', '')} {p.get('anno', '')}",
                      attendance=re.sub(r"\{\{\s*formatnum:\s*(\d+)\s*\}\}", r"\1", p.get("spettatori", "")), referee=p.get("arbitro", ""))
+        p["score"] = re.sub(r"\{\{\s*score ?link\s*\|[^|{}]*\|([^|{}]*)(?:\|[^{}]*)?\}\}", r"\1", p.get("score", ""), flags=re.I)
         score = re.search(r"(\d+)\s*[–—−-]\s*(\d+)", re.sub(r"\[https?://\S+|\{\{(?:red|gris|vert)\||\{\{[^{}]*\}\}", "", p.get("score", "")))
         box = Box(_team(p.get("team1", "")), _team(p.get("team2", "")), (int(score[1]), int(score[2])) if score else None, _day(p.get("date", "")))
         att = re.sub(r"[,.\s]", "", re.split(r"[<({\[]", p.get("attendance", ""))[0])

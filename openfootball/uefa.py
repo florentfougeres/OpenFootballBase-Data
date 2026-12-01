@@ -53,7 +53,8 @@ CUPS = {
     "UCL": Cup("UCL", "UEFA-CL", "UEFA Champions League", "Ligue des champions de l'UEFA", ((2000, 32), (2024, 36))),
     "UEL": Cup("UEL", "UEFA-EL", "UEFA Europa League", "Ligue Europa de l'UEFA", ((2009, 48), (2021, 32), (2024, 36))),
     # Coupe UEFA : phase de groupes (40 clubs) de 2004-05 à 2008-09 ; avant, élimination directe : les 32 clubs des seizièmes (3e tour).
-    "UC": Cup("UC", "UEFA-UC", "UEFA Cup", "Coupe UEFA", ((2000, 32), (2004, 40))),
+    # même compétition que la Ligue Europa (migration 0034) : ses saisons s'y rangent
+    "UC": Cup("UC", "UEFA-EL", "UEFA Europa League", "Ligue Europa de l'UEFA", ((2000, 32), (2004, 40))),
     "UECL": Cup("UECL", "UEFA-ECL", "UEFA Conference League", "Ligue Conférence de l'UEFA", ((2021, 32), (2024, 36)),
                    aliases=("UEFA Europa Conference League",)),
 }

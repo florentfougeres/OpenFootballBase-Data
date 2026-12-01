@@ -15,6 +15,7 @@ from openfootball.coaches import import_coach_careers, season_managers, add_seas
 from openfootball.playersdata import import_players
 from openfootball.wikiresults import LEAGUES as WIKI_LEAGUES, import_wikipedia_results
 from openfootball.uefaresults import import_uefa_results
+from openfootball.tournaments import import_tournament_history
 from openfootball.footballbox import BIG_FIVE, PRIORITY_CLUBS, import_club_boxes
 from openfootball.matches import OpenFootballClient, current_start_year, drop_cancelled_fixtures, import_full, import_leagues, import_tournaments, import_txt_repos, link_match_players, purge_unseen
 from openfootball.checks import run_checks
@@ -27,7 +28,7 @@ from openfootball.schema_doc import build_schema_doc
 from openfootball.awards import import_ballon_dor
 from openfootball.topscorers import import_top_scorers
 from openfootball.nationals import import_national_titles
-from openfootball.honours import drop_vacant, ensure_cups, fill_winners_from_wikipedia, import_winners, relink_winner_clubs, resolve_competition_qids
+from openfootball.honours import drop_vacant, ensure_cups, fill_uefa_cup_winners, fill_winners_from_wikipedia, import_winners, relink_winner_clubs, resolve_competition_qids
 from openfootball.reconstruct import reconstruct, reconstruct_from_careers
 from openfootball.stats import COUNTRIES, StatsClient, clean_implausible_apps, clean_implausible_goals, import_stats, select_active_players, select_all_players, select_players, select_without_stats
 from openfootball.transfers import mark_moves_from_careers, apply_transfers, drop_stale_current_rows, drop_summer_departures, drop_unlisted_departures
@@ -701,6 +702,7 @@ def honours_cmd(args: argparse.Namespace) -> int:
     resolve_competition_qids(con, WikipediaClient(args.cache))
     import_winners(con, WikidataClient(args.wd_cache))
     fill_winners_from_wikipedia(con, WikipediaClient(args.cache))
+    fill_uefa_cup_winners(con, WikipediaClient(args.cache))
     drop_vacant(con)
     relinked = relink_winner_clubs(con)
     if relinked:
@@ -784,6 +786,10 @@ def matches_cmd(args: argparse.Namespace) -> int:
                                  years=[current_start_year() - 1])                                    # les autres : la saison précédente seulement (OpenFootball s'arrête souvent avant la fin)
         local = {code: WikipediaClient(f"cache/wikipedia_boxes_{lang}", lang=lang) for code, lang in (("FRA-L1", "fr"), ("ITA-SA", "it"))}
         import_club_boxes(con, WikipediaClient("cache/wikipedia_boxes"), local=local, years=list(range(max(args.since, 2010), current_start_year())))      # buteurs et cartons des cinq grands
+        try:                                              # histoire de la Coupe du monde et de l'Euro : depuis le cache, ces pages ne changent plus
+            import_tournament_history(con, WikipediaClient("cache/wikipedia_tournaments"))
+        except WikipediaError as exc:
+            print(f"  Coupe du monde et Euro ignorés (Wikipedia indisponible) : {exc}")
         os.environ["OPENFOOTBALL_FRESH"] = "1"                         # les pages de résultats changent chaque jour : toujours relues
         import_wikipedia_results(con, {l: WikipediaClient(f"cache/wikipedia_results_{l}", lang=l) for l in langs})        # saison en cours : complète OpenFootball (en retard)
         local = {code: WikipediaClient(f"cache/wikipedia_boxes_{lang}", lang=lang) for code, lang in (("FRA-L1", "fr"), ("ITA-SA", "it"))}      # créés après FRESH : relus
