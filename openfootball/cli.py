@@ -11,6 +11,7 @@ from pathlib import Path
 
 from openfootball.audit import run_audit
 from openfootball.backfill import run_backfill
+from openfootball.selection import import_selection, import_selectors
 from openfootball.coaches import import_coach_careers, season_managers, add_season_mandates, fill_coach_flags, import_coaches
 from openfootball.playersdata import import_players
 from openfootball.wikiresults import LEAGUES as WIKI_LEAGUES, import_wikipedia_results
@@ -677,6 +678,17 @@ def reconstruct_cmd(args: argparse.Namespace) -> int:
     return 0
 
 
+def selection_cmd(args: argparse.Namespace) -> int:
+    """Équipe de France depuis 2000 : matchs, buteurs, joueurs entrés en jeu et listes de rassemblement (Wikipedia française)."""
+    if args.fresh:
+        os.environ["OPENFOOTBALL_FRESH"] = "1"
+    con = connect(args.db)
+    migrate(con)
+    print(import_selection(con, WikipediaClient(args.cache, lang="fr")))
+    print({"coaches": import_selectors(con, WikidataClient(args.wd_cache))})
+    return 0
+
+
 def stats_cmd(args: argparse.Namespace) -> int:
     """Statistiques de carrière (section « Career statistics ») des joueurs d'un club de Ligue des champions des pays choisis."""
     con = connect(args.db)
@@ -1092,6 +1104,12 @@ def main(argv: list[str] | None = None) -> int:
     ts.add_argument("--since", type=int, default=2010)
     ts.add_argument("--current-only", action="store_true", help="ne relit que la saison en cours (le passage hebdomadaire : les saisons passées viennent de la release)")
     ts.set_defaults(func=topscorers_cmd)
+    se = sub.add_parser("selection", help="équipe de France depuis 2000 : matchs, joueurs et listes de rassemblement (Wikipedia française)")
+    se.add_argument("--db", default=DB_DEFAULT)
+    se.add_argument("--cache", default="cache/wikipedia-fr")
+    se.add_argument("--wd-cache", default="cache/wikidata")
+    se.add_argument("--fresh", action="store_true", help="relit les pages (passage hebdomadaire)")
+    se.set_defaults(func=selection_cmd)
     st = sub.add_parser("stats", help="statistiques de carrière (matchs, buts par club, saison, compétition, sélection) depuis la page du joueur")
     st.add_argument("--db", default=DB_DEFAULT)
     st.add_argument("--since", type=int, default=2010, help="première saison de Ligue des champions prise en compte (année de début)")

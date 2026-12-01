@@ -4,6 +4,11 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.38.0 — 2026-12-01
+- **Équipe de France depuis 2000** (nouvelle commande `selection` et tables `selection_match`, `selection_goal`, `selection_appearance`, `selection_callup`, `selection_coach`, schéma 39), lue sur la Wikipedia française : 359 matchs, les joueurs de 357 d'entre eux, 80 listes de rassemblement depuis 2011, et les sélectionneurs depuis Wikidata.
+- Statistiques de carrière des effectifs actuels des cinq grands championnats et des clubs prioritaires relues.
+- La commande `selection` du dépôt de données (lancée chaque semaine par le script hebdomadaire) relit aussi les sélectionneurs sur Wikidata.
+
 ## Data 1.37.0 — 2026-12-01
 - **Logo de chaque Coupe du monde et de chaque Euro** (nouvelle table `tournament_edition`), lu dans l'infobox Wikipedia de l'édition ; les logos d'infobox suivis d'un commentaire sont désormais lus.
 

@@ -118,6 +118,14 @@ _TOURNAMENT_SQUAD = """SELECT competition_code AS competition, season_label AS s
 _TOURNAMENT_EDITION = """SELECT competition_code AS competition, season_label AS season, wikipedia_title, logo_url, logo_license
 FROM tournament_edition ORDER BY competition_code, season_label"""
 
+_SELECTION = {
+    "selection_match": "SELECT * FROM selection_match ORDER BY team, match_date",
+    "selection_goal": "SELECT * FROM selection_goal ORDER BY team, match_date, seq",
+    "selection_appearance": "SELECT * FROM selection_appearance ORDER BY team, match_date, player_title",
+    "selection_callup": "SELECT * FROM selection_callup ORDER BY team, list_date, player_title",
+    "selection_coach": "SELECT * FROM selection_coach ORDER BY team, start_date",
+}
+
 _TOP_SCORER = """SELECT t.competition_code AS competition, t.season_label AS season, t.rank, t.player_name, t.player_qid, t.club_name, cl.wikipedia_title AS club, t.goals
 FROM top_scorer t LEFT JOIN club cl ON cl.id = t.club_id
 ORDER BY t.competition_code, t.season_label, t.rank, t.player_name"""
@@ -283,6 +291,9 @@ def export_all(con: duckdb.DuckDBPyConnection, out_dir: str | Path) -> dict:
         manifest["tables"]["tournament_squad"] = _write(con, _TOURNAMENT_SQUAD, out, "tournament_squad", "tournament_squad")
     if con.execute("SELECT count(*) FROM tournament_edition").fetchone()[0]:
         manifest["tables"]["tournament_edition"] = _write(con, _TOURNAMENT_EDITION, out, "tournament_edition", "tournament_edition")
+    if con.execute("SELECT count(*) FROM selection_match").fetchone()[0]:                    # équipe de France : publiée seulement si `selection` a été lancé
+        for name, sql in _SELECTION.items():
+            manifest["tables"][name] = _write(con, sql, out, name, name)
     if con.execute("SELECT count(*) FROM national_title").fetchone()[0]:                     # titres en sélection : publiés seulement si `nationals` a été lancé
         manifest["tables"]["national_title"] = _write(con, _NATIONAL_TITLE, out, "national_title", "national_title")
     if con.execute("SELECT count(*) FROM club_coach").fetchone()[0]:                         # entraîneurs : publiés seulement si `coaches` a été lancé

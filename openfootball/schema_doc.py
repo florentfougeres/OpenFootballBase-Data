@@ -426,6 +426,76 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
             "logo_license": "Licence du fichier.",
         },
     ),
+    "selection_match": (
+        "Matchs de l'équipe de France depuis 2000, d'après la Wikipedia française.", '(team, match_date)',
+        {
+            'team': 'Sélection suivie (`FRA`).',
+            'match_date': 'Date du match.',
+            'competition': 'Intitulé donné par la page.',
+            'opponent': 'Adversaire (nom français).',
+            'opponent_flag': "Code de drapeau de l'adversaire.",
+            'at_home': 'Vrai si la sélection est écrite en premier.',
+            'goals_for': 'Buts marqués.',
+            'goals_against': 'Buts encaissés.',
+            'pens_for': 'Tirs au but marqués.',
+            'pens_against': 'Tirs au but encaissés.',
+            'stadium': 'Stade.',
+            'referee': 'Arbitre.',
+            'players_source': '`sheet` (feuille de match), `table` (temps de jeu) ; vide : joueurs inconnus.',
+            'source_title': 'Page Wikipedia française lue.',
+        },
+    ),
+    "selection_goal": (
+        'Buteurs de ces matchs ; ceux de la France ne sont écrits que si leur nombre redonne le score.', '(team, match_date, seq)',
+        {
+            'team': 'Sélection suivie.',
+            'match_date': 'Date du match.',
+            'seq': 'Ordre de lecture.',
+            'side': '`for` ou `against`.',
+            'player_name': 'Buteur.',
+            'player_qid': 'QID Wikidata (buteurs de la sélection).',
+            'minute': 'Minute.',
+            'kind': '`goal`, `penalty` ou `own_goal`.',
+        },
+    ),
+    "selection_appearance": (
+        "Joueurs de l'équipe de France entrés en jeu ; un match sans liste sûre n'est pas détaillé.", '(team, match_date, player_title)',
+        {
+            'team': 'Sélection suivie.',
+            'match_date': 'Date du match.',
+            'player_name': 'Joueur.',
+            'player_qid': 'QID Wikidata.',
+            'player_title': 'Titre de sa page Wikipedia française.',
+            'started': 'Vrai pour un titulaire ; vide : inconnu.',
+            'minute': "Feuille de match : minute d'entrée ; tableau : minutes jouées.",
+            'captain': 'Vrai pour le capitaine.',
+        },
+    ),
+    "selection_callup": (
+        'Liste de chaque rassemblement : version du modèle « Effectif actuel » au jour du premier match.', '(team, list_date, player_title)',
+        {
+            'team': 'Sélection suivie.',
+            'list_date': 'Date du premier match du rassemblement.',
+            'player_name': 'Joueur.',
+            'player_qid': 'QID Wikidata.',
+            'player_title': 'Titre de sa page Wikipedia française.',
+            'shirt_number': 'Numéro.',
+            'position': 'GK, DF, MF ou FW.',
+            'caps': 'Sélections à cette date.',
+            'goals': 'Buts en sélection à cette date.',
+            'club_name': 'Club à cette date.',
+        },
+    ),
+    "selection_coach": (
+        "Sélectionneurs de l'équipe de France, mandat par mandat, d'après Wikidata (propriété « entraîneur »).", "(team, coach_qid, start_date)",
+        {
+            'team': 'Sélection suivie (`FRA`).',
+            'coach_qid': 'QID Wikidata du sélectionneur.',
+            'coach_name': 'Nom.',
+            'start_date': 'Début du mandat.',
+            'end_date': 'Fin du mandat ; vide : toujours en poste.',
+        },
+    ),
     "top_scorer": (
         "Classement des buteurs de chaque championnat et de chaque saison, lu dans le tableau « Top scorers » de la page Wikipedia de la saison (aucun autre calcul). "
         "Le rang est recalculé sur les buts (classement standard : 1, 2, 2, 4).", "(competition, season, rank, player_name)",
@@ -485,7 +555,7 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
     ),
 }
 
-ORDER = ["squad", "club_season", "squad_source", "club", "competition", "country", "season", "competition_club", "known_gap", "career", "national", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "tournament_squad", "tournament_edition", "player_profile", "birth", "entity_wiki"]
+ORDER = ["squad", "club_season", "squad_source", "club", "competition", "country", "season", "competition_club", "known_gap", "career", "national", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "player_profile", "birth", "entity_wiki"]
 
 INTRO = """# OpenFootballBase — dictionnaire de données
 

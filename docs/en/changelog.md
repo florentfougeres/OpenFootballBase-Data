@@ -4,6 +4,11 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.38.0 — 2026-12-01
+- **France national team since 2000** (new `selection` command and `selection_match`, `selection_goal`, `selection_appearance`, `selection_callup`, `selection_coach` tables, schema 39), read from the French Wikipedia: 359 matches, players of 357 of them, 80 gathering squads since 2011, and the head coaches from Wikidata.
+- Career statistics of the current squads of the five big leagues and priority clubs re-read.
+- The data repository's `selection` command (run every week by the weekly script) also refreshes the head coaches from Wikidata.
+
 ## Data 1.37.0 — 2026-12-01
 - **Logo of each World Cup and Euro** (new table `tournament_edition`), read from the edition's Wikipedia infobox; infobox logos followed by a comment are now read too.
 

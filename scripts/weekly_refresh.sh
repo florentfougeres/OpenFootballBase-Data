@@ -47,6 +47,7 @@ fi
 $OF coaches || echo "entraîneurs : échec ignoré (Wikidata indisponible), table de la release précédente conservée"   # mandats d'entraîneurs (Wikidata)
 $OF matches --fresh-seasons 2 || echo "matchs : échec ignoré (GitHub indisponible), table de la release précédente conservée"   # résultats et buteurs (données ouvertes OpenFootball, CC0)
 $OF topscorers --current-only || echo "buteurs : échec ignoré (Wikipedia indisponible), table de la release précédente conservée"   # classement des buteurs de chaque championnat (saison en cours relue)
+$OF selection --fresh || echo "équipe de France : échec ignoré, tables de la release précédente conservées"   # matchs, joueurs et listes de l'équipe de France
 $OF enrich --what leaguelogos                          # logos et pages Wikipedia des compétitions (y compris celles de `matches`, après lui : il crée leurs noms)
 $OF players-data || echo "joueurs OpenFootball : échec ignoré, table de la release précédente conservée"   # taille et lieu de naissance manquants (nom + date de naissance)
 fi
