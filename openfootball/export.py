@@ -21,6 +21,8 @@ from openfootball.enrich import NON_LATIN
 
 # Clubs féminins : catégorie Wikidata (« football féminin »), « (women) », « W.F.C. », « Féminin », « Femminile », « Frauen », « Ladies »…
 WOMEN_CLUB = r"(\(women\)|\bwomen\b|\bW\.?F\.?C\.?\b|féminin|feminin|femminile|femenino|\bfrauen\b|\bladies\b)"
+# Le « siège » de Wikidata est parfois un équipement et non une ville (« centre d'entraînement Robert-Louis-Dreyfus ») : on ne publie alors pas de ville.
+FACILITY = r"^(stade|centre|complexe?|estadio|stadio)\b|\b(stadium|arena|sport center|football centre)$"
 from openfootball.schema_doc import build_schema_doc
 
 _SQUAD = """
@@ -184,7 +186,7 @@ _GLOBAL = {
             "ELSE c.name_local END AS name_local, "
             f"CASE WHEN regexp_matches(c.nickname, '{NON_LATIN}') THEN NULL ELSE c.nickname END AS nickname, "
             "c.category, c.country_code, "
-            f"c.country_iso, c.country, {_latin_or_english('city', 'ci')} AS city, "
+            f"c.country_iso, c.country, CASE WHEN regexp_matches({_latin_or_english('city', 'ci')}, '{FACILITY}', 'i') THEN NULL ELSE {_latin_or_english('city', 'ci')} END AS city, "
             f"{_latin_or_english('stadium', 'st')} AS stadium, c.stadium_capacity, c.division, "
             f"{_latin_or_english('league', 'lg')} AS league, c.founded, "
             "c.colors, c.colors_hex, c.website, c.logo_url, c.logo_license, c.logo_commons_url, "

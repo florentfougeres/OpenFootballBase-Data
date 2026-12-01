@@ -4,6 +4,9 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.33.0 — 2026-12-01
+- A club's city is no longer published when Wikidata gives a facility instead (Marseille showed its training centre): 34 clubs.
+
 ## Data 1.32.0 — 2026-12-01
 - **Priority clubs** (Sporting, Benfica, Porto, Ajax, PSV, Feyenoord, Club Brugge, Anderlecht, Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor): goalscorers and cards read from their season pages.
 - **Names in capitals** in match sheets (« Maghnes AKLIOUCHE ») are written with the player's name.
