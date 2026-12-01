@@ -16,6 +16,7 @@ from openfootball.playersdata import import_players
 from openfootball.wikiresults import LEAGUES as WIKI_LEAGUES, import_wikipedia_results
 from openfootball.uefaresults import import_uefa_results
 from openfootball.tournaments import import_tournament_history
+from openfootball.history import CUPS as NATIONAL_CUPS, import_cup_seasons, import_tournament_squads
 from openfootball.footballbox import BIG_FIVE, PRIORITY_CLUBS, import_club_boxes
 from openfootball.matches import OpenFootballClient, current_start_year, drop_cancelled_fixtures, import_full, import_leagues, import_tournaments, import_txt_repos, link_match_players, purge_unseen
 from openfootball.checks import run_checks
@@ -796,6 +797,9 @@ def matches_cmd(args: argparse.Namespace) -> int:
         import_club_boxes(con, WikipediaClient("cache/wikipedia_boxes"), local=local)      # saison en cours, après les scores
         try:                                              # coupes d'Europe de la saison en cours (relues : le mode « frais » est actif)
             import_uefa_results(con, WikipediaClient("cache/wikipedia_uefa_results"))
+            cups = WikipediaClient("cache/wikipedia_history")          # coupes nationales de la saison en cours
+            for code in NATIONAL_CUPS:
+                import_cup_seasons(con, cups, code, [current_start_year()])
         except WikipediaError as exc:
             print(f"  coupes d'Europe ignorées (Wikipedia indisponible) : {exc}")
         dropped = drop_cancelled_fixtures(con)
@@ -806,6 +810,25 @@ def matches_cmd(args: argparse.Namespace) -> int:
             print(f"  {purged} compétitions OF:* retirées (plus de fichier source, ou rattachées à une compétition à nous)")
     link_match_players(con)                            # buteurs, compositions et cartons -> joueurs de l'effectif (les lignes sont recréées à chaque import)
     print(f"{sum(r.matches for r in done.values())} matchs, {len(done)} compétitions-saisons")
+    return 0
+
+
+def history_cmd(args: argparse.Namespace) -> int:
+    """Histoire des coupes (à lancer une fois) : coupes nationales, coupes d'Europe d'avant OpenFootball, effectifs des Coupes du monde et des Euros."""
+    con = connect(args.db)
+    migrate(con)
+    wp = WikipediaClient("cache/wikipedia_history")
+    what = set(args.what or ["squads", "cups", "europe"])
+    now = current_start_year()
+    if "squads" in what:
+        import_tournament_squads(con, wp)
+    if "cups" in what:
+        for code in NATIONAL_CUPS:
+            import_cup_seasons(con, wp, code, list(range(args.since, now + 1)))
+    if "europe" in what:
+        import_cup_seasons(con, wp, "UEFA-CL", list(range(1955, 2011)))          # 2011/12 et après : OpenFootball
+        import_cup_seasons(con, wp, "UEFA-EL", list(range(1971, now)))           # saison en cours : `matches`
+    link_match_players(con)
     return 0
 
 
@@ -1079,6 +1102,12 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("--limit", type=int, help="seulement les N premiers joueurs (essai)")
     st.add_argument("--cache", default="cache/wikipedia_stats")
     st.set_defaults(func=stats_cmd)
+    hi = sub.add_parser("history", help="histoire des coupes (une fois) : coupes nationales, Europe, effectifs des tournois")
+    hi.add_argument("--db", default=DB_DEFAULT)
+    hi.add_argument("--what", nargs="*", choices=["squads", "cups", "europe"])
+    hi.add_argument("--since", type=int, default=2000, help="première saison des coupes nationales")
+    hi.set_defaults(func=history_cmd)
+
     fp = sub.add_parser("fix-player", help="rustine : relie le nom écrit sur une page de club (sans lien) à la page Wikipedia du joueur")
     fp.add_argument("name", help="le nom tel qu'écrit sur la page du club, ex. \"Joseph Layousse\"")
     fp.add_argument("--lang", required=True, help="langue de la page du joueur, ex. fr")

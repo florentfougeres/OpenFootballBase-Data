@@ -109,7 +109,7 @@ def _match_problems(con: duckdb.DuckDBPyConnection) -> list[Problem]:
     wrong = [(f"{c} {s}", f"{n} matchs pour {t} clubs : {t * (t - 1)} attendus") for c, s, n, t in d1
              if int(s[:4]) < this_season and n != t * (t - 1) and not (c == "FRA-L1" and s == "2019/20")]
     out += _listed("season_match_count", "warning", wrong, "saisons dont le nombre de matchs n'est pas celui d'un championnat complet")
-    ucl = con.execute("SELECT season_label, count(*) FROM match WHERE competition_code = 'UEFA-CL' GROUP BY 1").fetchall()
+    ucl = con.execute("SELECT season_label, count(*) FROM match WHERE competition_code = 'UEFA-CL' AND source_ref IS DISTINCT FROM 'wikipedia:cup' GROUP BY 1").fetchall()
     expected = lambda s: CHAMPIONS_LEAGUE_MATCHES.get(s, 189 if int(s[:4]) >= CHAMPIONS_LEAGUE_NEW_FORMAT else 125)
     out += _listed("season_match_count", "warning", [(f"UEFA-CL {s}", f"{n} matchs : {expected(s)} attendus") for s, n in ucl if int(s[:4]) < this_season and n != expected(s)],
                    "éditions de la Ligue des champions dont le nombre de matchs n'est pas le bon")

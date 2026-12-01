@@ -122,7 +122,10 @@ class WikipediaClient:
         if wait > 0:
             self._sleep(wait)
         _Pace.last_call = time.monotonic()
-        r = self._session.get(self.api, params=params, timeout=60)
+        try:
+            r = self._session.get(self.api, params=params, timeout=60)
+        except (requests.ConnectionError, requests.Timeout) as exc:      # coupure passagère : on réessaie au lieu d'arrêter un long passage
+            raise _Retry(type(exc).__name__, None) from exc
         if r.status_code == 429 or r.status_code >= 500:
             _Pace.slower()
             ra = r.headers.get("Retry-After")

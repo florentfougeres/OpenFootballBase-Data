@@ -39,6 +39,7 @@ class Game:
     ground: str | None = None
     group: str | None = None
     round: str | None = None
+    section: str | None = None          # titre de niveau 2 au-dessus de l'encadré (tour d'une coupe)
     lineups: list[tuple[str, str, str, str | None, bool]] = field(default_factory=list)      # (côté, joueur, rôle, minute, capitaine)
     cards: list[tuple[str, str, str | None, str]] = field(default_factory=list)
 
@@ -85,7 +86,9 @@ def lineup_tables(text: str) -> list[list[tuple]]:
     return out
 
 
-def parse_page(wikitext: str, title: str) -> list[Game]:
+def parse_page(wikitext: str, title: str, *, team: Callable[[str], str | None] | None = None, headings: list | None = None) -> list[Game]:
+    """`team` lit le nom d'une équipe (défaut : sélection) ; `headings` : (position, titre) des sections de niveau 2, pour nommer les tours."""
+    team = team or team_name
     text = _clean(wikitext)
     heads = [(m.start(), len(m[1]), m[2]) for m in _HEADING.finditer(text)]
     group_of_page = re.search(r"\bGroup ([A-L]|\d+)$", title)
@@ -100,7 +103,7 @@ def parse_page(wikitext: str, title: str) -> list[Game]:
     for i, (at, body) in enumerate(starts):
         params = _params(body)
         parsed = parse_boxes("{{football box|" + body.split("|", 1)[-1] + "}}") if "|" in body else []
-        home, away = team_name(params.get("team1", "")), team_name(params.get("team2", ""))
+        home, away = team(params.get("team1", "")), team(params.get("team2", ""))
         if not parsed or not home or not away:
             continue
         game = Game(parsed[0], home, away)
@@ -114,6 +117,7 @@ def parse_page(wikitext: str, title: str) -> list[Game]:
         game.group = group or (f"Group {group_of_page[1]}" if group_of_page else None)
         if not game.group:
             game.round = next((name for head in names for key, name in _ROUNDS if key in head.lower()), "Final" if title.endswith(" final") else None)
+        game.section = next((h for pos, h in reversed(headings or []) if pos < at), None)
         end = starts[i + 1][0] if i + 1 < len(starts) else len(text)
         for side, rows in zip(("home", "away"), lineup_tables(text[at + len(body):end])[:2]):
             for name, role, minute, captain, cards in rows:

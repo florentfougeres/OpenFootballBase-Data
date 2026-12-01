@@ -394,6 +394,23 @@ TABLES_EN: dict[str, tuple[str, str, dict[str, str]]] = {
             "birth_place": "Birthplace (city); empty if Wikipedia already has one.",
         },
     ),
+    "tournament_squad": (
+        "Squads of the World Cups and Euros, one row per player, from the edition's \"squads\" Wikipedia page.", "(competition, season, team, player_name)",
+        {
+            "competition": "`OF:worldcup` or `OF:euro`.",
+            "season": "Edition year.",
+            "team": "National team (English name).",
+            "shirt_number": "Shirt number.",
+            "position": "GK, DF, MF or FW.",
+            "player_name": "Player name.",
+            "player_qid": "Wikidata QID when the player has an English page.",
+            "birth_date": "Date of birth.",
+            "caps": "Caps before the tournament.",
+            "goals": "International goals before the tournament.",
+            "club_name": "Club at the time.",
+            "captain": "True for the captain.",
+        },
+    ),
     "top_scorer": (
         "Top scorers of each league and each season, read from the \"Top scorers\" table of the season's Wikipedia page (no other computation). "
         "The rank is recomputed from the goals (standard competition ranking: 1, 2, 2, 4).", "(competition, season, rank, player_name)",

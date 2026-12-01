@@ -399,6 +399,23 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
             "birth_place": "Lieu de naissance (ville) ; vide si Wikipedia en a déjà un.",
         },
     ),
+    "tournament_squad": (
+        "Effectifs des Coupes du monde et des Euros, un joueur par ligne, d'après la page Wikipedia « squads » de chaque édition.", "(competition, season, team, player_name)",
+        {
+            "competition": "`OF:worldcup` ou `OF:euro`.",
+            "season": "Année de l'édition.",
+            "team": "Sélection (nom anglais).",
+            "shirt_number": "Numéro.",
+            "position": "GK, DF, MF ou FW.",
+            "player_name": "Nom du joueur.",
+            "player_qid": "QID Wikidata quand le joueur a une page anglaise.",
+            "birth_date": "Date de naissance.",
+            "caps": "Sélections avant le tournoi.",
+            "goals": "Buts en sélection avant le tournoi.",
+            "club_name": "Club à l'époque.",
+            "captain": "Vrai pour le capitaine.",
+        },
+    ),
     "top_scorer": (
         "Classement des buteurs de chaque championnat et de chaque saison, lu dans le tableau « Top scorers » de la page Wikipedia de la saison (aucun autre calcul). "
         "Le rang est recalculé sur les buts (classement standard : 1, 2, 2, 4).", "(competition, season, rank, player_name)",
@@ -458,7 +475,7 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
     ),
 }
 
-ORDER = ["squad", "club_season", "squad_source", "club", "competition", "country", "season", "competition_club", "known_gap", "career", "national", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "player_profile", "birth", "entity_wiki"]
+ORDER = ["squad", "club_season", "squad_source", "club", "competition", "country", "season", "competition_club", "known_gap", "career", "national", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "tournament_squad", "player_profile", "birth", "entity_wiki"]
 
 INTRO = """# OpenFootballBase — dictionnaire de données
 

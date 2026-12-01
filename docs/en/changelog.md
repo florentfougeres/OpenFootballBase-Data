@@ -4,6 +4,11 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.36.0 — 2026-12-01
+- **National cups** (Coupe de France, FA Cup, Coppa Italia, Copa del Rey, DFB-Pokal) since 2000, current season reread weekly.
+- **European Cup / Champions League up to 2010/11** and **UEFA Cup / Europa League** results.
+- **Squads of every World Cup and Euro** (new table `tournament_squad`).
+
 ## Data 1.35.0 — 2026-12-01
 - **World Cup (1930–2026) and Euro (1960–2024) in full**, read from Wikipedia: scores, goalscorers, line-ups, cards, attendance, referees and stadiums; the Euros before 2020 are new.
 - **The UEFA Cup is merged into the Europa League**; its winners from 1972 are listed.

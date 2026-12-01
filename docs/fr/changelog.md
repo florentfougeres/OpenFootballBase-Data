@@ -4,6 +4,11 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.36.0 — 2026-12-01
+- **Coupes nationales** (Coupe de France, FA Cup, Coupe d'Italie, Coupe du Roi, Coupe d'Allemagne) depuis 2000, saison en cours relue chaque semaine.
+- Résultats de la **Coupe des clubs champions / Ligue des champions jusqu'à 2010/11** et de la **Coupe de l'UEFA / Ligue Europa**.
+- **Effectifs de toutes les Coupes du monde et de tous les Euros** (nouvelle table `tournament_squad`).
+
 ## Data 1.35.0 — 2026-12-01
 - **Coupe du monde (1930–2026) et Euro (1960–2024) au complet**, lus sur Wikipedia : scores, buteurs, compositions, cartons, affluences, arbitres et stades ; les Euros d'avant 2020 sont nouveaux.
 - **La Coupe de l'UEFA est fondue dans la Ligue Europa** ; ses vainqueurs depuis 1972 sont listés.
