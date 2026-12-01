@@ -4,6 +4,9 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.37.0 — 2026-12-01
+- **Logo de chaque Coupe du monde et de chaque Euro** (nouvelle table `tournament_edition`), lu dans l'infobox Wikipedia de l'édition ; les logos d'infobox suivis d'un commentaire sont désormais lus.
+
 ## Data 1.36.0 — 2026-12-01
 - **Coupes nationales** (Coupe de France, FA Cup, Coupe d'Italie, Coupe du Roi, Coupe d'Allemagne) depuis 2000, saison en cours relue chaque semaine.
 - Résultats de la **Coupe des clubs champions / Ligue des champions jusqu'à 2010/11** et de la **Coupe de l'UEFA / Ligue Europa**.

@@ -411,6 +411,16 @@ TABLES_EN: dict[str, tuple[str, str, dict[str, str]]] = {
             "captain": "True for the captain.",
         },
     ),
+    "tournament_edition": (
+        "World Cup and Euro editions with their logo.", "(competition, season)",
+        {
+            "competition": "`OF:worldcup` or `OF:euro`.",
+            "season": "Edition year.",
+            "wikipedia_title": "English Wikipedia page of the edition.",
+            "logo_url": "Logo thumbnail read from the infobox (hosted by Wikimedia); often **non-free**: see `logo_license`.",
+            "logo_license": "Licence of the file.",
+        },
+    ),
     "top_scorer": (
         "Top scorers of each league and each season, read from the \"Top scorers\" table of the season's Wikipedia page (no other computation). "
         "The rank is recomputed from the goals (standard competition ranking: 1, 2, 2, 4).", "(competition, season, rank, player_name)",

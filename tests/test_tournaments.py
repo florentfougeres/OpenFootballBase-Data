@@ -25,3 +25,27 @@ def test_match_complet_puis_rejoue_sans_doublon():
     assert con.execute("SELECT count(*) FROM match_goal").fetchone() == (3,)
     assert con.execute("SELECT count(*) FROM match_lineup").fetchone() == (23,)
     assert con.execute("SELECT attendance, ground, group_name FROM match").fetchone() == (80000, "Stade de France", "Group A")
+
+
+def test_edition_logos_read_from_the_infobox_and_kept_when_a_page_stops_answering(tmp_path):
+    from openfootball.db import connect, migrate
+    from openfootball.enrich import enrich_edition_logos
+
+    class Wiki:
+        answers = True
+
+        def _call(self, params):
+            if params["prop"] == "imageinfo":
+                return {"query": {"pages": [{"title": "File:WC1998.png", "imageinfo": [
+                    {"thumburl": "https://upload.example/wc1998.png?x=1", "extmetadata": {"NonFree": {"value": "true"}}}]}]}}
+            pages = [{"title": "1998 FIFA World Cup", "revisions": [{"slots": {"main": {"content": "{{Infobox\n| image = WC1998.png <!-- keep this one -->\n}}"}}}]}]
+            return {"query": {"pages": pages if self.answers else []}}
+
+    con = connect(tmp_path / "t.duckdb")
+    migrate(con)
+    wiki = Wiki()
+    assert enrich_edition_logos(con, wiki, log=lambda _: None) == 1
+    wiki.answers = False
+    enrich_edition_logos(con, wiki, log=lambda _: None)
+    assert con.execute("SELECT * FROM tournament_edition").fetchall() == [
+        ("OF:worldcup", "1998", "1998 FIFA World Cup", "https://upload.example/wc1998.png", "non-free")]

@@ -416,6 +416,16 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
             "captain": "Vrai pour le capitaine.",
         },
     ),
+    "tournament_edition": (
+        "Éditions de la Coupe du monde et de l'Euro avec leur logo.", "(competition, season)",
+        {
+            "competition": "`OF:worldcup` ou `OF:euro`.",
+            "season": "Année de l'édition.",
+            "wikipedia_title": "Page Wikipedia anglaise de l'édition.",
+            "logo_url": "Miniature du logo lue dans l'infobox (hébergée par Wikimedia) ; souvent **non libre** : voir `logo_license`.",
+            "logo_license": "Licence du fichier.",
+        },
+    ),
     "top_scorer": (
         "Classement des buteurs de chaque championnat et de chaque saison, lu dans le tableau « Top scorers » de la page Wikipedia de la saison (aucun autre calcul). "
         "Le rang est recalculé sur les buts (classement standard : 1, 2, 2, 4).", "(competition, season, rank, player_name)",
@@ -475,7 +485,7 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
     ),
 }
 
-ORDER = ["squad", "club_season", "squad_source", "club", "competition", "country", "season", "competition_club", "known_gap", "career", "national", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "tournament_squad", "player_profile", "birth", "entity_wiki"]
+ORDER = ["squad", "club_season", "squad_source", "club", "competition", "country", "season", "competition_club", "known_gap", "career", "national", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "tournament_squad", "tournament_edition", "player_profile", "birth", "entity_wiki"]
 
 INTRO = """# OpenFootballBase — dictionnaire de données
 

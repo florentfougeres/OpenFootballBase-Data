@@ -21,7 +21,7 @@ from openfootball.footballbox import BIG_FIVE, PRIORITY_CLUBS, import_club_boxes
 from openfootball.matches import OpenFootballClient, current_start_year, drop_cancelled_fixtures, import_full, import_leagues, import_tournaments, import_txt_repos, link_match_players, purge_unseen
 from openfootball.checks import run_checks
 from openfootball.db import connect, migrate
-from openfootball.enrich import add_career_clubs, check_images, enrich_club_facts, enrich_player_ids, enrich_match_competition_logos, fill_shirt_numbers, enrich_player_photos, enrich_birth_dates, enrich_career_clubs, enrich_context_labels, enrich_league_logos, enrich_logos, enrich_wiki_links
+from openfootball.enrich import add_career_clubs, check_images, enrich_edition_logos, enrich_club_facts, enrich_player_ids, enrich_match_competition_logos, fill_shirt_numbers, enrich_player_photos, enrich_birth_dates, enrich_career_clubs, enrich_context_labels, enrich_league_logos, enrich_logos, enrich_wiki_links
 from openfootball.progress import build_progress
 from openfootball.world_clubs import import_world_clubs, purge_non_clubs
 from openfootball.careers import import_profiles, import_careers, import_careers_by_qid, prune_after_career_end
@@ -618,6 +618,7 @@ def enrich_cmd(args: argparse.Namespace) -> int:
     if "leaguelogos" in what:
         enrich_league_logos(con, wp)
         enrich_match_competition_logos(con, wp)
+        enrich_edition_logos(con, wp)
     if "logos" in what:
         enrich_logos(con, wp, refresh=args.refresh_logos, all_clubs=args.all_clubs, limit=args.logo_limit)
     return 0

@@ -16,6 +16,7 @@ import duckdb
 from openfootball.names import fold
 from openfootball.parse.league import article_title
 from openfootball.parse.squad import parse_squad
+from openfootball.tournaments import COMPETITIONS
 
 SITES = {"en": "enwiki", "fr": "frwiki", "it": "itwiki", "de": "dewiki", "es": "eswiki", "nl": "nlwiki", "tr": "trwiki",
          "pt": "ptwiki"}
@@ -507,7 +508,7 @@ def _logos_of_pages(wp, chunk: list[tuple[int, str]]) -> dict[int, tuple[str, st
             for p in data.get("pages", []) if p.get("revisions")}
     files: dict[int, str] = {}
     for cid, t in chunk:
-        m = _IMAGE_FIELD.search(lead.get(step2.get(step1.get(t, t), step1.get(t, t)), ""))
+        m = _IMAGE_FIELD.search(re.sub(r"<!--.*?-->", "", lead.get(step2.get(step1.get(t, t), step1.get(t, t)), ""), flags=re.S))
         raw = re.split(r"\{\{!\}\}|\|", m.group(1))[0] if m else ""        # « x.svg{{!}}class=… » : options d'affichage
         name = unquote(re.sub(r"^(?:\[\[)?(?:File|Image):", "", raw.strip(), flags=re.I).rstrip("]").strip())      # « Logo de la Conmebol Copa Am%C3%A9rica.svg »
         if name:
@@ -579,4 +580,18 @@ def enrich_match_competition_logos(con: duckdb.DuckDBPyConnection, wp, *, log=pr
         con.execute("DELETE FROM competition_info WHERE code = ?", [code])
         con.execute("INSERT INTO competition_info (code, wikipedia_title, logo_url, logo_license) VALUES (?, ?, ?, ?)", [code, title, url, lic])
     log(f"  logos des compétitions de matchs : {len(found)}/{len(chunk)}")
+    return len(found)
+
+
+def enrich_edition_logos(con: duckdb.DuckDBPyConnection, wp, *, log=print) -> int:
+    """Logo de chaque édition de Coupe du monde et d'Euro (infobox de la page anglaise de l'édition), dans `tournament_edition`.
+    Une page qui ne répond plus ne retire pas un logo déjà lu."""
+    editions = [(code, str(year), title.format(y=year)) for code, title, years in COMPETITIONS for year in years]
+    found: dict[int, tuple[str, str]] = {}
+    for part in _chunks([(i, title) for i, (_, _, title) in enumerate(editions)], BATCH):
+        found.update(_logos_of_pages(wp, part))
+    for i, (url, lic) in found.items():
+        code, season, title = editions[i]
+        con.execute("INSERT OR REPLACE INTO tournament_edition VALUES (?, ?, ?, ?, ?)", [code, season, title, url, lic])
+    log(f"  logos des éditions de tournoi : {len(found)}/{len(editions)}")
     return len(found)
