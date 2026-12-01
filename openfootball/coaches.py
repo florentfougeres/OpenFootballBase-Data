@@ -13,6 +13,8 @@ import duckdb
 
 from openfootball.countries import flag_code
 from openfootball.enrich import _chunks, _file_title, parse_imageinfo
+from openfootball.footballbox import BIG_FIVE
+from openfootball.sources.wikidata import club_qids
 from openfootball.parse.infobox import parse_managerial, parse_profile
 from openfootball.parse.league import article_title
 
@@ -124,9 +126,12 @@ def import_coaches(con: duckdb.DuckDBPyConnection, wd, *, log: Callable[[str], N
         con.executemany("INSERT INTO club_coach (club_id, coach_qid, coach_name, start_date, end_date, flag) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
                         [(clubs[club], coach, name, start, end, flags.get(coach)) for (club, coach, start), (name, end) in found.items() if club in clubs])
         if profiles:
+            photos = con.execute("SELECT coach_qid, image_url, image_page, image_license, image_author FROM coach_profile WHERE image_url IS NOT NULL").fetchall()
             con.execute("DELETE FROM coach_profile")
             con.executemany("INSERT INTO coach_profile (coach_qid, birth_date, birth_year, birth_place, wikipedia_en, wikipedia_fr) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
                             [(q, *v) for q, v in profiles.items() if q in {c for (_, c, _) in found}])
+            for qid, *image in photos:                    # les photos déjà lues restent si leur relecture échoue ensuite
+                con.execute("UPDATE coach_profile SET image_url = ?, image_page = ?, image_license = ?, image_author = ? WHERE coach_qid = ?", [*image, qid])
         con.execute("COMMIT")
     except Exception:
         con.execute("ROLLBACK")
@@ -134,6 +139,68 @@ def import_coaches(con: duckdb.DuckDBPyConnection, wd, *, log: Callable[[str], N
     n = con.execute("SELECT count(*) FROM club_coach").fetchone()[0]
     log(f"  entraîneurs : {n} mandats, {con.execute('SELECT count(DISTINCT club_id) FROM club_coach').fetchone()[0]} clubs sur {len(clubs)}")
     return n
+
+
+_MANAGER_FIELD = re.compile(r"^\s*\|\s*(?:manager|head[ _]?coach|coach)\s*=\s*[^\n\[]*\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]", re.I | re.M)
+
+
+def season_managers(con: duckdb.DuckDBPyConnection, wp, *, since: int = 2000, log: Callable[[str], None] = print) -> list[tuple[int, str, str, list[int]]]:
+    """Entraîneurs que Wikidata ne rattache pas à un club des cinq grands championnats (Jean Fernandez à Marseille) : le champ « manager » de la page anglaise
+    de chaque saison du club. Rend [(club_id, coach_qid, titre de sa page, saisons)] et crée la fiche (`coach_profile`) des inconnus, pour que leur page soit lue."""
+    todo = con.execute(f"""SELECT DISTINCT cl.id, cl.wikipedia_title, cl.wikipedia_en_url, s.start_year FROM club_season cs JOIN season s ON s.id = cs.season_id
+        JOIN club cl ON cl.id = cs.club_id JOIN competition co ON co.id = cs.competition_id
+        WHERE s.start_year >= ? AND co.code IN ({', '.join('?' for _ in BIG_FIVE)}) ORDER BY 2, 4""", [since, *BIG_FIVE]).fetchall()
+    found: dict[tuple[int, str], list[int]] = {}
+    for i in range(0, len(todo), 200):
+        chunk = todo[i:i + 200]
+        pages = wp.get_pages([f"{y}–{str(y + 1)[2:]} {article_title(title, url)} season" for _, title, url, y in chunk])
+        for (cid, _, _, year), page in zip(chunk, pages):
+            if page.exists and page.wikitext and (m := _MANAGER_FIELD.search(page.wikitext)):
+                found.setdefault((cid, m[1].strip().replace("_", " ")), []).append(year)
+    qids = club_qids(wp, sorted({title for _, title in found})) if found else {}            # titre -> QID, redirections comprises
+    known = {(cid, qid) for cid, qid in con.execute("SELECT club_id, coach_qid FROM club_coach").fetchall()}
+    out: list[tuple[int, str, str, list[int]]] = []
+    for (cid, title), years in found.items():
+        qid = qids.get(title)
+        if not qid or (cid, qid) in known:
+            continue
+        con.execute("INSERT INTO coach_profile (coach_qid, wikipedia_en) VALUES (?, ?) ON CONFLICT DO NOTHING", [qid, title])
+        out.append((cid, qid, title, sorted(years)))
+    log(f"  entraîneurs lus sur les pages de saison, absents de Wikidata pour leur club : {len(out)}")
+    return out
+
+
+def add_season_mandates(con: duckdb.DuckDBPyConnection, found: list[tuple[int, str, str, list[int]]], today: date | None = None) -> int:
+    """Mandats des entraîneurs de `season_managers` : les passages de leur propre infobox dans ce club ; à défaut, les saisons où la page du club les cite.
+    Les jours ne sont pas connus (1er juillet / 30 juin, 31 décembre pour une seule année) : le site n'affiche que les années. À lancer APRÈS les carrières."""
+    today = today or date.today()
+    current = today.year if today.month >= 7 else today.year - 1
+    added = 0
+    for cid, qid, title, years in found:
+        names = con.execute("SELECT wikipedia_title, wikipedia_en_url FROM club WHERE id = ?", [cid]).fetchone()
+        titles = [names[0], article_title(names[0], names[1])]
+        spells = con.execute("""SELECT start_year, end_year, years_raw FROM coach_career WHERE coach_qid = ? AND team_link IN (?, ?)
+                                AND coalesce(assistant, FALSE) = FALSE AND start_year IS NOT NULL""", [qid, *titles]).fetchall()
+        periods = []
+        for start, end, raw in spells:
+            if end is None and re.search(r"[–-]\s*$", raw or ""):
+                periods.append((date(start, 7, 1), None))
+            else:
+                last = end or start
+                periods.append((date(start, 7 if last > start else 1, 1), date(last, 6, 30) if last > start else date(last, 12, 31)))
+        if not periods:
+            runs: list[list[int]] = []
+            for y in years:
+                if runs and y == runs[-1][-1] + 1:
+                    runs[-1].append(y)
+                else:
+                    runs.append([y])
+            periods = [(date(r[0], 7, 1), None if r[-1] >= current else date(r[-1] + 1, 6, 30)) for r in runs]
+        name = re.sub(r"\s*\([^)]*\)$", "", title)
+        for start, end in periods:
+            con.execute("INSERT INTO club_coach (club_id, coach_qid, coach_name, start_date, end_date) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING", [cid, qid, name, start, end])
+            added += 1
+    return added
 
 
 def import_coach_careers(con: duckdb.DuckDBPyConnection, wp, *, log: Callable[[str], None] = print) -> int:
@@ -170,14 +237,17 @@ def import_coach_careers(con: duckdb.DuckDBPyConnection, wp, *, log: Callable[[s
     log(f"  carrières d'entraîneurs : {len(rows)} lignes pour {len({r[0] for r in rows})} entraîneurs")
     log(f"  mandats terminés d'après la fiche de l'entraîneur : {close_ended_mandates(con)}")
     if images:
-        log(f"  photos d'entraîneurs : {_coach_photos(con, wp, images)}")
+        try:                                            # les photos sont un plus : leur échec ne doit pas faire sauter la suite du passage
+            log(f"  photos d'entraîneurs : {_coach_photos(con, wp, images)}")
+        except Exception as exc:
+            log(f"  photos d'entraîneurs incomplètes : {exc}")
     return len(rows)
 
 
 def _coach_photos(con: duckdb.DuckDBPyConnection, wp, images: dict[str, list[str]]) -> int:
     """Miniature, page, licence et auteur des photos d'infobox ; une licence non libre n'est pas gardée."""
     done = 0
-    for chunk in _chunks(sorted(images), 50):
+    for chunk in _chunks(sorted(images), 20):            # au-delà, l'adresse de la requête devient trop longue (réponse non-JSON)
         data = wp._call({"action": "query", "titles": "|".join(_file_title(n) for n in chunk), "prop": "imageinfo", "iiurlwidth": 300,
                          "iiextmetadatafilter": "LicenseShortName|Artist|NonFree", "iiprop": "url|extmetadata", "redirects": 1})
         for name, r in parse_imageinfo(data.get("query", {}), chunk).items():

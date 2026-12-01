@@ -11,7 +11,7 @@ from pathlib import Path
 
 from openfootball.audit import run_audit
 from openfootball.backfill import run_backfill
-from openfootball.coaches import import_coach_careers, import_coaches
+from openfootball.coaches import import_coach_careers, season_managers, add_season_mandates, import_coaches
 from openfootball.playersdata import import_players
 from openfootball.wikiresults import LEAGUES as WIKI_LEAGUES, import_wikipedia_results
 from openfootball.footballbox import import_club_boxes
@@ -737,7 +737,10 @@ def coaches_cmd(args: argparse.Namespace) -> int:
     import_coaches(con, WikidataClient(args.wd_cache))
     os.environ["OPENFOOTBALL_FRESH"] = "1"              # une fiche d'entraîneur change à chaque limogeage : toujours relue
     try:                                                # la carrière d'infobox est un plus : un échec Wikipedia ne perd pas les mandats
-        import_coach_careers(con, WikipediaClient(args.cache))
+        wp = WikipediaClient(args.cache)
+        found = season_managers(con, WikipediaClient("cache/wikipedia_boxes"))
+        import_coach_careers(con, wp)
+        print(f"  mandats ajoutés d'après les pages de saison : {add_season_mandates(con, found)}")
     except Exception as exc:
         print(f"  carrières d'entraîneurs ignorées (Wikipedia indisponible) : {exc}")
     return 0

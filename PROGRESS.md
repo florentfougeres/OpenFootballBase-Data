@@ -1,6 +1,6 @@
 # Suivi de l'avancement
 
-_Généré le 2026-11-30 par `openfootball progress` — ne pas éditer à la main._
+_Généré le 2026-12-01 par `openfootball progress` — ne pas éditer à la main._
 
 ## Effectifs par saison et par championnat
 

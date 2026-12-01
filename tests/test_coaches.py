@@ -139,3 +139,27 @@ def test_a_file_without_metadata_is_not_free_and_does_not_fail():
     from openfootball.enrich import parse_imageinfo
     got = parse_imageinfo({"pages": [{"title": "File:A.jpg", "imageinfo": [{"url": "u", "extmetadata": []}]}]}, ["A.jpg"])
     assert got["A.jpg"]["free"] is False
+
+
+def test_reserve_team_is_not_the_club_and_a_repeated_name_keeps_its_link():
+    from openfootball.parse.infobox import parse_managerial
+    wt = """{{Infobox football biography
+| manager_years1 = 2001–2002 | manager_clubs1 = [[Olympique de Marseille|Marseille]]
+| manager_years2 = 2006–2007 | manager_clubs2 = Marseille
+| manager_years3 = 2016–2019 | manager_clubs3 = [[Olympique de Marseille|Marseille]] (reserves)
+}}"""
+    assert [(m.team_name, m.team_link) for m in parse_managerial(wt)] == [
+        ("Marseille", "Olympique de Marseille"), ("Marseille", "Olympique de Marseille"), ("Marseille (reserves)", None)]
+
+
+def test_a_coach_found_on_a_season_page_gets_the_mandates_of_his_own_career():
+    from datetime import date
+    from openfootball.coaches import add_season_mandates
+    con = duckdb.connect(":memory:")
+    migrate(con)
+    con.execute("INSERT INTO club (id, name_en, wikipedia_title) VALUES (1, 'Marseille', 'Olympique de Marseille')")
+    con.execute("INSERT INTO coach_career VALUES ('Q1', 1, 2005, 2006, '2005–2006', 'Marseille', 'Olympique de Marseille', FALSE)")
+    found = [(1, "Q1", "Jean Fernandez", [2005]), (1, "Q2", "Someone (footballer)", [2008, 2009])]
+    assert add_season_mandates(con, found, today=date(2026, 11, 30)) == 2
+    assert con.execute("SELECT coach_name, start_date, end_date FROM club_coach ORDER BY coach_qid").fetchall() == [
+        ("Jean Fernandez", date(2005, 7, 1), date(2006, 6, 30)), ("Someone", date(2008, 7, 1), date(2010, 6, 30))]

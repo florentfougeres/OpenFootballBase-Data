@@ -132,6 +132,10 @@ class ManagerSpell:
     assistant: bool = False       # « Italy (assistant) » : adjoint, pas entraîneur principal
 
 
+# « [[Olympique de Marseille|Marseille]] (reserves) » : l'équipe réserve ou de jeunes, dont le lien mène pourtant à la page du club.
+_SECOND_TEAM = re.compile(r"\((?:[^)]*\b(?:reserves?|youth|academy|juniors?|women|ladies)\b[^)]*|U-?\d{2}|B|II)\)|\b(?:reserves|youth team|academy|U-?\d{2})\b|(?<=\w) (?:B|II)$", re.I)
+
+
 def parse_managerial(wikitext: str) -> list[ManagerSpell]:
     """Lignes `manager_years1`, `manager_clubs1` (ou sans le tiret bas)… de l'infobox : les équipes entraînées (clubs et sélections, postes d'adjoint compris)."""
     text = clean(wikitext)
@@ -139,6 +143,7 @@ def parse_managerial(wikitext: str) -> list[ManagerSpell]:
         p = _params(body)
         idx = sorted({int(m.group(1)) for k in p if (m := re.fullmatch(r"manager_?(?:years|clubs)(\d+)", k))})
         out: list[ManagerSpell] = []
+        seen: dict[str, str] = {}                          # « Marseille » écrit sans lien après un premier passage lié : même club
         for i in idx:
             raw = p.get(f"manager_clubs{i}") or p.get(f"managerclubs{i}", "")
             name, link = _club(raw)
@@ -146,6 +151,15 @@ def parse_managerial(wikitext: str) -> list[ManagerSpell]:
                 continue
             years_raw = re.sub(r"<[^>]+>|\{\{.*?\}\}", "", p.get(f"manager_years{i}") or p.get(f"manageryears{i}", "")).strip()
             start, end = parse_years(years_raw)
+            rest = re.sub(r"\[\[[^\]]*\]\]|<[^>]+>|\{\{.*?\}\}", " ", raw).strip()
+            if second := _SECOND_TEAM.search(rest) or _SECOND_TEAM.search(name):
+                if second[0] not in name:
+                    name = f"{name} {second[0]}"
+                link = None                                # jamais l'équipe première
+            elif link:
+                seen[name] = link
+            else:
+                link = seen.get(name)
             out.append(ManagerSpell(seq=i, start_year=start, end_year=end, years_raw=years_raw, team_name=name, team_link=link,
                                   assistant=bool(re.search(r"\bassistant\b", raw, re.I))))
         return out

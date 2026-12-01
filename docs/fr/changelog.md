@@ -4,6 +4,10 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.30.0 — 2026-12-01
+- **Les passages en équipe réserve ne comptent plus pour l'équipe première** (David Le Frapper figurait parmi les entraîneurs de l'Olympique de Marseille).
+- **Entraîneurs manquants des cinq grands championnats** ajoutés d'après les pages de saison des clubs depuis 2000, 619 mandats (Jean Fernandez et Albert Emon à Marseille).
+
 ## Data 1.29.1 — 2026-11-30
 - **Accueil, clubs à la une** : la Juventus remplace la Roma.
 
