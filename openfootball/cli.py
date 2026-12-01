@@ -14,6 +14,7 @@ from openfootball.backfill import run_backfill
 from openfootball.coaches import import_coach_careers, season_managers, add_season_mandates, fill_coach_flags, import_coaches
 from openfootball.playersdata import import_players
 from openfootball.wikiresults import LEAGUES as WIKI_LEAGUES, import_wikipedia_results
+from openfootball.uefaresults import import_uefa_results
 from openfootball.footballbox import BIG_FIVE, PRIORITY_CLUBS, import_club_boxes
 from openfootball.matches import OpenFootballClient, current_start_year, drop_cancelled_fixtures, import_full, import_leagues, import_tournaments, import_txt_repos, link_match_players, purge_unseen
 from openfootball.checks import run_checks
@@ -787,6 +788,10 @@ def matches_cmd(args: argparse.Namespace) -> int:
         import_wikipedia_results(con, {l: WikipediaClient(f"cache/wikipedia_results_{l}", lang=l) for l in langs})        # saison en cours : complète OpenFootball (en retard)
         local = {code: WikipediaClient(f"cache/wikipedia_boxes_{lang}", lang=lang) for code, lang in (("FRA-L1", "fr"), ("ITA-SA", "it"))}      # créés après FRESH : relus
         import_club_boxes(con, WikipediaClient("cache/wikipedia_boxes"), local=local)      # saison en cours, après les scores
+        try:                                              # coupes d'Europe de la saison en cours (relues : le mode « frais » est actif)
+            import_uefa_results(con, WikipediaClient("cache/wikipedia_uefa_results"))
+        except WikipediaError as exc:
+            print(f"  coupes d'Europe ignorées (Wikipedia indisponible) : {exc}")
         dropped = drop_cancelled_fixtures(con)
         if dropped:
             print(f"  {dropped} matchs du calendrier jamais joués retirés (saisons arrêtées)")

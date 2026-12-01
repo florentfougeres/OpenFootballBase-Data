@@ -4,6 +4,10 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.34.0 — 2026-12-01
+- **Ligue des champions, Ligue Europa et Ligue Conférence 2026/27** : résultats, buteurs, cartons et calendrier à venir, relus par le passage du lundi.
+- Corrigé : les scores écrits avec un signe moins (« 2−2 ») étaient ignorés.
+
 ## Data 1.33.0 — 2026-12-01
 - La ville d'un club n'est plus publiée quand Wikidata donne un équipement à la place (Marseille affichait son centre d'entraînement) : 34 clubs.
 

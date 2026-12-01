@@ -4,6 +4,10 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.34.0 — 2026-12-01
+- **Champions League, Europa League and Conference League 2026/27**: results, goalscorers, cards and upcoming fixtures, reread by the weekly run.
+- Fixed: scores written with a minus sign (« 2−2 ») were ignored.
+
 ## Data 1.33.0 — 2026-12-01
 - A club's city is no longer published when Wikidata gives a facility instead (Marseille showed its training centre): 34 clubs.
 

@@ -25,7 +25,7 @@ BIG_FIVE = ("ENG-PL", "ESP-LL", "ITA-SA", "DEU-BL", "FRA-L1")
 PRIORITY_CLUBS = {"PRT-PL": ("Sporting CP", "S.L. Benfica", "FC Porto"), "NLD-ED": ("AFC Ajax", "PSV Eindhoven", "Feyenoord"),
                   "BEL-PL": ("Club Brugge KV", "RSC Anderlecht"),
                   "TUR-SL": ("Galatasaray S.K. (football)", "Fenerbahçe S.K. (football)", "Beşiktaş J.K.", "Trabzonspor")}
-_START = re.compile(r"\{\{\s*(?:[Ff]ootball ?box(?: collapsible)?|[Ff]euille de match|[Ii]ncontro di club)\s*(?=[|\n<])")
+_START = re.compile(r"\{\{\s*(?:#invoke:\s*[Ff]ootball ?box\s*\|\s*main|[Ff]ootball ?box(?: collapsible)?|[Ff]euille de match|[Ii]ncontro di club)\s*(?=[|\n<])")
 _LINK = re.compile(r"\[\[([^\]|#]*)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]")
 _TOKEN = re.compile(r"\{\{\s*(goal|but|pengoal|owngoal|yel|sent ?off|yellow-red|red)\s*((?:\|[^{}]*)?)\}\}", re.I)
 _MONTHS = {m: i for names in ("january february march april may june july august september october november december",
@@ -152,7 +152,7 @@ def parse_boxes(wikitext: str) -> list[Box]:
             p.update(team1=p["squadra 1"], team2=p.get("squadra 2", ""), goals1=p.get("marcatori 1", ""), goals2=p.get("marcatori 2", ""),
                      score=f"{p.get('punteggio 1', '')}-{p.get('punteggio 2', '')}", date=f"{p.get('giornomese', '')} {p.get('anno', '')}",
                      attendance=re.sub(r"\{\{\s*formatnum:\s*(\d+)\s*\}\}", r"\1", p.get("spettatori", "")), referee=p.get("arbitro", ""))
-        score = re.search(r"(\d+)\s*[–—-]\s*(\d+)", re.sub(r"\[https?://\S+|\{\{(?:red|gris|vert)\||\{\{[^{}]*\}\}", "", p.get("score", "")))
+        score = re.search(r"(\d+)\s*[–—−-]\s*(\d+)", re.sub(r"\[https?://\S+|\{\{(?:red|gris|vert)\||\{\{[^{}]*\}\}", "", p.get("score", "")))
         box = Box(_team(p.get("team1", "")), _team(p.get("team2", "")), (int(score[1]), int(score[2])) if score else None, _day(p.get("date", "")))
         att = re.sub(r"[,.\s]", "", re.split(r"[<({\[]", p.get("attendance", ""))[0])
         box.attendance = int(att) if att.isdigit() and 0 < int(att) < 200000 else None

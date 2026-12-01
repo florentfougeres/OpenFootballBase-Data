@@ -99,3 +99,17 @@ def test_noms_en_majuscules():
     from openfootball.matches import tidy_name
     assert tidy_name("Maghnes AKLIOUCHE", "Maghnes Akliouche") == "Maghnes Akliouche"
     assert [tidy_name(n, None) for n in ("Eric DIER", "Weston McKENNIE", "LEE Kang-in", "Ola Aina", "J.J. Gabriel")] == ["Eric Dier", "Weston McKennie", "Lee Kang-in", "Ola Aina", "J.J. Gabriel"]
+
+
+def test_tours_des_coupes_d_europe():
+    from openfootball.uefaresults import rounds_of
+    box = "{{#invoke:Football box|main|date={{Start date|2026|9|8|df=y}}|team1=[[AEK Athens F.C.|AEK Athens]] {{fbaicon|GRE}}|score=1–0|team2={{fbaicon|AUT}} [[LASK]]|goals1=*[[Răzvan Marin|Marin]] {{goal|21}}}}"
+    (stage, first), = rounds_of("==League table==\n===Matchday 1===\n" + box, "league phase")
+    assert (stage, first.team1[1], first.team2[1], first.ft, first.day, len(first.goals)) == ("League, Matchday 1", "AEK Athens", "LASK", (1, 0), date(2026, 9, 8), 1)
+    later = rounds_of("==Round of 16==\n===Matches===\n" + box + "\n==Final==\n{{#invoke:Football box|main|team1=Winner of SF1|team2=Winner of SF2}}", "knockout phase")
+    assert [r for r, _ in later] == ["Finals, Round of 16"]
+
+
+def test_score_ecrit_avec_le_signe_moins():
+    box, = parse_boxes("{{football box|team1=A|score=2\u22122|team2=B}}")
+    assert box.ft == (2, 2)
