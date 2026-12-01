@@ -64,7 +64,7 @@ def test_spanish_jugador_con_esquema():
     from openfootball.parse.squad_i18n import parse_squad_es
     wt = (Path(__file__).parent / "fixtures" / "madrid_es_squad.wiki").read_text(encoding="utf-8")
     e = parse_squad_es(wt)
-    assert len(e) == 27
+    assert len(e) == 28 and any(x.name == "Aurélien Tchouaméni" for x in e)             # écrit « name= » et non « nombre= »
     c = next(x for x in e if x.name == "Thibaut Courtois")
     assert (c.shirt_number, c.position, c.nationality, c.link) == (1, "GK", "Bélgica", "Thibaut Courtois")   # num en gras
     assert {x.position for x in e} == {"GK", "DF", "MF", "FW"}

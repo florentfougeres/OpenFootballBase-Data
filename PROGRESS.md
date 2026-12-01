@@ -16079,9 +16079,9 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 | Joueurs sans identité Wikidata (QID) | 26784 | 95239 |
 | Joueurs sans carrière (infobox) | 29938 | 95239 |
 | Joueurs sans date de naissance au jour près | 27701 | 95239 |
-| Lignes d'effectif sans nationalité | 7509 | 346582 |
-| Lignes d'effectif sans poste | 1714 | 346582 |
-| Lignes d'effectif à statut inconnu (prêt/transfert) | 296294 | 346582 |
+| Lignes d'effectif sans nationalité | 7470 | 346565 |
+| Lignes d'effectif sans poste | 1697 | 346565 |
+| Lignes d'effectif à statut inconnu (prêt/transfert) | 296277 | 346565 |
 | Clubs à effectifs sans logo | 395 | 2822 |
 | Clubs à effectifs sans page Wikipedia française | 248 | 2822 |
 

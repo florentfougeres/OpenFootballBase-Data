@@ -21,6 +21,10 @@ from openfootball.matches import Goal, _club_index, current_start_year, resolve_
 
 BIG_FIVE = ("ENG-PL", "ESP-LL", "ITA-SA", "DEU-BL", "FRA-L1")
 
+# Clubs suivis hors des cinq grands (priorité du projet) : leurs pages anglaises « saison du club » sont lues aussi.
+PRIORITY_CLUBS = {"PRT-PL": ("Sporting CP", "S.L. Benfica", "FC Porto"), "NLD-ED": ("AFC Ajax", "PSV Eindhoven", "Feyenoord"),
+                  "BEL-PL": ("Club Brugge KV", "RSC Anderlecht"),
+                  "TUR-SL": ("Galatasaray S.K. (football)", "Fenerbahçe S.K. (football)", "Beşiktaş J.K.", "Trabzonspor")}
 _START = re.compile(r"\{\{\s*(?:[Ff]ootball ?box(?: collapsible)?|[Ff]euille de match|[Ii]ncontro di club)\s*(?=[|\n<])")
 _LINK = re.compile(r"\[\[([^\]|#]*)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]")
 _TOKEN = re.compile(r"\{\{\s*(goal|but|pengoal|owngoal|yel|sent ?off|yellow-red|red)\s*((?:\|[^{}]*)?)\}\}", re.I)
@@ -239,13 +243,14 @@ def import_local_boxes(con: duckdb.DuckDBPyConnection, local: dict, year: int, r
 
 
 def import_club_boxes(con: duckdb.DuckDBPyConnection, wp, *, years: list[int] | None = None, local: dict | None = None, log_fn: Callable[[str], None] = print) -> dict[str, BoxReport]:
-    """Pages « saison du club » des clubs des cinq grands championnats pour les saisons `years` (défaut : la saison en cours). À lancer APRÈS les imports de matchs."""
+    """Pages « saison du club » des clubs des cinq grands championnats et des clubs prioritaires pour les saisons `years` (défaut : la saison en cours). À lancer APRÈS les imports de matchs."""
     out: dict[str, BoxReport] = {}
     for year in years or [current_start_year()]:
         label = season_label(year)
         clubs = con.execute(f"""SELECT DISTINCT m.competition_code, c.id, c.wikipedia_title, c.wikipedia_en_url FROM match m JOIN club c ON c.id IN (m.home_club_id, m.away_club_id)
-                                WHERE m.season_label = ? AND m.competition_code IN ({', '.join('?' for _ in BIG_FIVE)}) AND c.wikipedia_title IS NOT NULL
-                                ORDER BY 1, 3""", [label, *BIG_FIVE]).fetchall()
+                                WHERE m.season_label = ? AND c.wikipedia_title IS NOT NULL AND (m.competition_code IN ({', '.join('?' for _ in BIG_FIVE)})
+                                      OR list_contains(?, m.competition_code || '|' || c.wikipedia_title))
+                                ORDER BY 1, 3""", [label, *BIG_FIVE, [f"{code}|{t}" for code, titles in PRIORITY_CLUBS.items() for t in titles]]).fetchall()
         if not clubs:
             continue
         span = f"{year}–{str(year + 1)[2:]}"

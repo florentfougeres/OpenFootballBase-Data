@@ -4,6 +4,7 @@
 
 `scripts/weekly_refresh.sh` tient à jour les joueurs **encore en activité** (dans un effectif en cours, ou avec une ligne de carrière ouverte) :
 
+0. **met d'abord son code à jour** (`git pull --ff-only`, puis relance si besoin ; `NO_PULL=1` pour s'en passer). Si la mise à jour est impossible (modifications locales, réseau), le journal le dit et le passage continue avec le code en place ;
 1. **reconstruit la base de travail depuis la dernière release publiée** à chaque passage (`restore-db`) : on repart toujours de ce que montre le site ; l'ancienne base est déplacée dans `data/work/openfootball.avant.duckdb` (une seule copie, écrasée à chaque passage ; **depuis la Data 1.22.0 la reconstruction est complète** : la release porte les mouvements, prêts, libellés, alias et corrections dans sa clé `work`, voir [restoring-a-database.md](restoring-a-database.md)) ;
 2. `careers --active --fresh` : relit l'infobox de carrière et le profil, en ignorant le cache ;
 3. `stats --active --fresh` : relit les tableaux « Career statistics ». **Le passage hebdomadaire ne touche jamais aux effectifs** (ni `reconcile`, ni nettoyage) : ils ne bougent qu'à la mise à jour du mercato, à la main (`openfootball clean-squads` retire les départs restés listés). Le script le vérifie : il prend l'empreinte des effectifs juste après la restauration et **refuse d'exporter** s'ils ont changé (`ALLOW_SQUAD_CHANGES=1` pour passer outre en connaissance de cause) ;

@@ -13,6 +13,10 @@ from typing import Callable
 
 import duckdb
 
+from openfootball.names import fold
+from openfootball.parse.league import article_title
+from openfootball.parse.squad import parse_squad
+
 SITES = {"en": "enwiki", "fr": "frwiki", "it": "itwiki", "de": "dewiki", "es": "eswiki", "nl": "nlwiki", "tr": "trwiki",
          "pt": "ptwiki"}
 BATCH = 50
@@ -123,6 +127,28 @@ def enrich_club_facts(con: duckdb.DuckDBPyConnection, wd, *, log: Callable[[str]
 
 
 PLAYER_EXTERNAL_IDS = {"P2446": "transfermarkt_id", "P5750": "fbref_id"}
+
+
+def fill_shirt_numbers(con: duckdb.DuckDBPyConnection, wp, club_ids: list[int], label: str, *, log: Callable[[str], None] = print) -> int:
+    """Numéros de maillot manquants de la saison `label`, lus dans l'effectif de la page anglaise du club (celle de la saison les laisse parfois vides).
+    Même nom seulement, et jamais un numéro que porte déjà un autre joueur de l'effectif."""
+    clubs = con.execute("SELECT id, wikipedia_title, wikipedia_en_url FROM club WHERE id IN (SELECT unnest(?))", [club_ids]).fetchall()
+    filled = 0
+    for (cid, _, _), page in zip(clubs, wp.get_pages([article_title(title, url) for _, title, url in clubs])):
+        if not page.exists or not page.wikitext:
+            continue
+        numbers = {fold(e.name): e.shirt_number for e in parse_squad(page.wikitext) if e.shirt_number is not None}
+        rows = con.execute("""SELECT x.id, p.name, x.shirt_number FROM player_club_season x JOIN player p ON p.id = x.player_id JOIN club_season cs ON cs.id = x.club_season_id
+                              JOIN season s ON s.id = cs.season_id WHERE cs.club_id = ? AND s.label = ? AND x.stint <> 'loan_out'""", [cid, label]).fetchall()
+        taken = {n for _, _, n in rows if n is not None}
+        for row_id, name, number in rows:
+            found = numbers.get(fold(name))
+            if number is None and found is not None and found not in taken:
+                con.execute("UPDATE player_club_season SET shirt_number = ? WHERE id = ?", [found, row_id])
+                taken.add(found)
+                filled += 1
+    log(f"  numéros de maillot ajoutés d'après les pages des clubs : {filled}")
+    return filled
 
 
 def enrich_player_ids(con: duckdb.DuckDBPyConnection, wd, *, limit: int | None = None, log: Callable[[str], None] = print) -> int:

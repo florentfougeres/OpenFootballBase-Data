@@ -78,33 +78,22 @@ def parse_squad_it(wikitext: str) -> list[SquadEntry]:
 
 
 def parse_squad_es(wikitext: str) -> list[SquadEntry]:
-    def build(p: dict, section: str) -> SquadEntry | None:
-        name, link = _name_and_link(p.get("nombre", ""), full=True)
-        if not name:
-            return None
-        pos_raw = (p.get("pos") or "").strip()
-        return SquadEntry(
-            name=name, link=link, shirt_number=_int(p.get("num")),
-            position_raw=pos_raw or None,
-            position=_ES_CODES.get(pos_raw.upper()) or normalize_position(pos_raw),
-            nationality=p.get("nac") or None, section=section,
-            note=None, fmt="jugador_con_esquema")
-
     def build_simple(p: dict, section: str) -> SquadEntry | None:
+        # « Jugador de fútbol con esquema » prend les mêmes paramètres, sous l'un ou l'autre nom (Levante écrit name= et nat=).
         # {{Jugador de fútbol |no=1 |nat=Argentina |name=[[Francisco Gómez]] |pos=POR}} ou {{Jugador de fútbol | nombre=[[Franco Armani]] | num=1 | pos=ARQ | nac=Argentina}}
         name, link = _name_and_link(p.get("nombre") or p.get("name") or "", full=True)
         if not name:
             return None
         pos_raw = (p.get("pos") or "").strip()
         return SquadEntry(
-            name=name, link=link, shirt_number=_int(p.get("num") or p.get("no") or p.get("número")),
+            name=name, link=link, shirt_number=_int((p.get("num") or p.get("no") or p.get("número") or "").replace("'''", "")),
             position_raw=pos_raw or None,
             position=_ES_CODES.get(pos_raw.upper()) or normalize_position(pos_raw),
             nationality=p.get("nac") or p.get("nat") or None, section=section,
             note=None, fmt="jugador_de_futbol")
 
     text = clean(wikitext)
-    return _dedupe(_scan(text, "Jugador de fútbol con esquema", build) + _scan(text, "Jugador de fútbol", build_simple))
+    return _dedupe(_scan(text, "Jugador de fútbol con esquema", build_simple) + _scan(text, "Jugador de fútbol", build_simple))
 
 
 def parse_squad_rendered_only(wikitext: str) -> list[SquadEntry]:

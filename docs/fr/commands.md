@@ -51,6 +51,7 @@ Rappel : `export OPENFOOTBALL_CONTACT="votre-contact"` avant toute commande qui 
 | `enrich --what imagecheck` | Retire les photos de joueurs dont le fichier a été supprimé de Wikimedia (elles s'afficheraient cassées) ; les clubs (logo, couleurs, nom) ne sont jamais modifiés : un logo disparu est seulement signalé ; une photo est remplacée par l'image actuelle de la page Wikipedia du joueur, à défaut par celle de Wikidata. Un quart des fichiers par passage (selon la semaine). | |
 | `enrich --what labels` | Libellés anglais des stades, championnats et villes en alphabet non latin. | |
 | `enrich --what logos` | Logos des clubs (infobox Wikipedia) : clubs à effectifs par défaut. | `--all-clubs`, `--logo-limit N`, `--refresh-logos` (écrase aussi les logos posés à la main) — voir [bulk-logos.md](bulk-logos.md) |
+| `enrich --what shirtnumbers` | Complète les numéros de maillot manquants de la saison en cours (cinq grands et clubs prioritaires) d'après l'effectif de la page Wikipedia de chaque club. Touche aux effectifs : jamais dans le passage hebdomadaire. | |
 | `enrich` (sans `--what`) | Tout : clubs, players, logos, labels, careerclubs. | |
 | `import-world-clubs` | Fusionne le CSV des ≈ 43 000 clubs du monde dans la table `club` (idempotent). | `--csv chemin` |
 

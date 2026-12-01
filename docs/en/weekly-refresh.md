@@ -4,6 +4,7 @@
 
 `scripts/weekly_refresh.sh` keeps the players who are **still active** up to date (in a current squad, or with an open career line):
 
+0. **updates its own code first** (`git pull --ff-only`, then restarts if needed; `NO_PULL=1` to skip). If the pull is impossible (local changes, network), the log says so and the run goes on with the code in place;
 1. **rebuilds the working database from the latest published release** on every run (`restore-db`), so each run starts from exactly what the site shows; the previous database is moved to `data/work/openfootball.avant.duckdb` (a single copy, overwritten on every run; **since Data 1.22.0 the rebuild is complete**: the release carries the movements, loans, labels, aliases and corrections in its `work` key, see [restoring-a-database.md](restoring-a-database.md));
 2. `careers --active --fresh`: re-reads the career infobox and profile, ignoring the cache;
 3. `stats --active --fresh`: re-reads the "Career statistics" tables. **The weekly run never touches the squads** (no `reconcile`, no cleaning): they only change when the squads are updated at the transfer window, by hand (`openfootball clean-squads` removes the departures still listed). The script checks it: it fingerprints the squads right after the restore and **refuses to export** if they changed (`ALLOW_SQUAD_CHANGES=1` to go ahead knowingly);

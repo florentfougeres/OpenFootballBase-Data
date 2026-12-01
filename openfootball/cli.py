@@ -14,11 +14,11 @@ from openfootball.backfill import run_backfill
 from openfootball.coaches import import_coach_careers, season_managers, add_season_mandates, fill_coach_flags, import_coaches
 from openfootball.playersdata import import_players
 from openfootball.wikiresults import LEAGUES as WIKI_LEAGUES, import_wikipedia_results
-from openfootball.footballbox import import_club_boxes
+from openfootball.footballbox import BIG_FIVE, PRIORITY_CLUBS, import_club_boxes
 from openfootball.matches import OpenFootballClient, current_start_year, drop_cancelled_fixtures, import_full, import_leagues, import_tournaments, import_txt_repos, link_match_players, purge_unseen
 from openfootball.checks import run_checks
 from openfootball.db import connect, migrate
-from openfootball.enrich import add_career_clubs, check_images, enrich_club_facts, enrich_player_ids, enrich_match_competition_logos, enrich_player_photos, enrich_birth_dates, enrich_career_clubs, enrich_context_labels, enrich_league_logos, enrich_logos, enrich_wiki_links
+from openfootball.enrich import add_career_clubs, check_images, enrich_club_facts, enrich_player_ids, enrich_match_competition_logos, fill_shirt_numbers, enrich_player_photos, enrich_birth_dates, enrich_career_clubs, enrich_context_labels, enrich_league_logos, enrich_logos, enrich_wiki_links
 from openfootball.progress import build_progress
 from openfootball.world_clubs import import_world_clubs, purge_non_clubs
 from openfootball.careers import import_profiles, import_careers, import_careers_by_qid, prune_after_career_end
@@ -605,6 +605,13 @@ def enrich_cmd(args: argparse.Namespace) -> int:
         enrich_club_facts(con, wd)
     if "playerids" in what:
         enrich_player_ids(con, wd)
+    if "shirtnumbers" in what:                           # sur demande : touche aux effectifs, que le passage hebdomadaire ne change jamais
+        label = f"{current_start_year()}/{(current_start_year() + 1) % 100:02d}"      # écriture de la table `season`
+        titles = [f"{code}|{t}" for code, ts in PRIORITY_CLUBS.items() for t in ts]
+        ids = [r[0] for r in con.execute(f"""SELECT DISTINCT cs.club_id FROM club_season cs JOIN season s ON s.id = cs.season_id JOIN competition co ON co.id = cs.competition_id
+            JOIN club cl ON cl.id = cs.club_id WHERE s.label = ? AND (co.code IN ({', '.join('?' for _ in BIG_FIVE)}) OR list_contains(?, co.code || '|' || cl.wikipedia_title))""",
+            [label, *BIG_FIVE, titles]).fetchall()]
+        fill_shirt_numbers(con, WikipediaClient("cache/wikipedia_numbers"), ids, label)
     if "leaguelogos" in what:
         enrich_league_logos(con, wp)
         enrich_match_competition_logos(con, wp)
@@ -984,7 +991,7 @@ def main(argv: list[str] | None = None) -> int:
     pf.set_defaults(func=profiles_cmd)
     en = sub.add_parser("enrich", help="liens wiki par langue, noms fr, dates de naissance, logos")
     en.add_argument("--db", default=DB_DEFAULT)
-    en.add_argument("--what", nargs="*", choices=["clubs", "players", "logos", "leaguelogos", "labels", "careerclubs", "photos", "imagecheck", "clubfacts", "playerids"])
+    en.add_argument("--what", nargs="*", choices=["clubs", "players", "logos", "leaguelogos", "labels", "careerclubs", "photos", "imagecheck", "clubfacts", "playerids", "shirtnumbers"])
     en.add_argument("--refresh-logos", action="store_true", help="efface puis refait tous les logos")
     en.add_argument("--logo-limit", type=int, help="ne traite que N clubs (les plus notoires d'abord)")
     en.add_argument("--all-clubs", action="store_true", help="logos de TOUS les clubs ayant une page anglaise (sinon : clubs à effectifs)")

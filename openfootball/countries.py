@@ -95,7 +95,7 @@ _CODE_ALIASES = {
     "NED": "nl", "NET": "nl", "SPA": "es", "SER": "rs", "ROM": "ro", "IRE": "ie", "SWI": "ch", "DRC": "cd",
     "EQG": "gq", "IVO": "ci", "GYF": "gf", "JAP": "jp", "NMK": "mk", "GPE": "gp", "GDL": "gp", "NEW": "nz",
     "LIT": "lt", "CUR": "cw", "BOS": "ba", "FAR": "fo", "COS": "cr", "ICE": "is", "MLD": "md", "SAF": "za",
-    "ROK": "kr", "CAP": "cv", "NZ": "nz",
+    "ROK": "kr", "CAP": "cv", "NZ": "nz", "ALE": "de",
 }
 # Adjectifs de nationalité (pages anglaises : « German », « Swiss »…) -> drapeau.
 _DEMONYMS = {

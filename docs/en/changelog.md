@@ -4,6 +4,13 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.32.0 — 2026-12-01
+- **Priority clubs** (Sporting, Benfica, Porto, Ajax, PSV, Feyenoord, Club Brugge, Anderlecht, Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor): goalscorers and cards read from their season pages.
+- **Names in capitals** in match sheets (« Maghnes AKLIOUCHE ») are written with the player's name.
+- **Levante 2026/27**: 17 former players read from a history table are removed; nationality and position filled in. Fixed the Spanish squad reader, which also missed Tchouaméni on the Spanish Real Madrid page.
+- **Missing shirt numbers** filled from the club pages (36).
+- The weekly script updates its code before running.
+
 ## Data 1.31.0 — 2026-12-01
 - **Missing goalscorers of Ligue 1 and Serie A** read from the French and Italian club season pages: Serie A matches without scorers 191 → 9 (2010/11 to 2025/26) and 24 → 3 this season; Ligue 1 729 → 377 and 42 → 32 (several clubs have no season page yet).
 - **Coach flags** filled in: only 40 coaches are left without one (none at Marseille).

@@ -744,7 +744,7 @@ def _year(iso: str | None) -> int | None:
     return int(iso[:4]) if iso and iso[:4].lstrip("-").isdigit() else None
 
 
-def reconcile_by_wikidata(con: duckdb.DuckDBPyConnection, wd, *, batch: int = 80, log=print) -> ReconcileReport:
+def reconcile_by_wikidata(con: duckdb.DuckDBPyConnection, wd, *, batch: int = 80, log=print, only: set[int] | None = None) -> ReconcileReport:
     """Identifie les joueurs sans QID par Wikidata : un footballeur de MÊME NOM (libellé dans une des 5 langues) dont les
     clubs (P54) contiennent CHACUN des club-saisons où il figure chez nous (dates P54 respectées quand elles existent),
     et qui est le seul dans ce cas. Sinon le joueur reste non identifié : une identité faible vaut mieux qu'inventée."""
@@ -752,7 +752,7 @@ def reconcile_by_wikidata(con: duckdb.DuckDBPyConnection, wd, *, batch: int = 80
     loose = [(pid, name) for pid, name in con.execute(
         "SELECT p.id, p.name FROM player p LEFT JOIN player_wikidata w ON w.player_id = p.id "
         "WHERE w.player_id IS NULL AND EXISTS (SELECT 1 FROM player_club_season x WHERE x.player_id = p.id) ORDER BY p.id").fetchall()
-        if not re.search(r"[{}\[\]|<>#]", name) and _norm(name)]
+        if not re.search(r"[{}\[\]|<>#]", name) and _norm(name) and (only is None or pid in only)]
     stays: dict[int, list[tuple[str, int]]] = defaultdict(list)
     for pid, club_qid, year in con.execute("""SELECT pcs.player_id, cl.wikidata_qid, s.start_year FROM player_club_season pcs
             JOIN club_season cs ON cs.id = pcs.club_season_id JOIN club cl ON cl.id = cs.club_id
@@ -793,7 +793,7 @@ def _name_matches(player_name: str, title: str) -> bool:
 
 
 def reconcile_by_infobox(con: duckdb.DuckDBPyConnection, pages, search, qids, *, batch: int = 50,
-                         since: int | None = None, direct_only: bool = False, log=print) -> ReconcileReport:
+                         since: int | None = None, direct_only: bool = False, log=print, only: set[int] | None = None) -> ReconcileReport:
     """Retrouve la page anglaise des joueurs sans lien (pages fr/it/es sans liens) en lisant leur infobox.
 
     `pages(titles) -> [Page]` lit l'introduction (cache) ; `search(name) -> [titres]` interroge la recherche
@@ -806,7 +806,7 @@ def reconcile_by_infobox(con: duckdb.DuckDBPyConnection, pages, search, qids, *,
     loose = [(pid, name) for pid, name in con.execute(
         "SELECT p.id, p.name FROM player p LEFT JOIN player_wikidata w ON w.player_id = p.id "
         "WHERE w.player_id IS NULL AND (p.link_title IS NULL) ORDER BY p.id").fetchall()
-        if not re.search(r"[{}\[\]|<>#]", name)]                  # un nom qui contient du code wiki n'est pas un titre de page
+        if not re.search(r"[{}\[\]|<>#]", name) and (only is None or pid in only)]   # un nom qui contient du code wiki n'est pas un titre de page
     if since is not None:                                           # seulement les joueurs d'un effectif depuis cette saison (les plus utiles, et la recherche est lente)
         recent = {r[0] for r in con.execute("""SELECT DISTINCT pcs.player_id FROM player_club_season pcs JOIN club_season cs ON cs.id = pcs.club_season_id
                                                JOIN season s ON s.id = cs.season_id WHERE pcs.stint <> 'loan_out' AND s.start_year >= ?""", [since]).fetchall()}

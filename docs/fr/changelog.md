@@ -4,6 +4,13 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.32.0 — 2026-12-01
+- **Clubs prioritaires** (Sporting, Benfica, Porto, Ajax, PSV, Feyenoord, Club Bruges, Anderlecht, Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) : buteurs et cartons lus sur leurs pages de saison.
+- **Noms en majuscules** des feuilles de match (« Maghnes AKLIOUCHE ») : écrits avec le nom du joueur.
+- **Levante 2026/27** : 17 anciens joueurs lus dans un tableau d'histoire sont retirés ; pays et poste complétés. Corrigé : le lecteur d'effectifs espagnol, qui manquait aussi Tchouaméni sur la page espagnole du Real Madrid.
+- **Numéros de maillot manquants** complétés d'après les pages des clubs (36).
+- Le script du lundi met son code à jour avant de tourner.
+
 ## Data 1.31.0 — 2026-12-01
 - **Buteurs manquants de Ligue 1 et de Serie A** lus sur les pages de saison françaises et italiennes des clubs : matchs de Serie A sans buteurs 191 → 9 (2010/11 à 2025/26) et 24 → 3 cette saison ; Ligue 1 729 → 377 et 42 → 32 (plusieurs clubs n'ont pas encore de page de saison).
 - **Drapeaux des entraîneurs** complétés : il n'en reste que 40 sans drapeau (aucun à Marseille).

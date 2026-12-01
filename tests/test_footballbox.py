@@ -93,3 +93,9 @@ def test_feuille_de_match_et_incontro_di_club():
     assert (it.ft, it.day, it.attendance) == ((2, 1), date(2026, 8, 29), 9523)
     assert [(g.side, g.player, g.minute, g.kind) for g in it.goals] == [
         ("home", "Domenico Berardi", "32", "penalty"), ("home", "Domenico Berardi", "78", "goal"), ("away", "Pietro Comuzzo", "45+2", "goal")]
+
+
+def test_noms_en_majuscules():
+    from openfootball.matches import tidy_name
+    assert tidy_name("Maghnes AKLIOUCHE", "Maghnes Akliouche") == "Maghnes Akliouche"
+    assert [tidy_name(n, None) for n in ("Eric DIER", "Weston McKENNIE", "LEE Kang-in", "Ola Aina", "J.J. Gabriel")] == ["Eric Dier", "Weston McKennie", "Lee Kang-in", "Ola Aina", "J.J. Gabriel"]

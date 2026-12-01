@@ -9,6 +9,10 @@ OF=.venv/bin/openfootball
 DB=data/work/openfootball.duckdb
 STAMP=$(date +%Y%m%d)
 mkdir -p data/work/logs dist
+# Le passage tourne avec le code publié : mise à jour avant tout, puis relance du script s'il a changé. Un échec (modifications locales, réseau) n'arrête rien.
+if [ -z "${NO_PULL:-}" ]; then
+  if git pull --ff-only; then NO_PULL=1 exec "$0" "$@"; else echo "ATTENTION : git pull impossible, passage fait avec le code en place ($(git log -1 --format=%h))"; fi
+fi
 exec > >(tee -a "data/work/logs/weekly_$STAMP.log") 2>&1
 
 LOCK=data/work/weekly.lock                              # un seul passage à la fois (la base DuckDB n'a qu'un écrivain) ; mkdir est atomique, sans flock (absent de macOS)

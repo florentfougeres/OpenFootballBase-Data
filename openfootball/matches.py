@@ -795,6 +795,23 @@ def pick_player(squad: list[tuple[int, frozenset[str]]], name: str) -> int | Non
     return None
 
 
+def _shouted(word: str) -> bool:
+    """Trois majuscules de suite : « MIKAUTADZE », « McKENNIE » (« PSG » aussi, mais ce n'est pas un nom de joueur)."""
+    run = 0
+    for ch in word:
+        run = run + 1 if ch.isupper() else 0
+        if run >= 3:
+            return True
+    return False
+
+
+def tidy_name(name: str, player: str | None) -> str:
+    """« Maghnes AKLIOUCHE » (feuilles de match de l'UEFA et d'OpenFootball) -> le nom du joueur relié, sinon des majuscules initiales."""
+    if not any(_shouted(w) for w in re.findall(r"[^\W\d_]+", name)):
+        return name
+    return player or re.sub(r"[^\W\d_]+", lambda m: ("Mc" + m[0][2:].capitalize() if m[0].startswith("Mc") else m[0].capitalize()) if _shouted(m[0]) else m[0], name)
+
+
 def link_match_players(con: duckdb.DuckDBPyConnection, log_fn: Callable[[str], None] = print) -> dict[str, int]:
     """Renseigne `player_id` sur `match_goal`, `match_lineup` et `match_card` : le joueur de l'effectif du club (cette saison) qui porte ce nom.
     Un but contre son camp est compté dans l'effectif de l'équipe adverse (celle qui en profite). Idempotent : ne touche que les lignes sans lien."""
@@ -820,6 +837,11 @@ def link_match_players(con: duckdb.DuckDBPyConnection, log_fn: Callable[[str], N
             con.executemany(f"UPDATE {table} SET player_id = ? WHERE rowid = ?", updates)
         linked[table] = len(updates)
         log_fn(f"  {table} : {len(updates)} / {len(rows)} noms rattachés à un joueur de l'effectif")
+        shouted = [(new, rid) for rid, name, player in con.execute(f"SELECT t.rowid, t.player_name, p.name FROM {table} t LEFT JOIN player p ON p.id = t.player_id").fetchall()
+                   if (new := tidy_name(name, player)) != name]
+        if shouted:                                      # après la liaison : elle se fait sur le nom d'origine
+            con.executemany(f"UPDATE {table} SET player_name = ? WHERE rowid = ?", shouted)
+            log_fn(f"  {table} : {len(shouted)} noms en majuscules réécrits")
     return linked
 
 
