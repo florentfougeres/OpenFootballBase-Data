@@ -11,7 +11,7 @@ from typing import Callable
 
 import duckdb
 
-from openfootball.countries import flag_code
+from openfootball.countries import demonym_flag, flag_code
 from openfootball.enrich import _chunks, _file_title, parse_imageinfo
 from openfootball.footballbox import BIG_FIVE
 from openfootball.sources.wikidata import club_qids
@@ -37,7 +37,7 @@ def parse_coaches(rows: list[dict]) -> dict[tuple[str, str, date], tuple[str, da
     for r in rows:
         start = _date(r.get("start"))
         label = r.get("coachLabel", "")
-        if start is None or not label or re.fullmatch(r"Q\d+", label):          # sans libellé, le service renvoie le QID lui-même
+        if start is None or not label or re.fullmatch(r"Q\d+", label) or not re.search(r"/Q\d+$", r["coach"]):          # sans libellé, le service renvoie le QID lui-même
             continue
         end = _date(r.get("end"))
         if end is not None and end < start:
@@ -86,6 +86,25 @@ def parse_profiles(rows: list[dict]) -> dict[str, tuple]:
             if r.get(k) and cur[i] is None:
                 cur[i] = r[k]
     return {q: tuple(v) for q, v in out.items()}
+
+
+def fill_coach_flags(con: duckdb.DuckDBPyConnection, wd, *, log: Callable[[str], None] = print) -> int:
+    """Drapeau des mandats qui n'en ont pas (entraîneurs ajoutés d'après les pages de saison notamment) : celui d'un autre mandat du même entraîneur,
+    sinon son pays pour le sport ou sa citoyenneté sur Wikidata, sinon la nationalité écrite dans sa description Wikidata. Renvoie le nombre d'entraîneurs qui restent sans drapeau."""
+    known = "UPDATE club_coach SET flag = (SELECT max(o.flag) FROM club_coach o WHERE o.coach_qid = club_coach.coach_qid) WHERE flag IS NULL"
+    con.execute(known)
+    missing = [q for (q,) in con.execute("SELECT DISTINCT coach_qid FROM club_coach WHERE flag IS NULL ORDER BY 1").fetchall()]
+    for i in range(0, len(missing), BATCH):
+        sparql = ("SELECT ?coach ?sportLabel ?citLabel ?desc WHERE { VALUES ?coach { " + " ".join(f"wd:{q}" for q in missing[i:i + BATCH]) + " } "
+                  "OPTIONAL { ?coach wdt:P1532 ?sport } OPTIONAL { ?coach wdt:P27 ?cit } OPTIONAL { ?coach schema:description ?desc FILTER(lang(?desc) = 'en') } "
+                  'SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fr". } }')
+        rows = wd.query(sparql)
+        described = {r["coach"].rsplit("/", 1)[-1]: f for r in rows if (f := demonym_flag(r.get("desc")))}
+        for qid, flag in {**described, **parse_flags(rows)}.items():
+            con.execute("UPDATE club_coach SET flag = ? WHERE coach_qid = ? AND flag IS NULL", [flag, qid])
+    left = con.execute("SELECT count(DISTINCT coach_qid) FROM club_coach WHERE flag IS NULL").fetchone()[0]
+    log(f"  drapeaux d'entraîneurs : {len(missing)} à chercher, {left} sans pays connu")
+    return left
 
 
 def import_coaches(con: duckdb.DuckDBPyConnection, wd, *, log: Callable[[str], None] = print) -> int:
@@ -141,7 +160,7 @@ def import_coaches(con: duckdb.DuckDBPyConnection, wd, *, log: Callable[[str], N
     return n
 
 
-_MANAGER_FIELD = re.compile(r"^\s*\|\s*(?:manager|head[ _]?coach|coach)\s*=\s*[^\n\[]*\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]", re.I | re.M)
+_MANAGER_FIELD = re.compile(r"^\s*\|\s*(?:manager|head[ _]?coach|coach)[ \t]*=[ \t]*[^\n\[]*\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]", re.I | re.M)
 
 
 def season_managers(con: duckdb.DuckDBPyConnection, wp, *, since: int = 2000, log: Callable[[str], None] = print) -> list[tuple[int, str, str, list[int]]]:

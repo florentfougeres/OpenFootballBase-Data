@@ -131,7 +131,7 @@ _HISTORIC_NAMES = {
     "corsica": "cors", "corse": "cors", "brittany": "bzh", "bretagne": "bzh", "netherlands antilles": "an", "antilles neerlandaises": "an",
 }
 _HISTORIC_CODES = {"SCG": "scg", "SMN": "scg", "SMA": "scg", "FRY": "yug", "YUG": "yug", "SFRY": "sfry", "PRC": "cn", "JER": "je", "EIR": "ie", "SCT": "gb-sct", "TAH": "pf", "CSK": "csk", "TCH": "csk", "URS": "urs", "GDR": "gdr", "RDA": "gdr", "DDR": "gdr", "ANT": "an", "FRG": "de", "BRD": "de"}
-_NAME_ALIASES = {"macedonia": "mk", "republique tcheque": "cz", "tahiti": "pf", "democratic republic of congo": "cd",
+_NAME_ALIASES = {"kingdom of denmark": "dk", "united kingdom of great britain and ireland": "gb", "northern irish": "gb-nir", "macedonia": "mk", "republique tcheque": "cz", "tahiti": "pf", "democratic republic of congo": "cd",
                  "centrafrique": "cf", "pays bas": "nl", "netherlands": "nl", "the netherlands": "nl",
                  "paises bajos": "nl", "holanda": "nl", "bosnia": "ba", "macedoine": "mk"}
 
@@ -157,6 +157,12 @@ def _index() -> tuple[dict[str, str], dict[str, str]]:
 
 
 _PREFIX = re.compile(r"^(?:drapeau\s+(?:de\s+la|de\s+l|du|des|de|d)\s*|flag\s+of\s+(?:the\s+)?|vlag\s+(?:van\s+)?(?:de\s+|het\s+)?)", re.I)
+
+
+def demonym_flag(text: str | None) -> str | None:
+    """« German football coach » -> 'de' : l'adjectif de nationalité qui ouvre une description anglaise ; « German-Greek » ou un début inconnu -> None."""
+    words = (text or "").lower().split()
+    return next((flag for n in (2, 1) if (flag := {**_DEMONYMS, "northern irish": "gb-nir"}.get(" ".join(words[:n])))), None)
 
 
 def flag_code(raw: str | None) -> str | None:

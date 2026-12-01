@@ -11,7 +11,7 @@ from pathlib import Path
 
 from openfootball.audit import run_audit
 from openfootball.backfill import run_backfill
-from openfootball.coaches import import_coach_careers, season_managers, add_season_mandates, import_coaches
+from openfootball.coaches import import_coach_careers, season_managers, add_season_mandates, fill_coach_flags, import_coaches
 from openfootball.playersdata import import_players
 from openfootball.wikiresults import LEAGUES as WIKI_LEAGUES, import_wikipedia_results
 from openfootball.footballbox import import_club_boxes
@@ -743,6 +743,7 @@ def coaches_cmd(args: argparse.Namespace) -> int:
         print(f"  mandats ajoutés d'après les pages de saison : {add_season_mandates(con, found)}")
     except Exception as exc:
         print(f"  carrières d'entraîneurs ignorées (Wikipedia indisponible) : {exc}")
+    fill_coach_flags(con, WikidataClient(args.wd_cache))      # après les mandats ajoutés
     return 0
 
 
@@ -773,10 +774,12 @@ def matches_cmd(args: argparse.Namespace) -> int:
                                  years=list(range(max(args.since, 2010), current_start_year())))      # les cinq premières divisions : seconde source, trous comblés, désaccords signalés
         import_wikipedia_results(con, past_wps, leagues={k: v for k, v in WIKI_LEAGUES.items() if k not in big},
                                  years=[current_start_year() - 1])                                    # les autres : la saison précédente seulement (OpenFootball s'arrête souvent avant la fin)
-        import_club_boxes(con, WikipediaClient("cache/wikipedia_boxes"), years=list(range(max(args.since, 2010), current_start_year())))      # buteurs et cartons des cinq grands
+        local = {code: WikipediaClient(f"cache/wikipedia_boxes_{lang}", lang=lang) for code, lang in (("FRA-L1", "fr"), ("ITA-SA", "it"))}
+        import_club_boxes(con, WikipediaClient("cache/wikipedia_boxes"), local=local, years=list(range(max(args.since, 2010), current_start_year())))      # buteurs et cartons des cinq grands
         os.environ["OPENFOOTBALL_FRESH"] = "1"                         # les pages de résultats changent chaque jour : toujours relues
         import_wikipedia_results(con, {l: WikipediaClient(f"cache/wikipedia_results_{l}", lang=l) for l in langs})        # saison en cours : complète OpenFootball (en retard)
-        import_club_boxes(con, WikipediaClient("cache/wikipedia_boxes"))      # saison en cours, après les scores
+        local = {code: WikipediaClient(f"cache/wikipedia_boxes_{lang}", lang=lang) for code, lang in (("FRA-L1", "fr"), ("ITA-SA", "it"))}      # créés après FRESH : relus
+        import_club_boxes(con, WikipediaClient("cache/wikipedia_boxes"), local=local)      # saison en cours, après les scores
         dropped = drop_cancelled_fixtures(con)
         if dropped:
             print(f"  {dropped} matchs du calendrier jamais joués retirés (saisons arrêtées)")

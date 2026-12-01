@@ -79,3 +79,17 @@ def test_buteurs_incomplets_ecartes(con):
 def test_score_ecrit_avec_une_entite():
     box, = parse_boxes("{{football box collapsible|team1=A|score=0 &ndash; 3|team2=B}}")
     assert box.ft == (0, 3)
+
+
+def test_feuille_de_match_et_incontro_di_club():
+    fr, = parse_boxes("{{Feuille de match|date = [[samedi]] {{date|1er août 2026|en football}}|équipe 1 = '''Stade brestois 29'''|équipe 2 = [[AJ Auxerre]]"
+                      "|score = {{red|1-2}}|buts 1 = [[ludovic Ajorque|Ajorque]] {{but|9|pén}} <br> [[Pathé Mboup|Mboup]] {{passe décisive}}"
+                      "|buts 2 = {{but|17}} [[Redouane Berkane|Berkane]] <br> {{but|83|csc}} [[Kenny Lala|Lala]]|cartons 1 = [[Kenny Lala|Lala]] {{yel|66}}}}")
+    assert (fr.ft, fr.day) == ((1, 2), date(2026, 8, 1))
+    assert [(g.side, g.player, g.kind) for g in fr.goals] == [("home", "Ludovic Ajorque", "penalty"), ("away", "Redouane Berkane", "goal"), ("away", "Kenny Lala", "own_goal")]
+    assert fr.cards == [("home", "Kenny Lala", "66", "yellow")]
+    it, = parse_boxes("{{Incontro di club|Giornomese = 29 agosto|Anno = 2026|Squadra 1 = Sassuolo|Squadra 2 = Torino|Punteggio 1 = 2|Punteggio 2 = 1"
+                      "|Spettatori = {{formatnum:9523}}|Marcatori 1 = [[Domenico Berardi|Berardi]] {{goal|32|rig|78}}|Marcatori 2 = {{goal|45+2}} [[Pietro Comuzzo|Comuzzo]]}}")
+    assert (it.ft, it.day, it.attendance) == ((2, 1), date(2026, 8, 29), 9523)
+    assert [(g.side, g.player, g.minute, g.kind) for g in it.goals] == [
+        ("home", "Domenico Berardi", "32", "penalty"), ("home", "Domenico Berardi", "78", "goal"), ("away", "Pietro Comuzzo", "45+2", "goal")]

@@ -4,6 +4,11 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.31.0 — 2026-12-01
+- **Buteurs manquants de Ligue 1 et de Serie A** lus sur les pages de saison françaises et italiennes des clubs : matchs de Serie A sans buteurs 191 → 9 (2010/11 à 2025/26) et 24 → 3 cette saison ; Ligue 1 729 → 377 et 42 → 32 (plusieurs clubs n'ont pas encore de page de saison).
+- **Drapeaux des entraîneurs** complétés : il n'en reste que 40 sans drapeau (aucun à Marseille).
+- Corrigé : « Bundesliga » figurait parmi les entraîneurs du TSG Hoffenheim (champ vide d'une page de saison), et deux entraîneurs sans nom sont retirés.
+
 ## Data 1.30.0 — 2026-12-01
 - **Les passages en équipe réserve ne comptent plus pour l'équipe première** (David Le Frapper figurait parmi les entraîneurs de l'Olympique de Marseille).
 - **Entraîneurs manquants des cinq grands championnats** ajoutés d'après les pages de saison des clubs depuis 2000, 619 mandats (Jean Fernandez et Albert Emon à Marseille).

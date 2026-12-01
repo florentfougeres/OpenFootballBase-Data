@@ -170,6 +170,20 @@ class WikipediaClient:
                 found[page.title] = page
         return [found[t] for t in titles]
 
+    def search(self, query: str, limit: int = 5) -> list[str]:
+        """Titres des pages trouvées par la recherche du wiki. En cache."""
+        key = f"search:{query}"
+        cached = self._cache_get(key)
+        if cached is None:
+            if self._offline:
+                return []
+            data = self._call({"action": "query", "list": "search", "srsearch": query, "srlimit": limit})
+            if "query" not in data:
+                raise WikipediaError(f"recherche {query!r}: {str(data)[:120]}")
+            cached = Page(title=key, exists=True, wikitext="\n".join(h["title"] for h in data["query"]["search"]))
+            self._cache_put(cached)
+        return cached.wikitext.split("\n") if cached.wikitext else []
+
     def render(self, title: str) -> Page:
         """HTML rendu d'une page (modèles et tableaux inclus), `wikitext` contient le HTML. En cache.
         Une page par requête : à réserver aux rares cas où le wikitexte ne suffit pas."""

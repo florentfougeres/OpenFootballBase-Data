@@ -163,3 +163,25 @@ def test_a_coach_found_on_a_season_page_gets_the_mandates_of_his_own_career():
     assert add_season_mandates(con, found, today=date(2026, 11, 30)) == 2
     assert con.execute("SELECT coach_name, start_date, end_date FROM club_coach ORDER BY coach_qid").fetchall() == [
         ("Jean Fernandez", date(2005, 7, 1), date(2006, 6, 30)), ("Someone", date(2008, 7, 1), date(2010, 6, 30))]
+
+
+def test_drapeau_des_mandats_ajoutes():
+    from openfootball.coaches import fill_coach_flags
+    c = duckdb.connect(":memory:")
+    c.execute("CREATE TABLE club_coach (club_id INTEGER, coach_qid VARCHAR, flag VARCHAR)")
+    c.execute("INSERT INTO club_coach VALUES (1, 'Q1', 'fr'), (2, 'Q1', NULL), (1, 'Q2', NULL), (1, 'Q3', NULL)")
+
+    class Wd:
+        def query(self, sparql):
+            assert "wd:Q1 " not in sparql
+            return [{"coach": "http://www.wikidata.org/entity/Q2", "citLabel": "Kingdom of Denmark", "desc": "German football coach"}]
+
+    assert fill_coach_flags(c, Wd(), log=lambda _: None) == 1
+    assert c.execute("SELECT flag FROM club_coach ORDER BY coach_qid, club_id").fetchall() == [("fr",), ("fr",), ("dk",), (None,)]
+
+
+def test_champ_manager_vide_et_nationalite_de_description():
+    from openfootball.coaches import _MANAGER_FIELD
+    from openfootball.countries import demonym_flag
+    assert _MANAGER_FIELD.search("| manager = \n| league = [[Bundesliga]]") is None
+    assert [demonym_flag(d) for d in ("German football coach", "Northern Irish manager", "German-Greek coach", "football coach", None)] == ["de", "gb-nir", None, None, None]
