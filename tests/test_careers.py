@@ -53,6 +53,16 @@ def test_mbappe_loan_row_and_no_totals():
         ("Paris Saint-Germain", False), ("Real Madrid", False)]
 
 
+def test_unlinked_later_mention_takes_the_link_of_the_same_club():
+    s = parse_career("""{{Infobox football biography
+| years1 = 1993–1994 | clubs1 = [[Paris Saint-Germain F.C.|Paris Saint-Germain]]
+| years2 = 1995 | clubs2 = Paris Saint-Germain
+| years3 = 1996 | clubs3 = → Paris Saint-Germain (loan)
+| years4 = 1997 | clubs4 = Paris Saint-Germain (reserves)
+}}""")
+    assert [x.club_link for x in s] == ["Paris Saint-Germain F.C."] * 3 + [None]
+
+
 def test_page_without_infobox_gives_nothing():
     assert parse_career(lead("noinfobox_lead")) == []
     assert parse_career("") == []

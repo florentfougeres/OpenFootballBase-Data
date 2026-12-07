@@ -9,7 +9,7 @@ on ne devine rien.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from openfootball.parse.squad import _LINK, _params, clean, iter_templates
 
@@ -117,7 +117,12 @@ def parse_career(wikitext: str) -> list[CareerSpell]:
             out.append(CareerSpell(
                 seq=i, start_year=start, end_year=end, years_raw=years_raw, club_name=name, club_link=link,
                 loan=bool(_LOAN.search(club_raw)), apps=_int(p.get(f"caps{i}")), goals=_int(p.get(f"goals{i}"))))
-        return out
+        # Wikipedia ne lie souvent un club qu'à sa première mention : les autres passages sous le même nom reprennent ce lien (jamais si le nom en a deux).
+        links: dict[str, set[str]] = {}
+        for s in out:
+            if s.club_link:
+                links.setdefault(s.club_name, set()).add(s.club_link)
+        return [replace(s, club_link=min(links[s.club_name])) if not s.club_link and len(links.get(s.club_name, ())) == 1 else s for s in out]
     return []
 
 
