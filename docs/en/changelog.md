@@ -259,6 +259,9 @@ Published data releases, newest first. Names follow [semantic versioning](https:
 
 ## Site and tooling
 
+### 2026-12-07
+- **Restore**: `restore-db` reloads the coach profiles and careers (`coach_profile`, `coach_career`) and the flag of each tenure, so far missing from a restored database.
+
 ### 2026-11-18
 - **Complete rebuilds**: a database rebuilt from a release lost the movement detail (`squad_movement`: 62,319 rows), the players loaned out (24,238), the Wikidata labels of cities, stadiums and leagues (9,022), the aliases and the correction log. The weekly script rebuilds from the release on every run, so the `stint_date` / `stint_window` / `stint_other_club` columns of the squads were empty in recent releases and clubs lost their city, stadium and league. The export now writes these tables (`work` key of the manifest, natural keys, not read by the website) and `restore-db` reads them back; `recover-work` takes them from an older working database.
 - **Players without a page**: the proof of career used to link a player without a link to the identified player of the same name now compares the clubs' Wikidata identifiers ("AS Nancy" = "AS Nancy Lorraine" = "Nancy") and ignores dots in initials ("A.S. Roma"): 361 players linked to their page (Ilyes Housni, among others). French pages rendered as HTML glued a hidden sort key to names ("Akpa, ClémentClément Akpa"): fixed in the parser and in existing names.

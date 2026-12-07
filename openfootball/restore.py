@@ -110,7 +110,7 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
         con.execute(f"CREATE TEMP VIEW {view} AS SELECT * FROM read_parquet({_paths(data, files)}, union_by_name = true)")
 
     for name in ("club", "competition", "country", "season", "career", "national", "birth", "entity_wiki", "player_profile",
-                 "squad_source", "known_gap", "competition_club", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "player_external_id", "top_scorer", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "match", "match_goal", "match_lineup", "match_card", "match_competition", "player_openfootball"):
+                 "squad_source", "known_gap", "competition_club", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "player_external_id", "top_scorer", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "match", "match_goal", "match_lineup", "match_card", "match_competition", "player_openfootball"):
         if name in tables:
             stage(f"x_{name}", [tables[name]])
     stage("x_squad", [s["files"]["squad"]["path"] for s in seasons.values()])
@@ -177,9 +177,14 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
             con.execute("""INSERT INTO national_title (competition, year, team, player_name, player_qid, shirt_number, position, source_title)
                            SELECT competition, year, team, player_name, player_qid, shirt_number, position, 'restauré' FROM x_national_title""")
         if "coach" in tables:
-            con.execute("""INSERT INTO club_coach (club_id, coach_qid, coach_name, start_date, end_date)
-                           SELECT c.id, x.coach_qid, x.coach_name, x.start_date, x.end_date FROM x_coach x JOIN club c ON c.wikipedia_title = x.club
+            con.execute("""INSERT INTO club_coach BY NAME
+                           SELECT c.id AS club_id, x.* EXCLUDE (club) FROM x_coach x JOIN club c ON c.wikipedia_title = x.club
                            ON CONFLICT DO NOTHING""")
+        if "coach_profile" in tables:                 # les colonnes `photo_*` de la release sont les `image_*` de la base
+            con.execute("""INSERT INTO coach_profile BY NAME SELECT * EXCLUDE (photo_url, photo_page, photo_license, photo_author),
+                           photo_url AS image_url, photo_page AS image_page, photo_license AS image_license, photo_author AS image_author FROM x_coach_profile""")
+        if "coach_career" in tables:
+            con.execute("INSERT INTO coach_career BY NAME SELECT * FROM x_coach_career")
         con.execute("""INSERT INTO squad_source (club_season_id, rank, source_lang, source_title, source_revid, players_read, players_added)
                        SELECT cs.id, x.rank, x.source_lang, x.source_title, x.source_revid, x.players_read, x.players_added
                        FROM x_squad_source x JOIN season s ON s.label = x.season JOIN club c ON c.wikipedia_title = x.club

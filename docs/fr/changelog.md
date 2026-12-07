@@ -259,6 +259,9 @@ Les releases de données publiées, la plus récente d'abord. Les noms suivent l
 
 ## Site et outils
 
+### 2026-12-07
+- **Restauration** : `restore-db` recharge les fiches et les carrières d'entraîneurs (`coach_profile`, `coach_career`) et le drapeau des mandats, jusqu'ici absents d'une base restaurée.
+
 ### 2026-11-18
 - **Reconstructions complètes** : une base reconstruite depuis une release perdait le détail des mouvements (`squad_movement` : 62 319 lignes), les joueurs prêtés ailleurs (24 238), les libellés Wikidata des villes, stades et championnats (9 022), les alias et le journal des corrections. Le script hebdomadaire reconstruit depuis la release à chaque passage : les colonnes `stint_date` / `stint_window` / `stint_other_club` des effectifs étaient donc vides dans les dernières releases et les clubs perdaient leur ville, leur stade et leur championnat. L'export écrit maintenant ces tables (clé `work` du manifeste, clés naturelles, non lues par le site) et `restore-db` les relit ; `recover-work` les reprend d'une ancienne base de travail.
 - **Joueurs sans fiche** : la preuve de carrière qui rattache un joueur sans lien au joueur identifié de même nom compare maintenant les identifiants Wikidata des clubs (« AS Nancy » = « AS Nancy Lorraine » = « Nancy ») et ignore les points des sigles (« A.S. Roma ») : 361 joueurs rattachés à leur fiche (dont Ilyes Housni). Les pages françaises rendues en HTML collaient une clé de tri cachée aux noms (« Akpa, ClémentClément Akpa ») : corrigé dans le lecteur et dans les noms existants.
