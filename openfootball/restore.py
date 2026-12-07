@@ -265,6 +265,8 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
             con.execute("""INSERT INTO player_stat_club (player_id, seq, club, club_link, season, division, competition_group, apps, goals, assists)
                            SELECT p.id, x.seq, x.club, x.club_link, x.season, x.division, x.competition_group, x.apps, x.goals, x.assists
                            FROM x_stat_club x JOIN _players p ON p.k = coalesce(x.player_qid, 'name:' || x.player)""")
+            con.execute("""INSERT INTO club_link_qid SELECT DISTINCT ON (club_link) club_link, club_qid FROM x_stat_club
+                           WHERE club_link IS NOT NULL AND club_qid IS NOT NULL ON CONFLICT DO NOTHING""")          # clubs cités par les seules statistiques
         if "stat_national" in tables:
             con.execute("""INSERT INTO player_stat_national (player_id, seq, team, team_link, year, competition_group, apps, goals)
                            SELECT p.id, x.seq, x.team, x.team_link, x.year, x.competition_group, x.apps, x.goals
