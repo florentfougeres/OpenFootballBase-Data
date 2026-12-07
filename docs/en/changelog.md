@@ -6,6 +6,7 @@ Published data releases, newest first. Names follow [semantic versioning](https:
 
 ## Data 1.38.3 — 2026-12-07
 - **Player careers**: Wikipedia often links a club only at its first mention, so later spells had no club (no logo, no link). They now take the link of the same name in that career (639 spells of 435 players, such as Gravelaine's returns to Paris Saint-Germain), at import too.
+- A database restored from a release (`restore-db`) keeps the birth date, external identifiers and height of players only loaned out.
 
 ## Data 1.38.0 — 2026-12-01
 - **France national team since 2000** (new `selection` command and `selection_match`, `selection_goal`, `selection_appearance`, `selection_callup`, `selection_coach` tables, schema 39), read from the French Wikipedia: 359 matches, players of 357 of them, 80 gathering squads since 2011, and the head coaches from Wikidata.

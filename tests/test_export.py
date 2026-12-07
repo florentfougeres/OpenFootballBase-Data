@@ -124,6 +124,19 @@ def test_restore_rebuilds_a_database_that_exports_the_same_release(con, tmp_path
         restore_database(tmp_path / "release", tmp_path / "restored.duckdb", log=lambda s: None)
 
 
+def test_restore_keeps_the_birth_date_of_a_player_only_loaned_out(con, tmp_path):
+    from openfootball.restore import compare_with_release, restore_database
+    pid = con.execute("SELECT max(id) + 1 FROM player").fetchone()[0]
+    con.execute("INSERT INTO player (id, name, wikidata_qid) VALUES (?, 'Loaned Only', 'Q999')", [pid])
+    con.execute("INSERT INTO player_wikidata VALUES (?, 'Q999')", [pid])
+    con.execute("INSERT INTO player_birth (player_id, birth_date, precision) VALUES (?, DATE '2000-01-15', 11)", [pid])
+    con.execute("""INSERT INTO player_club_season (id, player_id, club_season_id, stint, confidence, source, source_section)
+                   SELECT max(id) + 1, ?, min(club_season_id), 'loan_out', 'attested', 'wikipedia_season', 'Squad' FROM player_club_season""", [pid])
+    export_all(con, tmp_path / "release")
+    restore_database(tmp_path / "release", tmp_path / "restored.duckdb", log=lambda s: None)
+    assert compare_with_release(tmp_path / "restored.duckdb", tmp_path / "release") == []
+
+
 def test_restore_refuses_a_release_whose_file_was_altered(con, tmp_path):
     from openfootball.restore import restore_database
     export_all(con, tmp_path / "release")

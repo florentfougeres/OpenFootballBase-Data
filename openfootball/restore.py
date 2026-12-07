@@ -207,13 +207,6 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
                        SELECT id, name, CASE WHEN rk = 1 THEN link_lang END, CASE WHEN rk = 1 THEN link_title END, qid FROM _players""")
         con.execute("INSERT INTO player_wikidata SELECT id, qid FROM _players WHERE qid IS NOT NULL")
         con.execute("INSERT INTO player_link SELECT link_lang, link_title, id FROM _players WHERE link_title IS NOT NULL AND rk = 1")
-        con.execute("""INSERT INTO player_birth (player_id, birth_date, precision)
-                       SELECT p.id, CAST(b.birth_date AS DATE), b.precision FROM x_birth b JOIN _players p ON p.qid = b.player_qid""")
-
-        if "player_openfootball" in tables:
-            con.execute("INSERT INTO player_openfootball SELECT p.id, x.height_cm, x.birth_place FROM x_player_openfootball x JOIN _players p ON p.qid = x.player_qid")
-        if "player_external_id" in tables:
-            con.execute("INSERT INTO player_external_id SELECT p.id, x.transfermarkt_id, x.fbref_id FROM x_player_external_id x JOIN _players p ON p.qid = x.player_qid")
         if "match" in tables:                  # après les joueurs : les liens `player_qid` redeviennent des `player_id`. Les identifiants de match sont conservés.
             con.execute("""INSERT INTO match SELECT x.match_id, x.competition, x.season, x.round, x.group_name, x.match_date, x.kickoff, x.home_name,
                            x.away_name, h.id, a.id, x.ft_home, x.ft_away, x.ht_home, x.ht_away, x.et_home, x.et_away, x.pen_home, x.pen_away,
@@ -290,6 +283,13 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
     if manifest.get("work"):                           # releases récentes : mouvements, joueurs prêtés, libellés, alias, corrections
         from openfootball.worksnap import apply_work
         apply_work(con, data, manifest["work"], log=log)
+    # En dernier : un joueur seulement prêté ailleurs n'existe qu'après `apply_work`, il doit lui aussi retrouver naissance et identifiants.
+    con.execute("""INSERT INTO player_birth (player_id, birth_date, precision)
+                   SELECT w.player_id, CAST(x.birth_date AS DATE), x.precision FROM x_birth x JOIN player_wikidata w ON w.qid = x.player_qid
+                   ON CONFLICT DO NOTHING""")
+    for table, columns in (("player_openfootball", "x.height_cm, x.birth_place"), ("player_external_id", "x.transfermarkt_id, x.fbref_id")):
+        if table in tables:
+            con.execute(f"INSERT INTO {table} SELECT w.player_id, {columns} FROM x_{table} x JOIN player_wikidata w ON w.qid = x.player_qid ON CONFLICT DO NOTHING")
     counts = {t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
               for t in ("club", "club_season", "player", "player_club_season", "player_career", "player_national", "player_profile")}
     con.close()
