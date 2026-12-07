@@ -4,6 +4,9 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.38.4 — 2026-12-07
+- **Career statistics**: Wikipedia often links a club only at its first mention in the table, so later seasons had no club (no logo, no link). They now take the link of the same name for that player (46,665 rows of 5,754 players, such as Yan Couto's later seasons at Girona), at import too.
+
 ## Data 1.38.3 — 2026-12-07
 - **Player careers**: Wikipedia often links a club only at its first mention, so later spells had no club (no logo, no link). They now take the link of the same name in that career (639 spells of 435 players, such as Gravelaine's returns to Paris Saint-Germain), at import too.
 - A database restored from a release (`restore-db`) keeps the birth date, external identifiers and height of players only loaned out.

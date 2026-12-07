@@ -32,7 +32,7 @@ from openfootball.topscorers import import_top_scorers
 from openfootball.nationals import import_national_titles
 from openfootball.honours import drop_vacant, ensure_cups, fill_uefa_cup_winners, fill_winners_from_wikipedia, import_winners, relink_winner_clubs, resolve_competition_qids
 from openfootball.reconstruct import reconstruct, reconstruct_from_careers
-from openfootball.stats import COUNTRIES, StatsClient, clean_implausible_apps, clean_implausible_goals, import_stats, select_active_players, select_all_players, select_players, select_without_stats
+from openfootball.stats import COUNTRIES, StatsClient, clean_implausible_apps, clean_implausible_goals, import_stats, link_later_mentions, select_active_players, select_all_players, select_players, select_without_stats
 from openfootball.transfers import mark_moves_from_careers, apply_transfers, drop_stale_current_rows, drop_summer_departures, drop_unlisted_departures
 from openfootball.reconcile import (apply_player_aliases, clean_player_names, drop_impossible_births, merge_split_players, remove_orphan_players, merge_squad_duplicates, normalize_player_names, reconcile_by_infobox, reconcile_by_name,
                                     reconcile_by_wikidata, reconcile_players, detach_club_redirects, remove_non_players, purge_misplaced_squads, split_implausible_stays)
@@ -699,6 +699,9 @@ def stats_cmd(args: argparse.Namespace) -> int:
     print(f"{len(players)} joueurs à lire")
     read, with_table, rows = import_stats(con, StatsClient(args.cache), players)
     print(f"{read} pages lues, {with_table} avec un tableau club, {rows} lignes")
+    linked = link_later_mentions(con)
+    if linked:
+        print(f"  {linked} ligne(s) reliée(s) au club d'une mention précédente")
     cleaned = clean_implausible_goals(con)
     if cleaned:
         print(f"  {cleaned} nombre(s) de buts impossible(s) vidé(s)")

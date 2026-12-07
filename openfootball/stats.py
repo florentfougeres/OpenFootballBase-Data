@@ -87,6 +87,17 @@ def clean_implausible_apps(con: duckdb.DuckDBPyConnection) -> int:
             AND NOT (season LIKE '%–%' AND (try_cast(right(season, 2) AS INTEGER) - try_cast(substr(season, 3, 2) AS INTEGER) + 100) % 100 > 1))) RETURNING 1""").fetchall())
 
 
+def link_later_mentions(con: duckdb.DuckDBPyConnection) -> int:
+    """Wikipedia ne lie souvent un club qu'à sa première mention : les lignes suivantes du même nom (prêt ou non) chez le même joueur prennent ce lien,
+    sauf si le nom y porte deux liens différents. Rend le nombre de lignes reliées."""
+    name = "regexp_replace({}.club, '\\s*\\(loan\\)$', '')"
+    return len(con.execute(f"""UPDATE player_stat_club SET club_link = l.link FROM (
+            SELECT t.player_id, {name.format('t')} AS name, min(t.club_link) AS link FROM player_stat_club t
+            WHERE t.club_link IS NOT NULL GROUP BY 1, 2 HAVING count(DISTINCT t.club_link) = 1) l
+        WHERE player_stat_club.club_link IS NULL AND l.player_id = player_stat_club.player_id AND l.name = {name.format('player_stat_club')}
+        RETURNING 1""").fetchall())
+
+
 def import_stats(con: duckdb.DuckDBPyConnection, client: WikipediaClient, players: list[tuple[int, str]], *,
                  log: Callable[[str], None] = print) -> tuple[int, int, int]:
     """Lit et écrit les statistiques de `players`. Idempotent (remplace les lignes du joueur).

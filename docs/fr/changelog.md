@@ -4,6 +4,9 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.38.4 — 2026-12-07
+- **Statistiques de carrière** : Wikipedia ne lie souvent un club qu'à sa première mention dans le tableau, les saisons suivantes restaient donc sans club (ni logo ni lien). Elles reprennent maintenant le lien du même nom chez ce joueur (46 665 lignes de 5 754 joueurs, comme les saisons suivantes de Yan Couto à Girona), à l'import aussi.
+
 ## Data 1.38.3 — 2026-12-07
 - **Carrières des joueurs** : Wikipedia ne lie souvent un club qu'à sa première mention, les passages suivants restaient donc sans club (ni logo ni lien). Ils reprennent maintenant le lien du même nom dans la carrière (639 passages de 435 joueurs, comme les retours de Gravelaine au Paris Saint-Germain), dès l'import aussi.
 - Une base restaurée depuis une release (`restore-db`) garde la date de naissance, les identifiants externes et la taille des joueurs seulement prêtés ailleurs.

@@ -83,6 +83,22 @@ def test_import_stats_is_idempotent():
     assert con.execute("SELECT club_rows, national_rows FROM player_stat_source WHERE player_id = 2").fetchone() == (0, 0)
 
 
+def test_les_mentions_suivantes_prennent_le_lien_du_club():
+    import duckdb
+    from openfootball.db import migrate
+    from openfootball.stats import link_later_mentions
+
+    con = duckdb.connect(":memory:")
+    migrate(con)
+    con.execute("INSERT INTO player (id, name, link_lang, link_title) VALUES (1, 'A', 'en', 'A'), (2, 'B', 'en', 'B')")
+    con.executemany("INSERT INTO player_stat_club (player_id, seq, club, club_link, season, competition_group) VALUES (?, ?, ?, ?, '2020', 'League')",
+                    [(1, 1, "Girona (loan)", "Girona FC"), (1, 2, "Girona", None), (2, 1, "Girona", None),          # un autre joueur ne prête pas son lien
+                     (1, 3, "Nacional", "Club Nacional"), (1, 4, "Nacional", "C.D. Nacional"), (1, 5, "Nacional", None)])  # deux liens : on ne choisit pas
+    assert link_later_mentions(con) == 1
+    assert con.execute("SELECT club_link FROM player_stat_club WHERE seq = 2").fetchone()[0] == "Girona FC"
+    assert link_later_mentions(con) == 0
+
+
 def test_section_sous_un_autre_titre():
     from openfootball.parse.stats import _section
     page = "==Club career==\ntext\n==Statistics==\n===Club===\n{|\n|a\n|}\n==References==\nx"
