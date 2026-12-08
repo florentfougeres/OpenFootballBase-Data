@@ -58,7 +58,7 @@ def _merge(con, keep: int, dup: int) -> None:
 
 _ONE_ROW = ("player_profile", "player_openfootball", "player_external_id")          # une ligne par joueur : celle du joueur conservé gagne
 _SETS = ("player_stat_club", "player_stat_national", "player_stat_source")                                 # un jeu de lignes par joueur : idem
-_KEYED = {"squad_row_source": "club_season_id, source_lang", "squad_movement": "club_season_id, direction"}    # une ligne par (effectif, …) : en cas de conflit celle du joueur conservé gagne
+_KEYED = {"club_season_stat": "club_id, season_label, competition_group", "squad_row_source": "club_season_id, source_lang", "squad_movement": "club_season_id, direction"}    # une ligne par (effectif, …) : en cas de conflit celle du joueur conservé gagne
 _MATCH_TABLES = ("match_goal", "match_lineup", "match_card")                         # le joueur y est cité par son nom : on le rattache simplement
 
 

@@ -16,6 +16,7 @@ from pathlib import Path
 
 import duckdb
 
+from openfootball.clubstats import consolidate
 from openfootball.countries import flag_code
 from openfootball.enrich import NON_LATIN
 
@@ -99,10 +100,15 @@ ORDER BY coalesce(w.qid, 'name:' || p.name)"""
 _STAT_CLUB = """
 SELECT w.qid AS player_qid, p.name AS player, c.seq, c.club, c.club_link, coalesce(cl.wikidata_qid, m.qid) AS club_qid, c.season, c.division,
        c.competition_group, c.apps, c.goals, c.assists
-FROM player_stat_club c JOIN player p ON p.id = c.player_id LEFT JOIN player_wikidata w ON w.player_id = p.id
+FROM stat_club_merged c JOIN player p ON p.id = c.player_id LEFT JOIN player_wikidata w ON w.player_id = p.id
 LEFT JOIN club cl ON cl.wikipedia_title = c.club_link
 LEFT JOIN club_link_qid m ON m.link_title = c.club_link
 ORDER BY coalesce(w.qid, 'name:' || p.name), c.seq"""
+
+_CLUB_PAGE_STAT = """
+SELECT w.qid AS player_qid, p.name AS player, c.wikipedia_title AS club, s.season_label AS season, s.competition_group, s.apps, s.goals, s.assists, s.source_lang, s.source_title
+FROM club_season_stat s JOIN player p ON p.id = s.player_id LEFT JOIN player_wikidata w ON w.player_id = p.id JOIN club c ON c.id = s.club_id
+ORDER BY c.wikipedia_title, s.season_label, coalesce(w.qid, 'name:' || p.name), s.competition_group"""
 
 _STAT_NATIONAL = """
 SELECT w.qid AS player_qid, p.name AS player, n.seq, n.team, n.team_link, n.year, n.competition_group, n.apps, n.goals
@@ -136,6 +142,10 @@ _SELECTION = {
 _TOP_SCORER = """SELECT t.competition_code AS competition, t.season_label AS season, t.rank, t.player_name, t.player_qid, t.club_name, cl.wikipedia_title AS club, t.goals
 FROM top_scorer t LEFT JOIN club cl ON cl.id = t.club_id
 ORDER BY t.competition_code, t.season_label, t.rank, t.player_name"""
+
+_POINTS_ADJUSTMENT = """SELECT p.competition_code AS competition, p.season_label AS season, cl.wikipedia_title AS club, p.points, p.source_lang, p.source_title
+FROM points_adjustment p JOIN club cl ON cl.id = p.club_id
+ORDER BY p.competition_code, p.season_label, cl.wikipedia_title"""
 
 _NATIONAL_TITLE = """
 SELECT competition, year, team, player_name, player_qid, shirt_number, position FROM national_title ORDER BY competition, year, player_name"""
@@ -292,6 +302,9 @@ def export_all(con: duckdb.DuckDBPyConnection, out_dir: str | Path) -> dict:
         manifest["tables"][name] = _write(con, sql, out, name, name)
     manifest["tables"]["career"] = _write(con, _CAREER, out, "career", "career")
     manifest["tables"]["national"] = _write(con, _NATIONAL, out, "national", "national")
+    consolidate(con)                                                     # `stat_club` : pages des joueurs, complétées par les pages « saison du club »
+    if con.execute("SELECT count(*) FROM club_season_stat").fetchone()[0]:
+        manifest["tables"]["club_page_stat"] = _write(con, _CLUB_PAGE_STAT, out, "club_page_stat", "club_page_stat")
     for name, sql in (("stat_club", _STAT_CLUB), ("stat_national", _STAT_NATIONAL), ("stat_source", _STAT_SOURCE)):
         if con.execute(f"SELECT count(*) FROM player_{name}").fetchone()[0]:           # table publiée seulement si `stats` a été lancé
             manifest["tables"][name] = _write(con, sql, out, name, name)
@@ -301,6 +314,8 @@ def export_all(con: duckdb.DuckDBPyConnection, out_dir: str | Path) -> dict:
         manifest["tables"]["award"] = _write(con, _AWARD, out, "award", "award")
     if con.execute("SELECT count(*) FROM top_scorer").fetchone()[0]:                         # classements des buteurs : publiés seulement si `topscorers` a été lancé
         manifest["tables"]["top_scorer"] = _write(con, _TOP_SCORER, out, "top_scorer", "top_scorer")
+    if con.execute("SELECT count(*) FROM points_adjustment").fetchone()[0]:                  # retraits de points : publiés seulement si `deductions` a été lancé
+        manifest["tables"]["points_adjustment"] = _write(con, _POINTS_ADJUSTMENT, out, "points_adjustment", "points_adjustment")
     if con.execute("SELECT count(*) FROM tournament_squad").fetchone()[0]:
         manifest["tables"]["tournament_squad"] = _write(con, _TOURNAMENT_SQUAD, out, "tournament_squad", "tournament_squad")
     if con.execute("SELECT count(*) FROM tournament_edition").fetchone()[0]:

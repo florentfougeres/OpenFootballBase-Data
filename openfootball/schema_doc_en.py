@@ -187,7 +187,8 @@ TABLES_EN: dict[str, tuple[str, str, dict[str, str]]] = {
     ),
     "stat_club": (
         "Career statistics **by club, season and competition**, read from the player's English Wikipedia page completed season by season from the Italian, Spanish and French pages (see `stat_source`) "
-        "(players of Champions League clubs from the 7 major countries, since 2010). **One row = one club, one season, one competition group.** "
+        "(players of Champions League clubs from the 7 major countries, since 2010), then consolidated with the \"club season\" pages (`club_page_stat`): a missing value is filled, a block that is behind moves forward, "
+        "a missing season is added, nothing is lowered. **One row = one club, one season, one competition group.** "
         "Values **as published, unverified**; an empty cell or \"—\" is empty, not zero.",
         "(player_qid or player, seq)",
         {
@@ -203,6 +204,23 @@ TABLES_EN: dict[str, tuple[str, str, dict[str, str]]] = {
             "apps": "Appearances.",
             "goals": "Goals.",
             "assists": "Assists, when the page gives them.",
+        },
+    ),
+    "club_page_stat": (
+        "Matches, goals and assists per player read from the \"club season\" Wikipedia pages (en, it, fr, es, de) of the five big leagues, since 2010. "
+        "Second source of `stat_club`, which consolidates them; published here as read.",
+        "(player_qid or player, club, season, competition_group)",
+        {
+            "player_qid": "Wikidata QID of the player.",
+            "player": "Player name (fallback key: `'name:' || player`).",
+            "club": "Title of the club's English Wikipedia page (same key as the `club` table).",
+            "season": "Season `2025/26`.",
+            "competition_group": "`League`, `National cup`, `League cup`, `Continental` or `Other`.",
+            "apps": "Matches played.",
+            "goals": "Goals; empty for a goalkeeper (the page gives goals conceded) or when the page doesn't say.",
+            "assists": "Assists, when the page gives them.",
+            "source_lang": "Language of the page read.",
+            "source_title": "Title of the page read.",
         },
     ),
     "stat_national": (
@@ -490,6 +508,18 @@ TABLES_EN: dict[str, tuple[str, str, dict[str, str]]] = {
             'coach_name': 'Name.',
             'start_date': 'Start of the tenure.',
             'end_date': 'End of the tenure; empty: still in charge.',
+        },
+    ),
+    "points_adjustment": (
+        "Points deducted in a league (sanctions), read from the season's Wikipedia page: scores don't show them, a table computed from matches has to add them.",
+        "(competition, season, club)",
+        {
+            "competition": "Competition code (`ENG-PL`, `ITA-SA`…).",
+            "season": "Season, for example `2023/24`.",
+            "club": "Title of the club's English Wikipedia page (same key as the `club` table).",
+            "points": "Points deducted (a negative number).",
+            "source_lang": "Language of the Wikipedia page read (`en`, or the local language when only that one gives the sanction).",
+            "source_title": "Title of the page read.",
         },
     ),
     "top_scorer": (

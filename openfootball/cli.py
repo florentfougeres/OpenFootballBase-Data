@@ -28,6 +28,8 @@ from openfootball.world_clubs import import_world_clubs, purge_non_clubs
 from openfootball.careers import import_profiles, import_careers, import_careers_by_qid, prune_after_career_end
 from openfootball.schema_doc import build_schema_doc
 from openfootball.awards import import_ballon_dor
+from openfootball.clubstats import import_club_stats
+from openfootball.deductions import import_deductions
 from openfootball.topscorers import import_top_scorers
 from openfootball.nationals import import_national_titles
 from openfootball.honours import drop_vacant, ensure_cups, fill_uefa_cup_winners, fill_winners_from_wikipedia, import_winners, relink_winner_clubs, resolve_competition_qids
@@ -754,6 +756,35 @@ def topscorers_cmd(args: argparse.Namespace) -> int:
     return 0
 
 
+def deductions_cmd(args: argparse.Namespace) -> int:
+    """Retraits de points des championnats (pages de saison anglaises et locales), appliqués au classement : les saisons passées depuis le cache, la saison en cours relue."""
+    con = connect(args.db)
+    migrate(con)
+    now = current_start_year()
+    for years, fresh in (([] if args.current_only else list(range(args.since, now)), False), ([now], True)):
+        os.environ.pop("OPENFOOTBALL_FRESH", None)
+        if fresh:
+            os.environ["OPENFOOTBALL_FRESH"] = "1"
+        if years:
+            import_deductions(con, {l: WikipediaClient(f"cache/wikipedia_results_{l}", lang=l) for l in ("en", "fr", "es", "it")}, years=years)
+    return 0
+
+
+def clubstats_cmd(args: argparse.Namespace) -> int:
+    """Statistiques des pages « saison du club » des cinq grands championnats (en et langues locales), consolidées à l'export avec celles des pages de joueurs."""
+    con = connect(args.db)
+    migrate(con)
+    now = current_start_year()
+    wd = WikidataClient(args.wd_cache)
+    for years, fresh in (([] if args.current_only else list(range(args.since, now)), False), ([now], True)):
+        os.environ.pop("OPENFOOTBALL_FRESH", None)
+        if fresh:
+            os.environ["OPENFOOTBALL_FRESH"] = "1"
+        if years:
+            import_club_stats(con, {l: WikipediaClient(f"cache/clubseason_{l}", lang=l) for l in ("en", "it", "fr", "es", "de")}, wd, years=years)
+    return 0
+
+
 def nationals_cmd(args: argparse.Namespace) -> int:
     """Titres en équipe nationale : le vainqueur de chaque édition (Coupe du monde, Euro, Copa América…) et sa liste de joueurs."""
     con = connect(args.db)
@@ -1112,6 +1143,17 @@ def main(argv: list[str] | None = None) -> int:
     ts.add_argument("--since", type=int, default=2010)
     ts.add_argument("--current-only", action="store_true", help="ne relit que la saison en cours (le passage hebdomadaire : les saisons passées viennent de la release)")
     ts.set_defaults(func=topscorers_cmd)
+    dd = sub.add_parser("deductions", help="retraits de points des championnats (pages Wikipedia de saison)")
+    dd.add_argument("--db", default=DB_DEFAULT)
+    dd.add_argument("--since", type=int, default=2010)
+    dd.add_argument("--current-only", action="store_true", help="ne relit que la saison en cours (passage hebdomadaire)")
+    dd.set_defaults(func=deductions_cmd)
+    cst = sub.add_parser("clubstats", help="statistiques des pages « saison du club » (cinq grands championnats)")
+    cst.add_argument("--db", default=DB_DEFAULT)
+    cst.add_argument("--wd-cache", default="cache/wikidata")
+    cst.add_argument("--since", type=int, default=2010)
+    cst.add_argument("--current-only", action="store_true", help="ne relit que la saison en cours (passage hebdomadaire)")
+    cst.set_defaults(func=clubstats_cmd)
     se = sub.add_parser("selection", help="équipe de France depuis 2000 : matchs, joueurs et listes de rassemblement (Wikipedia française)")
     se.add_argument("--db", default=DB_DEFAULT)
     se.add_argument("--cache", default="cache/wikipedia-fr")

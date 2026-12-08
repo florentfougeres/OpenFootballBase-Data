@@ -192,7 +192,8 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
     ),
     "stat_club": (
         "Statistiques de carrière **par club, saison et compétition**, lues sur la page Wikipedia anglaise complétée saison par saison par les pages italienne, espagnole et française (voir `stat_source`) "
-        "du joueur (joueurs de clubs de Ligue des champions des 7 grands pays, depuis 2010). **Une ligne = un club, une saison, un groupe de compétition.** "
+        "du joueur (joueurs de clubs de Ligue des champions des 7 grands pays, depuis 2010), puis consolidées avec les pages « saison du club » (`club_page_stat`) : une valeur manquante est comblée, "
+        "un bloc en retard avance, une saison absente est ajoutée, rien n'est abaissé. **Une ligne = un club, une saison, un groupe de compétition.** "
         "Valeurs **publiées telles quelles, non vérifiées** ; une cellule vide ou « — » est vide, pas zéro.",
         "(player_qid ou player, seq)",
         {
@@ -208,6 +209,23 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
             "apps": "Matchs joués.",
             "goals": "Buts.",
             "assists": "Passes décisives, quand la page les donne.",
+        },
+    ),
+    "club_page_stat": (
+        "Matchs, buts et passes par joueur lus sur les pages Wikipedia « saison du club » (en, it, fr, es, de) des cinq grands championnats, depuis 2010. "
+        "Seconde source de `stat_club`, qui les consolide ; publiée ici telle que lue.",
+        "(player_qid ou player, club, season, competition_group)",
+        {
+            "player_qid": "QID Wikidata du joueur.",
+            "player": "Nom du joueur (repli de clé : `'name:' || player`).",
+            "club": "Titre de la page Wikipedia anglaise du club (même clé que la table `club`).",
+            "season": "Saison `2025/26`.",
+            "competition_group": "`League`, `National cup`, `League cup`, `Continental` ou `Other`.",
+            "apps": "Matchs joués.",
+            "goals": "Buts ; vide pour un gardien (la page donne les buts encaissés) ou quand la page ne le dit pas.",
+            "assists": "Passes décisives, quand la page les donne.",
+            "source_lang": "Langue de la page lue.",
+            "source_title": "Titre de la page lue.",
         },
     ),
     "stat_national": (
@@ -497,6 +515,18 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
             'end_date': 'Fin du mandat ; vide : toujours en poste.',
         },
     ),
+    "points_adjustment": (
+        "Retraits de points d'un championnat (sanctions), lus sur la page Wikipedia de la saison : ils ne se déduisent pas des scores, un classement calculé d'après les matchs doit les ajouter.",
+        "(competition, season, club)",
+        {
+            "competition": "Code de la compétition (`ENG-PL`, `ITA-SA`…).",
+            "season": "Saison, par exemple `2023/24`.",
+            "club": "Titre de la page Wikipedia anglaise du club (même clé que la table `club`).",
+            "points": "Points retirés (nombre négatif).",
+            "source_lang": "Langue de la page Wikipedia lue (`en`, ou la langue locale quand elle seule donne la sanction).",
+            "source_title": "Titre de la page lue.",
+        },
+    ),
     "top_scorer": (
         "Classement des buteurs de chaque championnat et de chaque saison, lu dans le tableau « Top scorers » de la page Wikipedia de la saison (aucun autre calcul). "
         "Le rang est recalculé sur les buts (classement standard : 1, 2, 2, 4).", "(competition, season, rank, player_name)",
@@ -556,7 +586,7 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
     ),
 }
 
-ORDER = ["squad", "club_season", "squad_source", "club", "competition", "country", "season", "competition_club", "known_gap", "career", "national", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "player_profile", "birth", "entity_wiki"]
+ORDER = ["squad", "club_season", "squad_source", "club", "competition", "country", "season", "competition_club", "known_gap", "career", "national", "stat_club", "club_page_stat", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "points_adjustment", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "player_profile", "birth", "entity_wiki"]
 
 INTRO = """# OpenFootballBase — dictionnaire de données
 

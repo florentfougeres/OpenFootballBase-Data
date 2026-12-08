@@ -110,7 +110,7 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
         con.execute(f"CREATE TEMP VIEW {view} AS SELECT * FROM read_parquet({_paths(data, files)}, union_by_name = true)")
 
     for name in ("club", "competition", "country", "season", "career", "national", "birth", "entity_wiki", "player_profile",
-                 "squad_source", "known_gap", "competition_club", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "player_external_id", "top_scorer", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "match", "match_goal", "match_lineup", "match_card", "match_competition", "player_openfootball"):
+                 "squad_source", "known_gap", "competition_club", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "player_external_id", "top_scorer", "points_adjustment", "club_page_stat", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "match", "match_goal", "match_lineup", "match_card", "match_competition", "player_openfootball"):
         if name in tables:
             stage(f"x_{name}", [tables[name]])
     stage("x_squad", [s["files"]["squad"]["path"] for s in seasons.values()])
@@ -173,6 +173,9 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
             con.execute("""INSERT INTO top_scorer (competition_code, season_label, rank, player_name, player_qid, club_name, club_id, goals, source_title)
                            SELECT x.competition, x.season, x.rank, x.player_name, x.player_qid, x.club_name, c.id, x.goals, 'restauré' FROM x_top_scorer x
                            LEFT JOIN club c ON c.wikipedia_title = x.club""")
+        if "points_adjustment" in tables:
+            con.execute("""INSERT INTO points_adjustment SELECT x.competition, x.season, c.id, x.points, x.source_lang, x.source_title
+                           FROM x_points_adjustment x JOIN club c ON c.wikipedia_title = x.club""")
         if "national_title" in tables:
             con.execute("""INSERT INTO national_title (competition, year, team, player_name, player_qid, shirt_number, position, source_title)
                            SELECT competition, year, team, player_name, player_qid, shirt_number, position, 'restauré' FROM x_national_title""")
@@ -261,6 +264,10 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
                               nullif(url_decode(regexp_extract(x.photo_url, 'Special:FilePath/([^?]+)', 1)), ''), x.photo_caption, x.photo_url,
                               x.photo_page, x.photo_license, x.photo_author, CASE WHEN x.photo_license IS NOT NULL THEN true END
                        FROM x_player_profile x JOIN _players p ON p.k = coalesce(x.player_qid, 'name:' || x.player)""")
+        if "club_page_stat" in tables:
+            con.execute("""INSERT INTO club_season_stat SELECT p.id, c.id, x.season, x.competition_group, x.apps, x.goals, x.assists, x.source_lang, x.source_title
+                           FROM x_club_page_stat x JOIN _players p ON p.k = coalesce(x.player_qid, 'name:' || x.player) JOIN club c ON c.wikipedia_title = x.club
+                           ON CONFLICT DO NOTHING""")
         if "stat_club" in tables:
             con.execute("""INSERT INTO player_stat_club (player_id, seq, club, club_link, season, division, competition_group, apps, goals, assists)
                            SELECT p.id, x.seq, x.club, x.club_link, x.season, x.division, x.competition_group, x.apps, x.goals, x.assists
