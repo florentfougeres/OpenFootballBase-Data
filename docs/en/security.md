@@ -8,7 +8,7 @@ Open a [private security advisory](https://github.com/florentfougeres/OpenFootba
 
 ## What the project does and does not handle
 
-There is no backend, no account, no user-generated content and no secret in the repository. The attack surface is: the **data pipeline** (it reads Wikipedia and Wikidata and writes a local database), the **release artifacts** (Parquet files and an archive that others download), and the **static website** (which runs third-party-free code in the browser, except the query engine from a CDN).
+There is no backend, no account, no user-generated content and no secret in the repository. The attack surface is: the **data pipeline** (it reads Wikipedia, Wikidata and OpenFootball and writes a local database), the **release artifacts** (Parquet files and an archive that others download), and the **static website** (static files running in the browser; the query engine comes from the jsDelivr CDN with a verified hash, images from Wikimedia, map backgrounds from CARTO).
 
 ## Controls in place
 
@@ -16,7 +16,7 @@ There is no backend, no account, no user-generated content and no secret in the 
 |---|---|
 | Secrets | None needed. Secret scanning and push protection are enabled on GitHub; `.gitignore` excludes databases, caches and local data. The contact in the User-Agent is a public repository URL, never a personal e-mail. |
 | SQL | All SQL that takes external values is parameterised (Python and the site's `q()`); f-strings only interpolate internal constants. |
-| Network | Every request has a timeout; HTTP 429 slows the client down instead of failing; Wikipedia/Wikidata are the only sources. |
+| Network | Every request has a timeout; HTTP 429 slows the client down instead of failing; Wikipedia, Wikidata and OpenFootball are the only sources. |
 | Archives | `restore-db` rejects absolute and `..` paths, extracts with `filter="data"`, and **verifies the SHA-256 of every file** against `manifest.json`. The deploy workflow also rejects such archives. |
 | Releases | A frozen season cannot change (`verify-release`); a release is built reproducibly (normalised archive). Tags are `data-X.Y.Z`. |
 | Deployment | The workflow downloads the release **that triggered it**; GitHub Actions are **pinned by commit SHA**; minimal `permissions`; Dependabot updates actions, npm and pip. |

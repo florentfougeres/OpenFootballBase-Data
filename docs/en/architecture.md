@@ -8,8 +8,9 @@ This repository holds a **Python pipeline** that reads Wikipedia, Wikidata and t
 
 ```
 Wikipedia + Wikidata ──(sources/: fetch, disk cache, backoff)──▶ parse/ (pure functions, fixtures)
+OpenFootball (CC0)   ──(matches, playersdata)─────────────────────────┤
                                                                       │
-                          scopes/*.toml (declarative scope) ──▶ backfill / uefa / continental / careers / enrich
+                          scopes/*.toml (declarative scope) ──▶ backfill / uefa / continental / careers / enrich / …
                                                                       │
                                                          DuckDB database  data/work/openfootball.duckdb   (local, not in git)
                                                                       │  checks (invariants), freeze
@@ -28,10 +29,13 @@ Wikipedia + Wikidata ──(sources/: fetch, disk cache, backoff)──▶ parse
 | `openfootball/sources/` | `wikipedia.py`, `wikidata.py`: HTTP clients with a shared adaptive pace, disk cache, retry/backoff. A 429 is never treated as "page missing". |
 | `openfootball/parse/` | Pure parsers tested on frozen wikitext fixtures: `squad.py` (English), `squad_i18n.py` (fr/it/es), `squad_pt.py`, `squad_html.py` (rendered HTML: nl, tr and fallbacks), `infobox.py` (career, caps, profile), `league.py` (clubs of a league page, pool merging), `transfers.py` / `transfers_fr.py`, `positions.py`. |
 | `openfootball/scopes/` | One TOML per country/league: languages, competition, number of clubs per season, special page names; `_overrides.toml` for manual page sources. |
-| `openfootball/migrations/` | Versioned DuckDB schema (`0001` … `0015`), applied at startup; never recreated on the fly. |
+| `openfootball/migrations/` | Versioned DuckDB schema (numbered files from `0001`), applied at startup; never recreated on the fly. |
 | `openfootball/backfill.py`, `store.py`, `merge.py` | Building squads: union of language sources, writing with the frozen-season guard. |
 | `openfootball/uefa.py`, `continental.py` | Cup participants (squads for UEFA cups, list only for the others). |
 | `openfootball/reconcile.py`, `careers.py`, `transfers.py`, `enrich.py` | Player identity by QID, careers and caps, movements and loans, links/labels/logos. |
+| `openfootball/matches.py`, `wikiresults.py`, `uefaresults.py`, `history.py`, `deductions.py` | Match results, scorers and line-ups (OpenFootball, completed by Wikipedia), cup history, points deductions. |
+| `openfootball/honours.py`, `awards.py`, `topscorers.py`, `stats.py`, `clubstats.py` | Winners, individual awards, top scorers, player and club-page statistics. |
+| `openfootball/teams.py`, `selection.py`, `nationals.py`, `tournaments.py`, `coaches.py`, `brands.py` | National teams and tournaments, coaches, league names and logos by season. |
 | `openfootball/checks.py`, `export.py`, `schema_doc.py` (+ `_en`), `restore.py`, `progress.py` | Invariants, Parquet export and release archive, bilingual data dictionary, rebuilding a database from a release, `PROGRESS.md`. |
 | `openfootball/cli.py` | The `openfootball` command ([commands.md](commands.md)). |
 | `tools/` | `refresh.sh` (full update), `world_clubs/` (Wikidata extraction of the world's clubs). |
@@ -40,7 +44,7 @@ Wikipedia + Wikidata ──(sources/: fetch, disk cache, backoff)──▶ parse
 
 ## Key ideas
 
-- **A squad is attested, never guessed.** A player is in a squad only if a Wikipedia page lists him; gaps are counted, validated (`known_gap`) and published, never filled.
+- **Attested first.** A squad row comes from a Wikipedia page that lists the player (`attested`). The one exception is `reconstruct`, which rebuilds a missing squad and marks its rows `inferred`. Gaps are counted, validated (`known_gap`) and published.
 - **Union of languages.** A club-season's squad is the union of the pages of every language of the country (the country's language first), with provenance per row (`squad_source`, `squad.listed_in`).
 - **One player = one Wikidata QID.** Duplicates across languages are merged by `reconcile`; players without a link keep a weak, name-based identity unless a career proves the match.
 - **Frozen seasons are immutable.** `freeze` records a content hash; writes to a frozen season are refused, and `verify-release` rejects a release that changes one.

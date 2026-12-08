@@ -8,8 +8,9 @@ Ce dépôt contient un **pipeline Python** qui lit Wikipedia, Wikidata et les do
 
 ```
 Wikipedia + Wikidata ──(sources/ : requêtes, cache disque, backoff)──▶ parse/ (fonctions pures, fixtures)
+OpenFootball (CC0)   ──(matches, playersdata)───────────────────────────────┤
                                                                             │
-                          scopes/*.toml (périmètre déclaratif) ──▶ backfill / uefa / continental / careers / enrich
+                          scopes/*.toml (périmètre déclaratif) ──▶ backfill / uefa / continental / careers / enrich / …
                                                                             │
                                                          Base DuckDB  data/work/openfootball.duckdb   (locale, hors git)
                                                                             │  checks (invariants), freeze
@@ -28,10 +29,13 @@ Wikipedia + Wikidata ──(sources/ : requêtes, cache disque, backoff)──�
 | `openfootball/sources/` | `wikipedia.py`, `wikidata.py` : clients HTTP au rythme adaptatif partagé, cache disque, reprise/backoff. Un 429 n'est jamais traité comme « page absente ». |
 | `openfootball/parse/` | Analyseurs purs testés sur des fixtures de wikitexte figées : `squad.py` (anglais), `squad_i18n.py` (fr/it/es), `squad_pt.py`, `squad_html.py` (HTML rendu : nl, tr et secours), `infobox.py` (carrière, sélections, profil), `league.py` (clubs d'une page de championnat, fusion des poules), `transfers.py` / `transfers_fr.py`, `positions.py`. |
 | `openfootball/scopes/` | Un TOML par pays/championnat : langues, compétition, nombre de clubs par saison, noms de pages particuliers ; `_overrides.toml` pour les sources de pages manuelles. |
-| `openfootball/migrations/` | Schéma DuckDB versionné (`0001` … `0015`), appliqué au démarrage ; jamais recréé à la volée. |
+| `openfootball/migrations/` | Schéma DuckDB versionné (fichiers numérotés à partir de `0001`), appliqué au démarrage ; jamais recréé à la volée. |
 | `openfootball/backfill.py`, `store.py`, `merge.py` | Construction des effectifs : union des sources par langue, écriture avec la garde de saison figée. |
 | `openfootball/uefa.py`, `continental.py` | Participants des coupes (effectifs pour les coupes UEFA, liste seulement pour les autres). |
 | `openfootball/reconcile.py`, `careers.py`, `transfers.py`, `enrich.py` | Identité des joueurs par QID, carrières et sélections, mouvements et prêts, liens/libellés/logos. |
+| `openfootball/matches.py`, `wikiresults.py`, `uefaresults.py`, `history.py`, `deductions.py` | Résultats, buteurs et compositions des matchs (OpenFootball, complété par Wikipedia), histoire des coupes, retraits de points. |
+| `openfootball/honours.py`, `awards.py`, `topscorers.py`, `stats.py`, `clubstats.py` | Vainqueurs, récompenses individuelles, meilleurs buteurs, statistiques des joueurs et des pages de clubs. |
+| `openfootball/teams.py`, `selection.py`, `nationals.py`, `tournaments.py`, `coaches.py`, `brands.py` | Sélections et tournois, entraîneurs, noms et logos des championnats par saison. |
 | `openfootball/checks.py`, `export.py`, `schema_doc.py` (+ `_en`), `restore.py`, `progress.py` | Invariants, export Parquet et archive de release, dictionnaire de données bilingue, reconstitution d'une base depuis une release, `PROGRESS.md`. |
 | `openfootball/cli.py` | La commande `openfootball` ([commands.md](commands.md)). |
 | `tools/` | `refresh.sh` (mise à jour complète), `world_clubs/` (extraction Wikidata des clubs du monde). |
@@ -40,7 +44,7 @@ Wikipedia + Wikidata ──(sources/ : requêtes, cache disque, backoff)──�
 
 ## Idées directrices
 
-- **Un effectif est attesté, jamais deviné.** Un joueur n'est dans un effectif que si une page Wikipedia le liste ; les trous sont comptés, validés (`known_gap`) et publiés, jamais comblés.
+- **L'attesté d'abord.** Une ligne d'effectif vient d'une page Wikipedia qui liste le joueur (`attested`). Seule exception : `reconstruct`, qui reconstitue un effectif absent et marque ses lignes `inferred`. Les trous sont comptés, validés (`known_gap`) et publiés.
 - **Union des langues.** L'effectif d'un club-saison est l'union des pages de toutes les langues du pays (langue du pays d'abord), avec la provenance de chaque ligne (`squad_source`, `squad.listed_in`).
 - **Un joueur = un QID Wikidata.** Les doublons entre langues sont fusionnés par `reconcile` ; un joueur sans lien garde une identité faible, par son nom, sauf si une carrière prouve le rattachement.
 - **Les saisons figées sont immuables.** `freeze` enregistre une empreinte ; l'écriture dans une saison figée est refusée, et `verify-release` rejette une release qui en modifie une.

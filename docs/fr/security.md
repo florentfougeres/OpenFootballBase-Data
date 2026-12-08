@@ -8,7 +8,7 @@ Ouvrez une [alerte de sécurité privée](https://github.com/florentfougeres/Ope
 
 ## Ce que le projet traite, et ne traite pas
 
-Il n'y a pas de serveur, pas de compte, pas de contenu produit par les visiteurs, et aucun secret dans le dépôt. La surface d'attaque est : le **pipeline de données** (il lit Wikipedia et Wikidata et écrit une base locale), les **artefacts de release** (fichiers Parquet et archive que d'autres téléchargent), et le **site statique** (qui exécute dans le navigateur du code sans tiers, hormis le moteur de requêtes servi par un CDN).
+Il n'y a pas de serveur, pas de compte, pas de contenu produit par les visiteurs, et aucun secret dans le dépôt. La surface d'attaque est : le **pipeline de données** (il lit Wikipedia, Wikidata et OpenFootball et écrit une base locale), les **artefacts de release** (fichiers Parquet et archive que d'autres téléchargent), et le **site statique** (des fichiers statiques exécutés dans le navigateur ; le moteur de requêtes vient du CDN jsDelivr avec une empreinte vérifiée, les images de Wikimedia, les fonds de carte de CARTO).
 
 ## Protections en place
 
@@ -16,7 +16,7 @@ Il n'y a pas de serveur, pas de compte, pas de contenu produit par les visiteurs
 |---|---|
 | Secrets | Aucun nécessaire. L'analyse de secrets et la protection au push sont activées sur GitHub ; `.gitignore` exclut bases, caches et données locales. Le contact du User-Agent est l'adresse publique du dépôt, jamais un e-mail personnel. |
 | SQL | Tout SQL qui prend des valeurs externes est paramétré (Python et `q()` du site) ; les f-strings n'interpolent que des constantes internes. |
-| Réseau | Chaque requête a un délai maximal ; un HTTP 429 ralentit le client au lieu d'échouer ; Wikipedia et Wikidata sont les seules sources. |
+| Réseau | Chaque requête a un délai maximal ; un HTTP 429 ralentit le client au lieu d'échouer ; Wikipedia, Wikidata et OpenFootball sont les seules sources. |
 | Archives | `restore-db` refuse les chemins absolus et `..`, extrait avec `filter="data"` et **vérifie le SHA-256 de chaque fichier** d'après `manifest.json`. Le workflow de déploiement refuse aussi ces archives. |
 | Releases | Une saison figée ne peut pas changer (`verify-release`) ; une release est construite de façon reproductible (archive normalisée). Les tags sont `data-X.Y.Z`. |
 | Déploiement | Le workflow télécharge la release **qui l'a déclenché** ; les actions GitHub sont **figées par SHA de commit** ; `permissions` minimales ; Dependabot met à jour actions, npm et pip. |

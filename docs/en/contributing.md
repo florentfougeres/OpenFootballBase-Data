@@ -17,8 +17,8 @@ See [getting-started.md](getting-started.md). You need Python ≥ 3.11 (the webs
 
 ## Principles to respect
 
-- **Sources**: Wikipedia and Wikidata only. A new source changes the product's rules and must be discussed and written into [spec.md](spec.md) first.
-- **Never guess data.** A squad is attested by a page or it is a gap; gaps are listed, not filled.
+- **Sources**: Wikipedia, Wikidata and OpenFootball only. A new source changes the product's rules and must be discussed and written into [spec.md](spec.md) first.
+- **Never guess data.** A squad is read from a page or it is a gap. The only exception is `reconstruct`, whose rows are marked `inferred`.
 - **Frozen seasons are immutable.** No code path may write into one.
 - **Idempotent, resumable commands.** Rerunning must not duplicate or lose anything.
 - **No secrets, no personal data** in code, tests, logs or commit messages.

@@ -13,7 +13,7 @@ Open the site: <https://florentfougeres.github.io/OpenFootballBase/>. Search a c
 1. Download the latest release (`gh release download --repo florentfougeres/OpenFootballBase-Data --pattern "*-data.tar.gz"`, or from the [releases page](https://github.com/florentfougeres/OpenFootballBase-Data/releases/latest)).
 2. Extract it, then read `SCHEMA.md` (the data dictionary) and `manifest.json` (the entry point, with a SHA-256 for every file).
 3. Query the Parquet files with DuckDB, pandas, Polars… ([data-model.md](data-model.md) has the tables, columns and keys, and an example query).
-4. Attribution: Wikipedia text is CC BY-SA 4.0 (each squad row carries its source page and revision), Wikidata is CC0 ([faq.md](faq.md#licences)).
+4. Attribution: Wikipedia text is CC BY-SA 4.0 (each squad row carries its source page and revision), Wikidata is CC0 and OpenFootball is public domain ([faq.md](faq.md#licences)).
 
 To get a ready-to-use DuckDB database instead of raw Parquet: `openfootball restore-db --release latest` ([restoring-a-database.md](restoring-a-database.md)).
 

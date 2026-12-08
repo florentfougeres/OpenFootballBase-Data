@@ -17,8 +17,8 @@ Voir [getting-started.md](getting-started.md). Il faut Python ≥ 3.11 (le site 
 
 ## Principes à respecter
 
-- **Sources** : Wikipedia et Wikidata seulement. Une nouvelle source change les règles du produit et doit être discutée et inscrite dans [spec.md](spec.md) d'abord.
-- **Ne jamais deviner une donnée.** Un effectif est attesté par une page, ou c'est un trou ; les trous sont listés, pas comblés.
+- **Sources** : Wikipedia, Wikidata et OpenFootball seulement. Une nouvelle source change les règles du produit et doit être discutée et inscrite dans [spec.md](spec.md) d'abord.
+- **Ne jamais deviner une donnée.** Un effectif est lu sur une page, ou c'est un trou. Seule exception : `reconstruct`, dont les lignes sont marquées `inferred`.
 - **Les saisons figées sont immuables.** Aucun chemin de code ne doit y écrire.
 - **Commandes idempotentes et reprenables.** Relancer ne doit rien dupliquer ni perdre.
 - **Pas de secrets, pas de données personnelles** dans le code, les tests, les journaux ou les messages de commit.
