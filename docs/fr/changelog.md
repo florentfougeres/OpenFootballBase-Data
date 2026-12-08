@@ -4,6 +4,11 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.39.1 — 2026-12-08
+- Les tableaux de statistiques dont l'en-tête place « Goals » avant « Apps » au-dessus de données écrites matchs puis buts sont lus dans le bon sens (Manuel Roffo affichait 189 buts, son nombre de matchs) ; les en-têtes au singulier ou mal formés sont lus aussi.
+- 1 783 joueurs sont relus avec le lecteur actuel, certains ne l'avaient pas été depuis d'anciennes corrections (Sergio Agüero : 282 buts en championnat, et non 373).
+- Quand un tableau annonce plus du double des buts de la carrière du joueur (la page d'un gardien qui compte autre chose), les buts sont affichés comme inconnus.
+
 ## Data 1.39.0 — 2026-12-08
 - **Statistiques de carrière depuis quatre Wikipedia** : les pages italienne, espagnole et française complètent désormais la page anglaise, saison par saison (effectifs prioritaires relus). 663 joueurs gagnent des statistiques ; les passes décisives passent de 799 à environ 31 000 lignes. Nouvelle colonne `source_lang` dans `stat_source` (schéma 40), une ligne par page qui contribue.
 - Une page d'une autre langue n'est pas retenue quand elle contredit la carrière du joueur : matchs au-delà du total au club, saisons de formation avant les débuts seniors, buts encaissés d'un gardien lus comme des buts.

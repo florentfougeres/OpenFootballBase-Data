@@ -328,3 +328,44 @@ def test_buts_impossibles_vides():
     from openfootball.stats import implausible_goals
     assert implausible_goals(11, 100) and implausible_goals(1, 44)
     assert not implausible_goals(10, 30) and not implausible_goals(2, 6) and not implausible_goals(None, 40) and not implausible_goals(5, None)
+
+
+def test_entetes_inverses_ou_au_singulier():
+    page = """==Career statistics==
+{| class="wikitable"
+!rowspan="2"|Club
+!rowspan="2"|Season
+!colspan="3"|League
+!colspan="2"|Cup
+|-
+!Division!!Goals!!Apps!!App!!Goal
+|-
+|[[Boca Juniors]]
+|2021
+|Primera
+|27||0||2||1
+|}"""
+    assert [(r.group, r.apps, r.goals) for r in parse_club_stats(page)] == [("League", 27, 0), ("Cup", 2, 1)]
+
+    stray = """==Career statistics==
+{| class="wikitable"
+! rowspan=2 | Season || ! rowspan=2 | Club || ! colspan=2 | League
+|-
+! App !! Goals
+|-
+|2005–06||[[FC Nitra|Nitra]]||25||1
+|}"""
+    assert [(r.club, r.apps, r.goals) for r in parse_club_stats(stray)] == [("Nitra", 25, 1)]
+
+
+def test_buts_contredits_par_la_carriere_sont_vides():
+    import duckdb
+    from openfootball.db import migrate
+    from openfootball.stats import clean_contradicted_goals
+    con = duckdb.connect()
+    migrate(con)
+    con.execute("INSERT INTO player (id, name) VALUES (1, 'Gardien'), (2, 'Buteur')")
+    con.execute("INSERT INTO player_career (id, player_id, seq, club_name, apps, goals, source_lang, source_title) VALUES (1, 1, 1, 'A', 300, 0, 'en', 'a'), (2, 2, 1, 'A', 100, 30, 'en', 'b')")
+    con.execute("INSERT INTO player_stat_club (player_id, seq, club, season, competition_group, apps, goals) VALUES (1, 1, 'A', '2015–16', 'League', 22, 12), (2, 1, 'A', '2015–16', 'League', 30, 40)")
+    assert clean_contradicted_goals(con) == 1
+    assert con.execute("SELECT goals FROM player_stat_club ORDER BY player_id").fetchall() == [(None,), (40,)]

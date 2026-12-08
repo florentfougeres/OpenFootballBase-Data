@@ -97,7 +97,7 @@ def _cells(row: str) -> list[tuple[bool, str, int, int]]:
         for seg in segs:
             parts = split_top_level(seg, "|")
             attrs, content = (parts[0], "|".join(parts[1:])) if len(parts) > 1 and "=" in parts[0] and "[[" not in parts[0] else ("", seg)
-            stray = attrs.lstrip().startswith("!")                    # « |!colspan="2"|[[2010 …|2010]] » : en-tête collé par erreur, le colspan ne décrit pas la cellule
+            stray = not head and attrs.lstrip().startswith("!")       # « |!colspan="2"|[[2010 …|2010]] » : en-tête collé par erreur, le colspan ne décrit pas la cellule
             spans = {} if stray else {k.lower(): int(v) for k, v in _SPAN.findall(attrs)}
             out.append((head, content.strip(), spans.get("rowspan", 1), spans.get("colspan", 1)))
     return out
@@ -241,6 +241,20 @@ def _translate(labels: list[tuple[str, str]], lang: str) -> list[tuple[str, str]
     return [(word(g, _GROUPS[lang]) if g else g, word(s, _COLUMNS[lang])) for g, s in labels]
 
 
+_LABELS = {"app": "Apps", "apps.": "Apps", "appearances": "Apps", "goal": "Goals"}          # variantes d'en-tête des pages anglaises
+
+
+def _unswap(rows: list[list[_Cell]], labels: list[tuple[str, str]], start: int) -> list[tuple[str, str]]:
+    """En-tête « Goals | Apps » au-dessus de données « matchs | buts » : on le reconnaît à ses « buts » plus nombreux que ses « matchs »."""
+    out = list(labels)
+    for i, ((group, first), (other, second)) in enumerate(zip(labels, labels[1:])):
+        if group == other and first.lower() == "goals" and second.lower() == "apps":
+            goals, apps = (sum(_int(r[k].raw) or 0 for r in rows[start:] if k < len(r)) for k in (i, i + 1))
+            if goals > apps:
+                out[i], out[i + 1] = (group, second), (other, first)
+    return out
+
+
 def _num(raw: str | None) -> int | None:
     return _int(raw) if raw is not None else None
 
@@ -297,6 +311,7 @@ def parse_club_stats(wikitext: str, lang: str = "en") -> list[ClubStat]:
         rows = _grid(tbl)
         labels, start = _headers(rows)
         labels = _translate(labels, lang)
+        labels = _unswap(rows, [(g, _LABELS.get(b.strip().lower(), b)) for g, b in labels], start)
         names = [b.lower() for _, b in labels]
         if "club" not in names or "season" not in names:
             continue

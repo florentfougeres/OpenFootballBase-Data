@@ -32,7 +32,7 @@ from openfootball.topscorers import import_top_scorers
 from openfootball.nationals import import_national_titles
 from openfootball.honours import drop_vacant, ensure_cups, fill_uefa_cup_winners, fill_winners_from_wikipedia, import_winners, relink_winner_clubs, resolve_competition_qids
 from openfootball.reconstruct import reconstruct, reconstruct_from_careers
-from openfootball.stats import COUNTRIES, StatsClient, clean_implausible_apps, clean_implausible_goals, import_stats, link_later_mentions, OTHER_LANGS, other_titles, select_active_players, select_all_players, select_players, select_priority_players, select_without_stats
+from openfootball.stats import COUNTRIES, StatsClient, clean_contradicted_goals, clean_implausible_apps, clean_implausible_goals, import_stats, link_later_mentions, OTHER_LANGS, other_titles, select_active_players, select_all_players, select_players, select_priority_players, select_without_stats
 from openfootball.transfers import mark_moves_from_careers, apply_transfers, drop_stale_current_rows, drop_summer_departures, drop_unlisted_departures
 from openfootball.reconcile import (apply_player_aliases, clean_player_names, drop_impossible_births, merge_split_players, remove_orphan_players, merge_squad_duplicates, normalize_player_names, reconcile_by_infobox, reconcile_by_name,
                                     reconcile_by_wikidata, reconcile_players, detach_club_redirects, remove_non_players, purge_misplaced_squads, split_implausible_stays)
@@ -710,6 +710,9 @@ def stats_cmd(args: argparse.Namespace) -> int:
     cleaned = clean_implausible_apps(con)
     if cleaned:
         print(f"  {cleaned} nombre(s) de matches impossible(s) vidé(s) (année lue comme un nombre de matches, saison trop longue)")
+    cleaned = clean_contradicted_goals(con)
+    if cleaned:
+        print(f"  {cleaned} nombre(s) de buts vidé(s) : le tableau contredit la carrière du joueur")
     return 0
 
 

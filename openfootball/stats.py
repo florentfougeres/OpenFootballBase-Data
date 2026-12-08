@@ -304,6 +304,15 @@ def clean_implausible_goals(con: duckdb.DuckDBPyConnection) -> int:
                             AND goals > {MAX_GOALS_PER_APP} * apps RETURNING 1""").fetchall())
 
 
+def clean_contradicted_goals(con: duckdb.DuckDBPyConnection) -> int:
+    """Vide les buts d'un joueur dont le tableau annonce plus du double (et 5 de plus) des buts de son infobox, tous connus : colonnes mal tenues à la
+    source (les clean sheets d'un gardien sous « Goals »). Rend le nombre de lignes corrigées."""
+    return len(con.execute("""UPDATE player_stat_club SET goals = NULL WHERE goals > 0 AND player_id IN (
+            SELECT t.player_id FROM (SELECT player_id, sum(goals) AS g FROM player_stat_club WHERE competition_group = 'League' GROUP BY 1) t
+            JOIN (SELECT player_id, sum(goals) AS g FROM player_career GROUP BY 1 HAVING count(*) = count(goals)) c USING (player_id)
+            WHERE t.g > c.g * 2 + 5) RETURNING 1""").fetchall())
+
+
 MAX_LEAGUE_APPS = 80      # plus de matches de championnat dans une saison d'une seule année : lecture erronée (même seuil que l'audit)
 
 

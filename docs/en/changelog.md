@@ -4,6 +4,11 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.39.1 — 2026-12-08
+- Statistics tables whose header lists "Goals" before "Apps" over data written matches then goals are read the right way round (Manuel Roffo showed 189 goals, his number of matches); singular and broken headers are read too.
+- 1,783 players are re-read with the current table reader, some of whom had not been since earlier fixes (Sergio Agüero: 282 league goals, not 373).
+- Where a table gives more than twice the goals of the player's career (a goalkeeper's page counting something else), the goals are shown as unknown.
+
 ## Data 1.39.0 — 2026-12-08
 - **Career statistics from four Wikipedias**: the Italian, Spanish and French pages now complete the English one, season by season (priority squads re-read). 663 players gain statistics; assists go from 799 to about 31,000 rows. New column `source_lang` in `stat_source` (schema 40), one row per contributing page.
 - A page in another language is not used where it contradicts the player's career: matches beyond the club's total, youth seasons before the senior debut, a goalkeeper's goals conceded read as goals.
