@@ -4,9 +4,10 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
-## Data 1.41.0 (pas encore publiée)
+## Data 1.41.0 — 2026-12-08
 - **37 effectifs 2025/26 manquants** des premières divisions de Belgique, des Pays-Bas, du Portugal et de Turquie (dont Trabzonspor), lus sur les pages des clubs telles qu'elles étaient le 15 avril 2026.
 - **Fiches des sélections** : 230 sélections A masculines depuis la Wikipedia anglaise (écusson, classement FIFA, infobox, palmarès, dernier effectif connu pour 215 d'entre elles), dans cinq nouvelles tables `national_team*` (schéma 43). Nouvelle commande `teams`, lancée par le passage hebdomadaire.
+- Les joueurs des équipes réserves ne sont plus listés dans les effectifs premiers : 80 lignes retirées (PSV 2009/10 et 2012/13, F.C. Copenhague 2005/06, Ajax 2001/02, Sparta Rotterdam 2026/27).
 
 ## Data 1.40.0 — 2026-12-08
 - **Retraits de points** : nouvelle table `points_adjustment` (18 sanctions depuis 2010, lues sur les pages de saison des championnats), pour que les classements calculés d'après les scores soient justes (Everton 2023/24 : 40 points, et non 48).
