@@ -4,6 +4,9 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.42.1 — 2026-12-08
+- Corrections faites à la main : nouveau logo des Girondins de Bordeaux, couleurs blanches pour le Real Madrid.
+
 ## Data 1.42.0 — 2026-12-08
 - **Identité des championnats par saison** : nouvelle table `competition_brand` (schéma 44) avec le nom de parrainage et le logo de onze championnats depuis 2000 (Angleterre, Espagne, Italie, Allemagne, France, Portugal, Turquie, Pays-Bas, Belgique, Russie, Grèce). Nouvelle commande `brands`. Certaines périodes n'ont pas de logo connu.
 

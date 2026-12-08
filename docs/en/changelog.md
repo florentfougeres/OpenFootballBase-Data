@@ -4,6 +4,9 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.42.1 — 2026-12-08
+- Hand-edited fixes: new logo for Girondins de Bordeaux, white colours for Real Madrid.
+
 ## Data 1.42.0 — 2026-12-08
 - **League identity by season**: new table `competition_brand` (schema 44) with the sponsored name and logo of eleven leagues since 2000 (England, Spain, Italy, Germany, France, Portugal, Turkey, Netherlands, Belgium, Russia, Greece). New command `brands`. Some periods have no known logo.
 
