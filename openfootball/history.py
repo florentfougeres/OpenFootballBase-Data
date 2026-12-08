@@ -187,7 +187,7 @@ def parse_squads(wikitext: str) -> list[dict]:
         club = re.search(r"\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]", p.get("club", ""))
         numbers = [int(x) for x in re.findall(r"\|\s*(\d+)", p.get("age", ""))]          # {{birth date and age2|df=y|référence a|m|j|naissance a|m|j}}
         try:
-            born = date(*numbers[3:6]) if len(numbers) >= 6 else None
+            born = date(*numbers[3:6]) if len(numbers) >= 6 else date(*numbers) if len(numbers) == 3 else None      # {{birth date and age|a|m|j}}
         except ValueError:
             born = None
         number, caps, goals = (re.match(r"\d+", p.get(k, "")) for k in ("no", "caps", "goals"))

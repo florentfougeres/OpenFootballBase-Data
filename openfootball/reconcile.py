@@ -92,6 +92,7 @@ def purge_misplaced_squads(con: duckdb.DuckDBPyConnection, *, log=print) -> dict
     2. celles d'une saison PASSÉE dont la source est la page du CLUB et non une page de saison : son tableau « First-team squad » est l'effectif ACTUEL
        (Cerezo Osaka 2011/12 portait des joueurs nés en 2001). Le club-saison reste, enregistré comme trou connu.
     Chaque club-saison touché est tracé dans `amendment_log`. Rend le nombre de lignes retirées par sorte."""
+    from openfootball.backfill import SNAPSHOT_NOTE
     from openfootball.parse.squad import is_excluded_section
     done = {"records": 0, "page_du_club": 0}
 
@@ -116,7 +117,8 @@ def purge_misplaced_squads(con: duckdb.DuckDBPyConnection, *, log=print) -> dict
                 WHERE s.status <> 'frozen' AND pcs.source_section IN ({marks})""", bad).fetchall():
             done["records"] += drop(cs_id, season_id, "source_section = ?", [section], f"section « {section} » : un tableau de records ou de joueurs hors effectif, pas l'effectif")
     for cs_id, season_id in con.execute("""SELECT cs.id, cs.season_id FROM club_season cs JOIN club cl ON cl.id = cs.club_id JOIN season s ON s.id = cs.season_id
-            WHERE s.status NOT IN ('open', 'frozen') AND cs.source_title = cl.wikipedia_title""").fetchall():
+            WHERE s.status NOT IN ('open', 'frozen') AND cs.source_title = cl.wikipedia_title
+              AND NOT EXISTS (SELECT 1 FROM amendment_log a WHERE a.club_season_id = cs.id AND a.description = format(?, cs.source_revid))""", [SNAPSHOT_NOTE]).fetchall():
         n = drop(cs_id, season_id, "TRUE", [], "effectif lu sur la page du club (effectif ACTUEL) et non sur une page de saison")
         if n:
             done["page_du_club"] += n

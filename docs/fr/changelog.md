@@ -4,6 +4,10 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.41.0 (pas encore publiée)
+- **37 effectifs 2025/26 manquants** des premières divisions de Belgique, des Pays-Bas, du Portugal et de Turquie (dont Trabzonspor), lus sur les pages des clubs telles qu'elles étaient le 15 avril 2026.
+- **Fiches des sélections** : 230 sélections A masculines depuis la Wikipedia anglaise (écusson, classement FIFA, infobox, palmarès, dernier effectif connu pour 215 d'entre elles), dans cinq nouvelles tables `national_team*` (schéma 43). Nouvelle commande `teams`, lancée par le passage hebdomadaire.
+
 ## Data 1.40.0 — 2026-12-08
 - **Retraits de points** : nouvelle table `points_adjustment` (18 sanctions depuis 2010, lues sur les pages de saison des championnats), pour que les classements calculés d'après les scores soient justes (Everton 2023/24 : 40 points, et non 48).
 - **Pages « saison du club »** des cinq grands championnats (Wikipedia anglaise, italienne, française, espagnole et allemande) : seconde source pour les statistiques des joueurs, nouvelle table `club_page_stat`. Dans `stat_club`, elles ne font que consolider les pages des joueurs : un chiffre manquant est comblé, un tableau en retard avance, une saison absente est ajoutée, et aucune valeur ne baisse. 4 297 joueurs sont complétés, dont 2 143 qui n'avaient aucune statistique.

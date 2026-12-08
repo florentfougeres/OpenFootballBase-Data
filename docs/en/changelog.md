@@ -4,6 +4,10 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.41.0 (not published yet)
+- **37 missing 2025/26 squads** of the first divisions of Belgium, the Netherlands, Portugal and Turkey (Trabzonspor among them), read from the club pages as they were on 15 April 2026.
+- **National team pages**: 230 senior men's teams from the English Wikipedia (crest, FIFA ranking, infobox, honours, last known squad of 215 of them), in five new `national_team*` tables (schema 43). New command `teams`, run by the weekly refresh.
+
 ## Data 1.40.0 — 2026-12-08
 - **Point deductions**: new table `points_adjustment` (18 sanctions since 2010, from the league season pages), so standings computed from scores are right (Everton 2023/24: 40 points, not 48).
 - **Club season pages** of the five big leagues (English, Italian, French, Spanish and German Wikipedia) are a second source for player statistics: new table `club_page_stat`. In `stat_club` they only consolidate the player pages: a missing figure is filled, a table that is behind moves forward, a missing season is added, and no value is ever lowered. 4,297 players are completed, 2,143 of whom had no statistics.

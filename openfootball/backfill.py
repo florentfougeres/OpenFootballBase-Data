@@ -164,6 +164,16 @@ def _club_page_titles(con, wd, qid: str, wikipedia_title: str, langs: tuple[str,
     return titles
 
 
+def _season_marks(start_year: int, label: str) -> set[str]:
+    short = str(start_year + 1)[2:]
+    return {f"{start_year}{sep}{end}" for sep in "-–/" for end in (start_year + 1, short)} | {label}
+
+
+def _without_old_sections(entries: list[SquadEntry], start_year: int) -> list[SquadEntry]:
+    """Une page de club garde parfois ses anciens effectifs (« Rosa 2011-2012 ») : une section datée d'avant la saison précédente n'est pas l'effectif cherché."""
+    return [e for e in entries if not (ys := [int(y) for y in re.findall(r"(?<!\d)20\d\d(?!\d)", e.section or "")]) or max(ys) >= start_year - 1]
+
+
 def _club_page_fallback(con, cs_id: int, team: str, qid: str | None, label: str, start_year: int, wp,
                         lang_clients: dict, langs: tuple[str, ...], wd=None) -> ClubResult | None:
     """Saison EN COURS seulement : la page « saison du club » n'existe pas encore, mais la page du CLUB porte
@@ -174,14 +184,10 @@ def _club_page_fallback(con, cs_id: int, team: str, qid: str | None, label: str,
     wikipedia_title = con.execute("SELECT wikipedia_title FROM club_season cs JOIN club c ON c.id = cs.club_id "
                                   "WHERE cs.id = ?", [cs_id]).fetchone()[0]
     titles = _club_page_titles(con, wd, qid, wikipedia_title, langs)
-    short = str(start_year + 1)[2:]
-    season_marks = {f"{start_year}-{start_year + 1}", f"{start_year}–{start_year + 1}", f"{start_year}/{start_year + 1}",
-                    f"{start_year}-{short}", f"{start_year}–{short}", f"{start_year}/{short}", label}
+    season_marks = _season_marks(start_year, label)
     def accept(entries, text):
         """Effectif principal plausible ET actuel : la page cite la saison, ou l'effectif est sous un titre « actuel »."""
-        # Une page de club garde parfois ses anciens effectifs (« Rosa 2011-2012 ») : une section datée d'avant la saison précédente n'est pas l'effectif cherché.
-        entries = [e for e in entries if not (ys := [int(y) for y in re.findall(r"(?<!\d)20\d\d(?!\d)", e.section or "")]) or max(ys) >= start_year - 1]
-        main = plausible(entries)
+        main = plausible(_without_old_sections(entries, start_year))
         if main and (any(m in text for m in season_marks) or any(_CURRENT_SECTION.search(e.section or "") for e in main)):
             return main
         return None
@@ -208,6 +214,70 @@ def _club_page_fallback(con, cs_id: int, team: str, qid: str | None, label: str,
             n = write_squad(con, cs_id, main, lang=lang, revid=page.revid, source_title=page.resolved_title or title)
             return ClubResult("", team, lang, n, page.resolved_title or title)
     return None
+
+
+STALE_SHARE = 0.85
+SNAPSHOT_NOTE = "effectif daté : révision {} de la page du club"     # `purge_misplaced_squads` garde ces effectifs          # une page de club dont l'effectif est resté le même à 85 % en un an n'a pas été tenue à jour
+
+
+def _squad_as_of(client, lang: str, title: str, start_year: int, before: str) -> tuple[list[SquadEntry], str, int] | None:
+    """Effectif principal de la page du club à la date `before` : (liste, titre, révision), ou None."""
+    page = client.get_page_as_of(title, before)
+    if not page.exists:
+        return None
+    for parse in dict.fromkeys(p for p in (PARSERS.get(lang), parse_squad) if p):
+        main = plausible(_without_old_sections(parse(page.wikitext), start_year))
+        if main:
+            return main, page.resolved_title or title, page.revid
+    return None
+
+
+def fill_gaps_from_history(con: duckdb.DuckDBPyConnection, scopes: list[Scope], start_year: int, *, wp, lang_clients: dict, wd,
+                           log: Callable[[str], None] = print) -> list[ClubResult]:
+    """Saison terminée sans page « saison du club » : l'effectif est lu sur la page du CLUB telle qu'elle était le 15 avril de la saison (après le
+    mercato d'hiver). La révision exacte est conservée (`source_revid`). Ne remplit que les club-saisons SANS effectif ; championnats d'août à mai.
+
+    Une page qui n'a pas été tenue à jour (mêmes joueurs un an plus tôt) n'est pas retenue."""
+    label = season_label(start_year)
+    april = f"{start_year + 1}-04-15T00:00:00Z"
+    results: list[ClubResult] = []
+    for sc in scopes:
+        empty = con.execute("""SELECT cs.id, c.wikipedia_title, c.wikidata_qid FROM club_season cs JOIN club c ON c.id = cs.club_id
+            JOIN season s ON s.id = cs.season_id JOIN competition co ON co.id = cs.competition_id
+            WHERE s.start_year = ? AND co.code = ? AND c.wikidata_qid IS NOT NULL
+              AND NOT EXISTS (SELECT 1 FROM player_club_season p WHERE p.club_season_id = cs.id) ORDER BY 2""", [start_year, sc.competition_code]).fetchall()
+        for cs_id, team, qid in empty:
+            langs = tuple(dict.fromkeys(("en", *sc.langs)))
+            titles = _club_page_titles(con, wd, qid, team, langs)
+            found = None
+            for lang in langs:                           # une seule page (l'anglaise d'abord) : les ajouts d'une autre seraient souvent des joueurs partis
+                client = wp if lang == "en" else lang_clients.get(lang)
+                if not (client and titles.get(lang)):
+                    continue
+                now = _squad_as_of(client, lang, titles[lang], start_year, april)
+                if not now:
+                    continue
+                earlier = _squad_as_of(client, lang, titles[lang], start_year, f"{start_year}-04-15T00:00:00Z")
+                if earlier:
+                    stale = len({e.name for e in now[0]} & {e.name for e in earlier[0]}) >= STALE_SHARE * len(now[0])
+                else:                                    # rien à comparer : la page doit au moins citer la saison
+                    stale = not any(m in client.get_page_as_of(titles[lang], april).wikitext for m in _season_marks(start_year, label))
+                if stale:
+                    log(f"  {sc.code} {team} ({lang}) : page non tenue à jour, écartée")
+                    continue
+                found = (lang, *now)
+                break
+            if found:
+                lang, main, title, revid = found
+                n = write_squad(con, cs_id, main, lang=lang, revid=revid, source_title=title)
+                con.execute("INSERT INTO amendment_log (id, season_id, club_season_id, description, reason, amended_at) "
+                            "VALUES ((SELECT coalesce(max(id), 0) + 1 FROM amendment_log), (SELECT season_id FROM club_season WHERE id = ?), ?, ?, ?, now())",
+                            [cs_id, cs_id, SNAPSHOT_NOTE.format(revid), f"effectif lu sur la page du club telle qu'elle était avant le {april[:10]} (pas de page de saison)"])
+                results.append(ClubResult(sc.code, team, lang, n, title))
+            else:
+                results.append(ClubResult(sc.code, team, None, 0, None))
+            log(f"  {sc.code} {team[:34]:34} -> {results[-1].lang or 'TROU':4} {results[-1].players:3} joueurs")
+    return results
 
 
 _CLUB_TITLE: dict[tuple[str, str], str | None] = {}

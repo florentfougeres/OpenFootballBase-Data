@@ -10,7 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from openfootball.audit import run_audit
-from openfootball.backfill import run_backfill
+from openfootball.backfill import fill_gaps_from_history, run_backfill
 from openfootball.selection import import_selection, import_selectors
 from openfootball.coaches import import_coach_careers, season_managers, add_season_mandates, fill_coach_flags, import_coaches
 from openfootball.playersdata import import_players
@@ -32,6 +32,7 @@ from openfootball.clubstats import import_club_stats
 from openfootball.deductions import import_deductions
 from openfootball.topscorers import import_top_scorers
 from openfootball.nationals import import_national_titles
+from openfootball.teams import import_national_teams
 from openfootball.honours import drop_vacant, ensure_cups, fill_uefa_cup_winners, fill_winners_from_wikipedia, import_winners, relink_winner_clubs, resolve_competition_qids
 from openfootball.reconstruct import reconstruct, reconstruct_from_careers
 from openfootball.stats import COUNTRIES, StatsClient, clean_contradicted_goals, clean_implausible_apps, clean_implausible_goals, import_stats, link_later_mentions, OTHER_LANGS, other_titles, select_active_players, select_all_players, select_players, select_priority_players, select_without_stats
@@ -248,6 +249,18 @@ def _season_id(con, year: int) -> int:
     if row is None:
         raise SystemExit(f"saison {year} absente : lancer d'abord `backfill --season {year}`")
     return row[0]
+
+
+def snapshot_cmd(args: argparse.Namespace) -> int:
+    con = connect(args.db)
+    migrate(con)
+    langs = {l: WikipediaClient(f"cache/wikipedia_{l}", lang=l) for l in PARSERS}
+    try:
+        res = fill_gaps_from_history(con, load_scopes(args.league), args.season, wp=WikipediaClient(args.cache), lang_clients=langs, wd=WikidataClient(args.wd_cache))
+    except SeasonFrozen as exc:
+        raise SystemExit(f"refusé : {exc}")
+    print(f"snapshot {args.season} : {sum(1 for r in res if r.lang)}/{len(res)} effectifs manquants remplis")
+    return 0
 
 
 def backfill_cmd(args: argparse.Namespace) -> int:
@@ -691,6 +704,16 @@ def selection_cmd(args: argparse.Namespace) -> int:
     return 0
 
 
+def teams_cmd(args: argparse.Namespace) -> int:
+    """Fiches des sélections masculines A : écusson, classement FIFA, palmarès et dernier effectif (Wikipedia anglaise)."""
+    if args.fresh:
+        os.environ["OPENFOOTBALL_FRESH"] = "1"
+    con = connect(args.db)
+    migrate(con)
+    import_national_teams(con, WikipediaClient(args.cache), only=args.team)
+    return 0
+
+
 def stats_cmd(args: argparse.Namespace) -> int:
     """Statistiques de carrière (section « Career statistics ») des joueurs d'un club de Ligue des champions des pays choisis."""
     con = connect(args.db)
@@ -987,6 +1010,12 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--cache", default="cache/wikipedia")
     b.add_argument("--wd-cache", default="cache/wikidata")
     b.set_defaults(func=backfill_cmd)
+    sn = sub.add_parser("snapshot", help="saison terminée : effectifs manquants lus sur la page du club telle qu'elle était en avril de la saison")
+    common(sn)
+    sn.add_argument("--league", nargs="*", choices=LEAGUE_CHOICES)
+    sn.add_argument("--cache", default="cache/wikipedia")
+    sn.add_argument("--wd-cache", default="cache/wikidata")
+    sn.set_defaults(func=snapshot_cmd)
     u = sub.add_parser("uefa", help="Ligue des champions : participants (phase de groupes/ligue) et effectifs des clubs manquants")
     u.add_argument("--db", default=DB_DEFAULT)
     u.add_argument("--season", type=int, nargs="+", required=True)
@@ -1160,6 +1189,12 @@ def main(argv: list[str] | None = None) -> int:
     se.add_argument("--wd-cache", default="cache/wikidata")
     se.add_argument("--fresh", action="store_true", help="relit les pages (passage hebdomadaire)")
     se.set_defaults(func=selection_cmd)
+    tm = sub.add_parser("teams", help="fiches des sélections : écusson, surnom, classement FIFA, palmarès, dernier effectif (Wikipedia anglaise)")
+    tm.add_argument("--db", default=DB_DEFAULT)
+    tm.add_argument("--cache", default="cache/wikipedia_teams")
+    tm.add_argument("--team", nargs="*", help="titres de pages à relire (défaut : toutes les sélections citées par les joueurs)")
+    tm.add_argument("--fresh", action="store_true", help="relit les pages (passage hebdomadaire)")
+    tm.set_defaults(func=teams_cmd)
     st = sub.add_parser("stats", help="statistiques de carrière (matchs, buts par club, saison, compétition, sélection) depuis la page du joueur")
     st.add_argument("--db", default=DB_DEFAULT)
     st.add_argument("--since", type=int, default=2010, help="première saison de Ligue des champions prise en compte (année de début)")

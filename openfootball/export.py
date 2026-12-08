@@ -131,6 +131,14 @@ _TOURNAMENT_SQUAD = """SELECT competition_code AS competition, season_label AS s
 _TOURNAMENT_EDITION = """SELECT competition_code AS competition, season_label AS season, wikipedia_title, logo_url, logo_license
 FROM tournament_edition ORDER BY competition_code, season_label"""
 
+_NATIONAL_TEAMS = {
+    "national_team": "SELECT * EXCLUDE (retrieved_at) FROM national_team ORDER BY title",
+    "national_team_record": "SELECT * FROM national_team_record ORDER BY title, seq",
+    "national_team_honour": "SELECT * FROM national_team_honour ORDER BY title, seq",
+    "national_team_squad": "SELECT * EXCLUDE (player_link, club_link), club_link AS club FROM national_team_squad ORDER BY title, seq",
+    "national_team_alias": "SELECT * FROM national_team_alias ORDER BY alias",
+}
+
 _SELECTION = {
     "selection_match": "SELECT * FROM selection_match ORDER BY team, match_date",
     "selection_goal": "SELECT * FROM selection_goal ORDER BY team, match_date, seq",
@@ -322,6 +330,9 @@ def export_all(con: duckdb.DuckDBPyConnection, out_dir: str | Path) -> dict:
         manifest["tables"]["tournament_edition"] = _write(con, _TOURNAMENT_EDITION, out, "tournament_edition", "tournament_edition")
     if con.execute("SELECT count(*) FROM selection_match").fetchone()[0]:                    # équipe de France : publiée seulement si `selection` a été lancé
         for name, sql in _SELECTION.items():
+            manifest["tables"][name] = _write(con, sql, out, name, name)
+    if con.execute("SELECT count(*) FROM national_team").fetchone()[0]:                      # fiches des sélections : publiées seulement si `teams` a été lancé
+        for name, sql in _NATIONAL_TEAMS.items():
             manifest["tables"][name] = _write(con, sql, out, name, name)
     if con.execute("SELECT count(*) FROM national_title").fetchone()[0]:                     # titres en sélection : publiés seulement si `nationals` a été lancé
         manifest["tables"]["national_title"] = _write(con, _NATIONAL_TITLE, out, "national_title", "national_title")

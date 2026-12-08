@@ -118,6 +118,15 @@ def test_record_tables_and_current_squads_read_for_a_past_season_are_purged():
     assert purge_misplaced_squads(c, log=lambda *_: None) == {"records": 0, "page_du_club": 0}              # idempotent
 
 
+def test_a_dated_snapshot_of_the_club_page_survives_the_purge():
+    from openfootball.backfill import SNAPSHOT_NOTE
+    from openfootball.reconcile import purge_misplaced_squads
+    c = _squad_db()
+    c.execute("UPDATE club_season SET source_revid = 42 WHERE id = 1")
+    c.execute("INSERT INTO amendment_log (id, season_id, club_season_id, description, reason, amended_at) VALUES (1, 1, 1, ?, 'x', now())", [SNAPSHOT_NOTE.format(42)])
+    assert purge_misplaced_squads(c, log=lambda *_: None)["page_du_club"] == 0
+
+
 # --- doublons d'un même effectif, noms mal formés, entités lues comme des joueurs -----------------------------------------------------------------------------
 
 def _squad(rows):

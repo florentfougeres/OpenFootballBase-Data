@@ -110,7 +110,7 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
         con.execute(f"CREATE TEMP VIEW {view} AS SELECT * FROM read_parquet({_paths(data, files)}, union_by_name = true)")
 
     for name in ("club", "competition", "country", "season", "career", "national", "birth", "entity_wiki", "player_profile",
-                 "squad_source", "known_gap", "competition_club", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "player_external_id", "top_scorer", "points_adjustment", "club_page_stat", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "match", "match_goal", "match_lineup", "match_card", "match_competition", "player_openfootball"):
+                 "squad_source", "known_gap", "competition_club", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "player_external_id", "top_scorer", "points_adjustment", "club_page_stat", "tournament_squad", "tournament_edition", "national_team", "national_team_record", "national_team_honour", "national_team_squad", "national_team_alias", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "match", "match_goal", "match_lineup", "match_card", "match_competition", "player_openfootball"):
         if name in tables:
             stage(f"x_{name}", [tables[name]])
     stage("x_squad", [s["files"]["squad"]["path"] for s in seasons.values()])
@@ -166,6 +166,11 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
                            SELECT competition, season, team, shirt_number, position, player_name, player_qid, birth_date, caps, goals, club_name, captain FROM x_tournament_squad""")
         if "tournament_edition" in tables:
             con.execute("""INSERT INTO tournament_edition SELECT competition, season, wikipedia_title, logo_url, logo_license FROM x_tournament_edition""")
+        for name in ("national_team", "national_team_record", "national_team_honour", "national_team_alias"):
+            if name in tables:
+                con.execute(f"INSERT INTO {name} BY NAME SELECT * FROM x_{name}")
+        if "national_team_squad" in tables:
+            con.execute("INSERT INTO national_team_squad BY NAME SELECT * EXCLUDE (club), club AS club_link FROM x_national_team_squad")
         for name in ("selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach"):
             if name in tables:
                 con.execute(f"INSERT INTO {name} BY NAME SELECT * FROM x_{name}")

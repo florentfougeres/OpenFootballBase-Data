@@ -187,6 +187,25 @@ class WikipediaClient:
             self._cache_put(cached)
         return cached.wikitext.split("\n") if cached.wikitext else []
 
+    def get_page_as_of(self, title: str, before: str) -> Page:
+        """La page telle qu'elle était à la date `before` (ISO 8601) : dernière révision antérieure. En cache (une révision passée ne change pas)."""
+        key = f"asof:{before}:{title}"
+        cached = self._cache_get(key)
+        if cached is not None:
+            return cached
+        if self._offline:
+            return Page(title=key, exists=False)
+        data = self._call({"action": "query", "titles": title, "redirects": 1, "prop": "revisions", "rvprop": "ids|content",
+                           "rvslots": "main", "rvlimit": 1, "rvstart": before, "rvdir": "older"})
+        if "query" not in data:
+            raise WikipediaError(f"révision {title!r}: {str(data)[:120]}")
+        (found,) = data["query"]["pages"]
+        rev = (found.get("revisions") or [None])[0]
+        page = Page(title=key, exists=False) if rev is None else Page(
+            title=key, exists=True, resolved_title=found["title"], revid=rev["revid"], wikitext=rev["slots"]["main"]["content"])
+        self._cache_put(page)
+        return page
+
     def render(self, title: str) -> Page:
         """HTML rendu d'une page (modèles et tableaux inclus), `wikitext` contient le HTML. En cache.
         Une page par requête : à réserver aux rares cas où le wikitexte ne suffit pas."""

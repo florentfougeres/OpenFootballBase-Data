@@ -50,6 +50,7 @@ $OF topscorers --current-only || echo "buteurs : échec ignoré (Wikipedia indis
 $OF clubstats --current-only || echo "stats des pages club : échec ignoré, table de la release précédente conservée"   # matchs, buts, passes de la saison, consolidés à l'export
 $OF deductions --current-only || echo "retraits de points : échec ignoré, table de la release précédente conservée"   # sanctions de la saison en cours, appliquées au classement
 $OF selection --fresh || echo "équipe de France : échec ignoré, tables de la release précédente conservées"   # matchs, joueurs et listes de l'équipe de France
+$OF teams --fresh || echo "sélections : échec ignoré, tables de la release précédente conservées"   # classement FIFA, palmarès et effectifs des sélections
 $OF enrich --what leaguelogos                          # logos et pages Wikipedia des compétitions (y compris celles de `matches`, après lui : il crée leurs noms)
 $OF players-data || echo "joueurs OpenFootball : échec ignoré, table de la release précédente conservée"   # taille et lieu de naissance manquants (nom + date de naissance)
 fi

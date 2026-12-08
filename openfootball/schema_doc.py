@@ -515,6 +515,78 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
             'end_date': 'Fin du mandat ; vide : toujours en poste.',
         },
     ),
+    "national_team": (
+        "Sélections nationales masculines A : l'infobox et l'écusson de leur page Wikipedia anglaise. Les textes (surnom, records, matchs marquants) sont repris en anglais.", "(title)",
+        {
+            "title": "Titre de la page Wikipedia anglaise de la sélection (clé des quatre tables `national_team_*`).",
+            "name": "Nom anglais du pays.",
+            "fifa_code": "Code FIFA.",
+            "logo_url": "Écusson (image Wikipedia) ; une valeur déjà présente n'est jamais remplacée.",
+            "nickname": "Surnom.",
+            "association": "Fédération.",
+            "confederation": "Confédération continentale.",
+            "coach": "Sélectionneur.",
+            "captain": "Capitaine.",
+            "most_caps": "Joueur le plus capé (nombre de sélections).",
+            "top_scorer": "Meilleur buteur (nombre de buts).",
+            "home_stadium": "Stade habituel.",
+            "rank": "Classement FIFA actuel.",
+            "rank_date": "Date du classement actuel, telle qu'écrite sur la page.",
+            "rank_high": "Meilleur classement FIFA.",
+            "rank_high_date": "Date du meilleur classement.",
+            "rank_low": "Plus mauvais classement FIFA.",
+            "rank_low_date": "Date du plus mauvais classement.",
+            "first_game": "Premier match (une ligne par match).",
+            "biggest_win": "Plus large victoire (une ligne par match).",
+            "biggest_loss": "Plus large défaite (une ligne par match).",
+            "squad_date": "Date à laquelle les sélections de `national_team_squad` sont arrêtées.",
+            "revid": "Révision de la page lue.",
+        },
+    ),
+    "national_team_record": (
+        "Participations aux phases finales, d'après l'infobox.", "(title, seq)",
+        {
+            "title": "Sélection (`national_team.title`).",
+            "seq": "Ordre d'affichage sur la page.",
+            "competition": "Compétition.",
+            "appearances": "Nombre de participations, avec le texte de la page.",
+            "best": "Meilleur résultat.",
+        },
+    ),
+    "national_team_honour": (
+        "Palmarès, d'après la section « Honours » de la page (compétitions amicales exclues).", "(title, seq)",
+        {
+            "title": "Sélection (`national_team.title`).",
+            "seq": "Ordre sur la page.",
+            "competition": "Compétition.",
+            "place": "1, 2 ou 3.",
+            "years": "Années, telles qu'écrites sur la page.",
+        },
+    ),
+    "national_team_squad": (
+        "Dernier effectif connu de chaque sélection (section « Current squad » ou « Latest squad »).", "(title, seq)",
+        {
+            "title": "Sélection (`national_team.title`).",
+            "seq": "Ordre sur la page.",
+            "shirt_number": "Numéro.",
+            "position": "GK, DF, MF ou FW.",
+            "player_name": "Nom du joueur.",
+            "player_qid": "QID Wikidata du joueur, quand il est connu de la base.",
+            "birth_date": "Date de naissance.",
+            "caps": "Sélections à la date `national_team.squad_date`.",
+            "goals": "Buts en sélection à cette date.",
+            "club_name": "Club.",
+            "club": "Titre de la page Wikipedia anglaise du club.",
+            "captain": "Capitaine désigné dans la liste.",
+        },
+    ),
+    "national_team_alias": (
+        "Titres sous lesquels les carrières des joueurs désignent une sélection (redirections comprises), vers sa page actuelle.", "(alias)",
+        {
+            "alias": "Titre écrit dans la carrière (`national.team_link`, `stat_national.team_link`).",
+            "title": "Sélection (`national_team.title`).",
+        },
+    ),
     "points_adjustment": (
         "Retraits de points d'un championnat (sanctions), lus sur la page Wikipedia de la saison : ils ne se déduisent pas des scores, un classement calculé d'après les matchs doit les ajouter.",
         "(competition, season, club)",
@@ -586,7 +658,7 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
     ),
 }
 
-ORDER = ["squad", "club_season", "squad_source", "club", "competition", "country", "season", "competition_club", "known_gap", "career", "national", "stat_club", "club_page_stat", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "points_adjustment", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "player_profile", "birth", "entity_wiki"]
+ORDER = ["squad", "club_season", "squad_source", "club", "competition", "country", "season", "competition_club", "known_gap", "career", "national", "stat_club", "club_page_stat", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "points_adjustment", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "national_team", "national_team_record", "national_team_honour", "national_team_squad", "national_team_alias", "player_profile", "birth", "entity_wiki"]
 
 INTRO = """# OpenFootballBase — dictionnaire de données
 
