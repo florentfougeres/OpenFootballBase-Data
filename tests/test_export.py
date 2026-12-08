@@ -40,6 +40,13 @@ def test_export_writes_parquet_and_manifest(con, tmp_path):
     assert gap == [("2023/24", "Club 3", "page absente")]
 
 
+def test_export_never_publishes_a_building_as_the_city_of_a_club(con, tmp_path):
+    con.execute("UPDATE club SET city = 'domaine de Luchin'")
+    export_all(con, tmp_path / "a")
+    path = next((tmp_path / "a" / "club").glob("*.parquet"))
+    assert con.execute("SELECT count(city) FROM read_parquet(?)", [str(path)]).fetchone() == (0,)
+
+
 def test_export_is_stable_for_unchanged_data(con, tmp_path):
     a = export_all(con, tmp_path / "a")
     b = export_all(con, tmp_path / "b")

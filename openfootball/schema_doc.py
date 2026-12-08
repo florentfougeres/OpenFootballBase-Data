@@ -85,7 +85,7 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
             "country_code": "Code pays interne (`ENG`, `FRA`, `ITA`, `ESP`, `DEU`) — **seulement pour les clubs à effectifs** (= `country.code`).",
             "country_iso": "Code pays ISO 3166-1 alpha-2, en majuscules (`FR`).",
             "country": "Nom du pays tel que publié par Wikidata.",
-            "city": "Ville ; libellé anglais si le nom publié est en alphabet non latin, vide s'il n'existe pas.",
+            "city": "Ville ; libellé anglais si le nom publié est en alphabet non latin, vide s'il n'existe pas ou si le siège connu est un équipement.",
             "stadium": "Stade ; même règle que `city`.",
             "stadium_capacity": "Capacité du stade (places).",
             "division": "Niveau actuel dans la pyramide (1 = élite).",

@@ -22,7 +22,14 @@ from openfootball.enrich import NON_LATIN
 # Clubs féminins : catégorie Wikidata (« football féminin »), « (women) », « W.F.C. », « Féminin », « Femminile », « Frauen », « Ladies »…
 WOMEN_CLUB = r"(\(women\)|\bwomen\b|\bW\.?F\.?C\.?\b|féminin|feminin|femminile|femenino|\bfrauen\b|\bladies\b)"
 # Le « siège » de Wikidata est parfois un équipement et non une ville (« centre d'entraînement Robert-Louis-Dreyfus ») : on ne publie alors pas de ville.
-FACILITY = r"^(stade|centre|complexe?|estadio|stadio)\b|\b(stadium|arena|sport center|football centre)$"
+FACILITY = r"^(stade|centre|complexe?|estadio|stadio|domaine|siège|hôtel de ville|ciudad deportiva)\b|\b(stadium|arena|palace|sport center|football centre)$"
+# Clubs des grands championnats dont le siège Wikidata n'est pas leur ville (centre d'entraînement, bâtiment, arrondissement, commune voisine) ou est filtré ci-dessus.
+CITY_FIX = {
+    "AS Monaco FC": "Monaco", "Aston Villa F.C.": "Birmingham", "Athletic Bilbao": "Bilbao", "Cagliari Calcio": "Cagliari", "Elche CF": "Elche",
+    "Fenerbahçe S.K. (football)": "Istanbul", "Lille OSC": "Lille", "Montpellier HSC": "Montpellier", "Nottingham Forest F.C.": "Nottingham",
+    "Olympique Lyonnais": "Lyon", "Olympique de Marseille": "Marseille", "SS Lazio": "Rome", "Stade Rennais F.C.": "Rennes", "Stade de Reims": "Reims",
+    "Tottenham Hotspur F.C.": "Londres", "West Ham United F.C.": "Londres",
+}
 from openfootball.schema_doc import build_schema_doc
 
 _SQUAD = """
@@ -175,6 +182,13 @@ SELECT w.qid AS player_qid, p.name AS player, n.seq, n.years_raw, n.team_name, n
 FROM player_national n JOIN player p ON p.id = n.player_id LEFT JOIN player_wikidata w ON w.player_id = p.id
 ORDER BY coalesce(w.qid, 'name:' || p.name), n.seq"""
 
+def _city() -> str:
+    """Ville publiée : la correction du club, sinon le siège Wikidata, sauf s'il s'agit d'un équipement."""
+    city = _latin_or_english("city", "ci")
+    fixes = " ".join(f"WHEN '{club}' THEN '{name}'" for club, name in CITY_FIX.items())
+    return f"CASE c.wikipedia_title {fixes} ELSE CASE WHEN regexp_matches({city}, '{FACILITY}', 'i') THEN NULL ELSE {city} END END"
+
+
 def _latin_or_english(col: str, label: str) -> str:
     """Texte publié tel quel s'il est en alphabet latin ; sinon son libellé anglais Wikidata (ou NULL : on n'affiche
     pas du russe, de l'arabe ou du chinois à un lecteur qui ne le lit pas)."""
@@ -200,7 +214,7 @@ _GLOBAL = {
             "ELSE c.name_local END AS name_local, "
             f"CASE WHEN regexp_matches(c.nickname, '{NON_LATIN}') THEN NULL ELSE c.nickname END AS nickname, "
             "c.category, c.country_code, "
-            f"c.country_iso, c.country, CASE WHEN regexp_matches({_latin_or_english('city', 'ci')}, '{FACILITY}', 'i') THEN NULL ELSE {_latin_or_english('city', 'ci')} END AS city, "
+            f"c.country_iso, c.country, {_city()} AS city, "
             f"{_latin_or_english('stadium', 'st')} AS stadium, c.stadium_capacity, c.division, "
             f"{_latin_or_english('league', 'lg')} AS league, c.founded, "
             "c.colors, c.colors_hex, c.website, c.logo_url, c.logo_license, c.logo_commons_url, "

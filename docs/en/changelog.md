@@ -4,6 +4,9 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.39.2 — 2026-12-08
+- **Club city**: Wikidata gives a headquarters, sometimes a training ground or a building (Lille showed "domaine de Luchin"). The clubs of the main leagues concerned now show their city; elsewhere a facility is left empty.
+
 ## Data 1.39.1 — 2026-12-08
 - Statistics tables whose header lists "Goals" before "Apps" over data written matches then goals are read the right way round (Manuel Roffo showed 189 goals, his number of matches); singular and broken headers are read too.
 - 1,783 players are re-read with the current table reader, some of whom had not been since earlier fixes (Sergio Agüero: 282 league goals, not 373).

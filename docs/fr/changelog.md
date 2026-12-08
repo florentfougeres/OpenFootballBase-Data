@@ -4,6 +4,9 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.39.2 — 2026-12-08
+- **Ville des clubs** : Wikidata donne un siège, parfois un centre d'entraînement ou un bâtiment (Lille affichait « domaine de Luchin »). Les clubs concernés des grands championnats affichent leur ville ; ailleurs, un équipement est laissé vide.
+
 ## Data 1.39.1 — 2026-12-08
 - Les tableaux de statistiques dont l'en-tête place « Goals » avant « Apps » au-dessus de données écrites matchs puis buts sont lus dans le bon sens (Manuel Roffo affichait 189 buts, son nombre de matchs) ; les en-têtes au singulier ou mal formés sont lus aussi.
 - 1 783 joueurs sont relus avec le lecteur actuel, certains ne l'avaient pas été depuis d'anciennes corrections (Sergio Agüero : 282 buts en championnat, et non 373).
