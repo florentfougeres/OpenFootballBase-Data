@@ -4,6 +4,11 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.39.0 — 2026-12-08
+- **Statistiques de carrière depuis quatre Wikipedia** : les pages italienne, espagnole et française complètent désormais la page anglaise, saison par saison (effectifs prioritaires relus). 663 joueurs gagnent des statistiques ; les passes décisives passent de 799 à environ 31 000 lignes. Nouvelle colonne `source_lang` dans `stat_source` (schéma 40), une ligne par page qui contribue.
+- Une page d'une autre langue n'est pas retenue quand elle contredit la carrière du joueur : matchs au-delà du total au club, saisons de formation avant les débuts seniors, buts encaissés d'un gardien lus comme des buts.
+- Corrigé : une colonne « State league » ne remplace plus la colonne du championnat (saisons brésiliennes) ; deux colonnes d'une même compétition s'additionnent.
+
 ## Data 1.38.4 — 2026-12-07
 - **Statistiques de carrière** : Wikipedia ne lie souvent un club qu'à sa première mention dans le tableau, les saisons suivantes restaient donc sans club (ni logo ni lien). Elles reprennent maintenant le lien du même nom chez ce joueur (46 665 lignes de 5 754 joueurs, comme les saisons suivantes de Yan Couto à Girona), à l'import aussi.
 

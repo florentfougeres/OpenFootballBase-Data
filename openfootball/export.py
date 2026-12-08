@@ -166,9 +166,9 @@ _MATCH_COMPETITION = """SELECT mc.code, mc.name, i.wikipedia_title, i.logo_url, 
 FROM match_competition mc LEFT JOIN competition_info i ON i.code = mc.code ORDER BY mc.code"""
 
 _STAT_SOURCE = """
-SELECT w.qid AS player_qid, p.name AS player, s.source_title, s.source_revid, s.club_rows, s.national_rows
+SELECT w.qid AS player_qid, p.name AS player, s.source_title, s.source_revid, s.club_rows, s.national_rows, s.lang AS source_lang
 FROM player_stat_source s JOIN player p ON p.id = s.player_id LEFT JOIN player_wikidata w ON w.player_id = p.id
-ORDER BY coalesce(w.qid, 'name:' || p.name)"""
+ORDER BY coalesce(w.qid, 'name:' || p.name), s.lang <> 'en', s.lang"""
 
 _NATIONAL = """
 SELECT w.qid AS player_qid, p.name AS player, n.seq, n.years_raw, n.team_name, n.team_link, n.caps, n.goals

@@ -99,6 +99,143 @@ def test_les_mentions_suivantes_prennent_le_lien_du_club():
     assert link_later_mentions(con) == 0
 
 
+def test_tableaux_italien_espagnol_et_francais():
+    it = """==Statistiche==
+{| class="wikitable"
+|-
+!rowspan="2"|Stagione
+!rowspan="2"|Squadra
+!colspan="3"|Campionato
+!colspan="3"|Coppe continentali
+!colspan="2"|Totale
+|-
+!Comp
+!Pres
+!Reti
+!Comp
+!Pres
+!Reti
+!Pres
+!Reti
+|-
+|| gen.-giu. 2023 || [[Genoa Cricket and Football Club|Genoa]] || B || 4 || 1 || - || - || - || 4 || 1
+|-
+!colspan=2 | Totale carriera || || 4 || 1 || || - || - || 4 || 1
+|}"""
+    assert [(r.season, r.club, r.group, r.apps, r.goals) for r in parse_club_stats(it, "it")] == [("2022–23", "Genoa", "League", 4, 1)]
+    es = """==Estadísticas==
+{| class="wikitable"
+|-
+!rowspan=2|Club
+!rowspan=2|Temporada
+!colspan=2|Liga
+!colspan=2|Copas<br>internacionales
+|-
+!Part.
+!Goles
+!Part.
+!Goles
+|-
+|[[K. A. A. Gante]]<br>{{small|{{BEL}}}}
+|2018-19
+|23||5||4||0
+|}"""
+    assert [(r.club, r.group, r.apps) for r in parse_club_stats(es, "es")] == [("K. A. A. Gante", "League", 23), ("K. A. A. Gante", "Continental", 4)]
+    fr = """==Statistiques==
+{{Fstats début}}
+{{Fstats|2022-2023|[[Olympique lyonnais]]{{équipe réserve}}|France|National 2|20|8|pch=1|-|-}}
+{{Fstats|2023-2024|Pau FC|France|Ligue 2|32|9|2|0|mse=3|bse=1}}
+{{Fstats total|52|17|2|0}}
+{{Fstats fin}}"""
+    assert [(r.club, r.club_link, r.group, r.apps, r.assists) for r in parse_club_stats(fr, "fr")] == [
+        ("Olympique lyonnais II", None, "League", 20, 1), ("Pau FC", "Pau FC", "League", 32, None), ("Pau FC", "Pau FC", "National cup", 2, None)]
+
+
+def test_fusion_des_tableaux():
+    from openfootball.parse.stats import ClubStat
+    from openfootball.stats import merge_tables
+
+    def row(season, club, apps, group="League", assists=None, goals=0):
+        return ClubStat(club, club, season, None, group, apps, goals, assists)
+
+    qids = {"Genoa": "Q1", "Genoa CFC": "Q1", "Pisa": "Q2", "Lille": "Q3"}
+    en = [row("2024–25", "Genoa", 30), row("2024–25", "Genoa", 2, "National cup"), row("2024–25", "Genoa", 1, "League cup"), row("2025–26", "Genoa", 10)]
+    it = [row("2023–24", "Pisa", 20),                                    # saison absente de l'anglais : ajoutée
+          row("2024–25", "Genoa CFC", 30, assists=4), row("2024–25", "Genoa CFC", 3, "National cup"),   # même total découpé autrement : pas de double compte
+          row("2025–26", "Genoa CFC", 14)]                               # plus à jour : remplace
+    rows, used = merge_tables({"en": en, "it": it}, None, qids)
+    assert [(r.season, r.club, r.group, r.apps, r.assists) for r in rows] == [
+        ("2023–24", "Pisa", "League", 20, None), ("2024–25", "Genoa", "League", 30, 4), ("2024–25", "Genoa", "National cup", 2, None),
+        ("2024–25", "Genoa", "League cup", 1, None), ("2025–26", "Genoa", "League", 14, None)]
+    assert used == {"it": 3, "en": 3}          # deux lignes reprises, une passe prêtée
+
+    extra = [row("2025–26", "Lille", 5), row("2025", "Genoa CFC", 9), row("2025–26", "Genoa II", 3), row("2025–26", "Inconnu", 7)]
+    rows, _ = merge_tables({"en": en, "es": extra}, None, qids)          # saison déjà couverte : rien n'y est ajouté (même club, autre nom ?)
+    assert [(r.club, r.apps) for r in rows if r.season.startswith("2025")] == [("Genoa", 10)]
+
+    wrong = [row("2024–25", "Genoa", 30), row("2024–25", "Genoa", 17), row("2022–23", "Pisa", 5), row("2022–23", "Pisa", 5)]          # saison fausse, ligne recopiée
+    rows, _ = merge_tables({"en": en, "it": wrong}, None, qids)
+    assert [(r.season, r.apps) for r in rows if r.group == "League"] == [("2022–23", 5), ("2024–25", 30), ("2025–26", 10)]
+
+    poorer = [row("2025–26", "Genoa", 12, goals=0), row("2024–25", "Genoa", 40)]          # plus de matchs mais des coupes en moins : rien n'est retiré
+    rows, _ = merge_tables({"en": en, "es": poorer}, None, qids)
+    assert [(r.season, r.group, r.apps) for r in rows if r.season == "2024–25"] == [("2024–25", "League", 30), ("2024–25", "National cup", 2), ("2024–25", "League cup", 1)]
+
+    rows, used = merge_tables({"en": en, "es": [row("2024–25", "Genoa", 30, assists=5)]}, None, qids)          # la page qui prête ses passes est citée
+    assert rows[0].assists == 5 and used == {"en": 4, "es": 1}
+
+    youth = [row("2012–13", "Pisa", 26)]
+    assert merge_tables({"en": en, "it": youth}, None, qids, 2020)[0] == en          # avant les débuts seniors : matchs de formation
+    assert merge_tables({"it": youth + [row("2020–21", "Pisa", 90)]}, None, qids, 2020)[0] == [row("2020–21", "Pisa", 90)]
+    assert merge_tables({"en": en, "it": it}, 30, qids)[0] == en       # la fusion dépasse la carrière : on revient à la base
+    assert merge_tables({"it": [row("2025–26", "Pisa", 300)]}, 40, qids) == ([], {})          # bien au-dessus de la carrière
+    assert merge_tables({"it": [row("2020–21", "Pisa", 58)]}, 187, qids) == ([], {})          # sans page anglaise : trop partiel
+    both, _ = merge_tables({"it": [row("2020–21", "Pisa", 90)], "es": [row("2021–22", "Genoa", 80)]}, 187, qids)
+    assert [r.apps for r in both] == [90, 80]                            # deux pages partielles qui se complètent
+
+    split = [row("2014–15", "Pisa (loan)", 15), ClubStat("Pisa", None, "2014–15", None, "League", 17, 0, None)]          # prêt puis transfert, club lié une fois
+    assert [r.apps for r in merge_tables({"en": split, "it": [row("2014–15", "Pisa", 32)]}, None, qids)[0]] == [15, 17]
+
+    keeper = [row("2022–23", "Pisa", 34, goals=29)]                      # page d'un gardien : buts encaissés
+    assert merge_tables({"en": en, "es": keeper}, None, qids, career_goals=0)[0] == en
+    assert merge_tables({"en": en, "fr": [row("2021–21", "Pisa", 32)]}, None, qids)[0] == en          # saison mal écrite
+
+    base = [row("2013", "Pisa", 37, goals=20), row("2013–14", "Pisa", 29, goals=15)]
+    late = [row("2013–14", "Pisa", 37, goals=20), row("2014–15", "Pisa", 29, goals=15)]          # page décalée d'une saison
+    assert merge_tables({"en": base, "fr": late}, None, qids, career_clubs=[("Pisa", "Pisa", 66)])[0] == base
+    same = [row("2020–21", "Pisa", 34, goals=0)]                                                  # deux saisons identiques, sans carrière pour borner
+    assert len(merge_tables({"en": same, "it": same + [row("2021–22", "Pisa", 34, goals=0)]}, None, qids)[0]) == 2
+
+    spread = [row("2013–14", "Pisa", 4), row("2014–15", "Pisa", 34)]                              # total du club sur une seule saison
+    assert merge_tables({"en": spread, "it": [row("2013–14", "Pisa", 38)]}, None, qids, career_clubs=[("Pisa", "Pisa", 38)])[0] == spread
+
+
+def test_championnat_d_etat_n_efface_pas_le_championnat():
+    page = """==Career statistics==
+{| class="wikitable"
+!rowspan="2"|Club
+!rowspan="2"|Season
+!colspan="2"|League
+!colspan="2"|State league
+|-
+!Apps!!Goals!!Apps!!Goals
+|-
+|[[CR Flamengo|Flamengo]]
+|2022
+|29||1||13||0
+|-
+|[[Wolves]]
+|2023–24
+|34||2||colspan="2"|—
+|}"""
+    assert [(r.season, r.group, r.apps) for r in parse_club_stats(page)] == [("2022", "League", 29), ("2022", "State league", 13), ("2023–24", "League", 34)]
+    fr = """==Statistiques==
+{{Fstats|2022-2023|[[Wolves]]|Angleterre|PL|11|1}}
+=== En sélection ===
+{{Fstats|2022-2023|Brésil|Brésil|-|1|0}}"""
+    assert [r.club for r in parse_club_stats(fr, "fr")] == ["Wolves"]
+
+
 def test_section_sous_un_autre_titre():
     from openfootball.parse.stats import _section
     page = "==Club career==\ntext\n==Statistics==\n===Club===\n{|\n|a\n|}\n==References==\nx"

@@ -52,7 +52,9 @@ def _text(raw: str) -> str:
     s = _EFN.sub("", raw)
     s = re.sub(r"\{\{\s*(?:nobr|nowrap|small|sort)\s*\|([^{}]*)\}\}", r"\1", s, flags=re.I)
     s = _LINK.sub(lambda m: (m.group(2) or m.group(1)).strip(), s)
-    s = re.sub(r"<[^>]+>|\{\{[^{}]*\}\}|'{2,}", "", s)
+    s, n = re.subn(r"<[^>]+>|\{\{[^{}]*\}\}|'{2,}", "", s)
+    while n:                                                    # modèles imbriqués : « {{small|{{GEO}}}} »
+        s, n = re.subn(r"\{\{[^{}]*\}\}", "", s)
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -134,7 +136,7 @@ def _grid(table: str) -> list[list[_Cell]]:
 
 def _group_of(label: str) -> str:
     low = label.lower()
-    for key, name in (("national cup", "National cup"), ("league cup", "League cup"), ("continental", "Continental"), ("league", "League"),
+    for key, name in (("state league", "State league"), ("national cup", "National cup"), ("league cup", "League cup"), ("continental", "Continental"), ("league", "League"),
                       ("competitive", "Competitive"), ("friendl", "Friendly"), ("total", "Total"), ("other", "Other")):
         if key in low:
             return name
@@ -157,7 +159,7 @@ def _headers(rows: list[list[_Cell]]) -> tuple[list[tuple[str, str]], int]:
 
 
 def _is_total(cells: list[_Cell]) -> bool:
-    return bool(re.search(r"\b(career )?total\b", " ".join(c.text for c in cells[:2]).lower()))
+    return bool(re.search(r"\b(total|totale)\b", " ".join(c.text for c in cells[:2]).lower()))
 
 
 def _season(text: str) -> str | None:
@@ -167,14 +169,19 @@ def _season(text: str) -> str | None:
     return f"{m.group(1)}–{m.group(2)[-2:]}" if m.group(1) else m.group(3)
 
 
-# Titres sous lesquels les pages rangent le même tableau ; « Career statistics » d'abord, les autres seulement à défaut.
-_HEADINGS = ("Career statistics", "Club statistics", "Playing statistics", "Career stats", "Statistics")
+# Titres sous lesquels les pages rangent le même tableau ; le premier d'abord, les autres seulement à défaut.
+HEADINGS = {
+    "en": ("Career statistics", "Club statistics", "Playing statistics", "Career stats", "Statistics"),
+    "it": ("Statistiche", "Presenze e reti nei club"),
+    "es": ("Estadísticas", "Estadísticas de club", "Clubes"),
+    "fr": ("Statistiques", "Statistiques détaillées"),
+}
 
 
-def _section(wikitext: str) -> str:
+def _section(wikitext: str, lang: str = "en") -> str:
     """Texte de la section « Career statistics » ou de ses variantes (jusqu'à la section de même niveau suivante)."""
     text = clean(wikitext)
-    m = next((m for h in _HEADINGS if (m := re.search(r"^(=+)\s*%s\s*\1\s*$" % re.escape(h), text, re.M | re.I))), None)
+    m = next((m for h in HEADINGS[lang] if (m := re.search(r"^(=+)\s*%s\s*\1\s*$" % re.escape(h), text, re.M | re.I))), None)
     if not m:
         return ""
     level = len(m.group(1))
@@ -191,7 +198,9 @@ def _read(rows, labels, start, subs, make, ncols):
         by_group: dict[str, dict[str, int | None]] = {}
         for i, (grp, sub) in enumerate(labels):
             if i < len(cells) and sub.lower() in subs:
-                by_group.setdefault(_group_of(grp or "Total"), {})[sub.lower()] = _int(cells[i].raw)
+                values, value = by_group.setdefault(_group_of(grp or "Total"), {}), _int(cells[i].raw)
+                if value is not None or sub.lower() not in values:      # deux colonnes du même groupe s'ajoutent, un « — » n'efface rien
+                    values[sub.lower()] = value if values.get(sub.lower()) is None else values[sub.lower()] + value
         if len(by_group) > 1:
             by_group.pop("Total", None)                               # le total se recalcule
         for grp, v in by_group.items():
@@ -216,12 +225,78 @@ def _fix_order(data, ci: int, si: int, di: int | None) -> tuple[int, int, int | 
     return ci, best, si
 
 
-def parse_club_stats(wikitext: str) -> list[ClubStat]:
+# En-têtes italiens et espagnols, ramenés au vocabulaire anglais (le premier motif trouvé l'emporte).
+_GROUPS = {"it": ((r"campionat", "League"), (r"continental|europe|internazional", "Continental"), (r"nazional", "National cup"), (r"total", "Total"), (r"altr|supercopp", "Other")),
+           "es": ((r"^liga", "League"), (r"internacional|continental", "Continental"), (r"nacional", "National cup"), (r"total", "Total"), (r"otr|supercopa", "Other"))}
+_COLUMNS = {"it": ((r"^(squadra|club)", "Club"), (r"^stagione", "Season"), (r"^pres", "Apps"), (r"^(reti|gol)", "Goals"), (r"^assist", "Assists")),
+            "es": ((r"^(club|equipo)", "Club"), (r"^temporada", "Season"), (r"^div", "Division"), (r"^(part|pj)", "Apps"), (r"^(goles|gol)", "Goals"), (r"^(asis|asist)", "Assists"))}
+_HALF_SEASON = re.compile(r"(?:gen|ene)[a-z]*\.?\s*[-–]\s*(?:giu|jun)[a-z]*\.?\s*(\d{4})", re.I)
+
+
+def _translate(labels: list[tuple[str, str]], lang: str) -> list[tuple[str, str]]:
+    def word(text: str, table) -> str:
+        return next((name for pat, name in table if re.search(pat, text.strip(), re.I)), text)
+    if lang == "en":
+        return labels
+    return [(word(g, _GROUPS[lang]) if g else g, word(s, _COLUMNS[lang])) for g, s in labels]
+
+
+def _num(raw: str | None) -> int | None:
+    return _int(raw) if raw is not None else None
+
+
+def parse_fstats(wikitext: str) -> list[ClubStat]:
+    """Tableau français : une ligne `{{Fstats|saison|club|pays|championnat|matchs|buts|matchs de coupe|buts|…}}` par saison."""
+    # compétition -> (matchs, buts, passes décisives) ; les colonnes de sélection ne sont pas des matchs de club
+    comps = (("League", ("5", "mch"), ("6", "bch"), "pch"), ("National cup", ("7", "mcu"), ("8", "bcu"), "pcu"),
+             ("League cup", ("mcl",), ("bcl",), "pcl"), ("Continental", ("mco",), ("bco",), "pco"), ("Other", ("msc",), ("bsc",), "psc"),
+             ("Other", ("ma1",), ("ba1",), "pa1"), ("Other", ("ma2",), ("ba2",), "pa2"), ("Other", ("ma3",), ("ba3",), "pa3"))
+    wikitext = re.sub(r"^(===+)\s*(?:En )?(?:équipe nationale|sélection)[^\n]*\1\s*$.*?(?=^==|\Z)", "", wikitext, flags=re.M | re.S | re.I)   # sélection à part
+    out: dict[tuple, ClubStat] = {}
+    for m in re.finditer(r"\{\{\s*Fstats\s*\|", wikitext):
+        depth, i = 2, m.end()
+        while i < len(wikitext) and depth:                       # fin du modèle, modèles imbriqués compris
+            depth += {"{": 1, "}": -1}.get(wikitext[i], 0)
+            i += 1
+        params, k = {}, 0
+        for part in split_top_level(wikitext[m.end():i - 2], "|"):
+            name, sep, value = part.partition("=")
+            if sep and re.fullmatch(r"\s*[\wéè]+\s*", name):
+                params[name.strip()] = value.strip()
+            else:
+                k += 1
+                params[str(k)] = part.strip()
+        season, raw = _season(_text(params.get("1", ""))), params.get("2", "")
+        club = _text(raw)
+        if not season or not club or club == _text(params.get("3", "")) or re.search(r"Équipe (de|du|d'|des) ", raw, re.I):
+            continue                                              # une sélection (« Brésil », pays Brésil) n'est pas un club
+        reserve = bool(re.search(r"\{\{\s*(équipe )?réserve", raw, re.I))
+        link = None if reserve else _link(raw) or club           # sans lien écrit, le modèle lie la page du même nom
+        club += " II" if reserve else ""
+        club += " (loan)" if params.get("prêt") else ""
+        for group, apps_keys, goals_keys, assists_key in comps:
+            apps, goals = (_num(next((params[k] for k in keys if params.get(k)), None)) for keys in (apps_keys, goals_keys))
+            assists = _num(params.get(assists_key))
+            if apps is None and goals is None:
+                continue
+            key = (season, club, group)
+            if key in out:                                        # plusieurs « autres » compétitions la même saison : on additionne
+                old = out[key]
+                add = lambda a, b: a if b is None else b if a is None else a + b
+                apps, goals, assists = add(old.apps, apps), add(old.goals, goals), add(old.assists, assists)
+            out[key] = ClubStat(club, link, season, _text(params.get("4", "")) or None, group, apps, goals, assists)
+    return list(out.values())
+
+
+def parse_club_stats(wikitext: str, lang: str = "en") -> list[ClubStat]:
     """Tableau « par club, saison et compétition » de la section Career statistics.
     Les colonnes Club, Season et Division (ou League) sont repérées par leur titre : l'ordre varie d'une page à l'autre."""
-    for tbl in _TABLE.findall(_section(wikitext)):
+    if lang == "fr":
+        return parse_fstats(_section(wikitext, lang))
+    for tbl in _TABLE.findall(_section(wikitext, lang)):
         rows = _grid(tbl)
         labels, start = _headers(rows)
+        labels = _translate(labels, lang)
         names = [b.lower() for _, b in labels]
         if "club" not in names or "season" not in names:
             continue
@@ -232,7 +307,8 @@ def parse_club_stats(wikitext: str) -> list[ClubStat]:
         data = list(_read(rows, labels, start, ("apps", "goals", "assists"), None, first_stat))
         ci, si, di = _fix_order(data, ci, si, di)
         for cells, grp, v in data:
-            season = _season(cells[si].text)
+            half = _HALF_SEASON.search(cells[si].text)           # « gen.-giu. 2023 » : la seconde moitié de 2022-23
+            season = f"{int(half.group(1)) - 1}–{half.group(1)[-2:]}" if half else _season(cells[si].text)
             if season and cells[ci].text:
                 out.append(ClubStat(cells[ci].text, _link(cells[ci].raw), season, cells[di].text if di is not None else None, grp,
                                     v.get("apps"), v.get("goals"), v.get("assists")))

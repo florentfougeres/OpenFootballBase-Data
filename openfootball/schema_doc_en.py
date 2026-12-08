@@ -186,7 +186,7 @@ TABLES_EN: dict[str, tuple[str, str, dict[str, str]]] = {
         },
     ),
     "stat_club": (
-        "Career statistics **by club, season and competition**, read from the \"Career statistics\" section of the player's English Wikipedia page "
+        "Career statistics **by club, season and competition**, read from the player's English Wikipedia page completed season by season from the Italian, Spanish and French pages (see `stat_source`) "
         "(players of Champions League clubs from the 7 major countries, since 2010). **One row = one club, one season, one competition group.** "
         "Values **as published, unverified**; an empty cell or \"—\" is empty, not zero.",
         "(player_qid or player, seq)",
@@ -222,12 +222,13 @@ TABLES_EN: dict[str, tuple[str, str, dict[str, str]]] = {
         },
     ),
     "stat_source": (
-        "Provenance of the statistics: the page read for each player (one row per player read, even without a table).", "(player_qid or player)",
+        "Provenance of the statistics: the pages read for each player (one row per contributing page; a player without a table keeps one row).", "(player_qid or player, source_lang)",
         {
             "player_qid": "Player's Wikidata QID.",
             "player": "Player name.",
-            "source_title": "Title of the English Wikipedia page read.",
+            "source_title": "Title of the Wikipedia page read.",
             "source_revid": "Revision read.",
+            "source_lang": "Language of that page (`en`, `it`, `es`, `fr`): one row per page contributing to the player's statistics.",
             "club_rows": "Rows read into `stat_club`.",
             "national_rows": "Rows read into `stat_national`.",
         },

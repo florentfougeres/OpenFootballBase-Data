@@ -191,7 +191,7 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
         },
     ),
     "stat_club": (
-        "Statistiques de carrière **par club, saison et compétition**, lues dans la section « Career statistics » de la page Wikipedia anglaise "
+        "Statistiques de carrière **par club, saison et compétition**, lues sur la page Wikipedia anglaise complétée saison par saison par les pages italienne, espagnole et française (voir `stat_source`) "
         "du joueur (joueurs de clubs de Ligue des champions des 7 grands pays, depuis 2010). **Une ligne = un club, une saison, un groupe de compétition.** "
         "Valeurs **publiées telles quelles, non vérifiées** ; une cellule vide ou « — » est vide, pas zéro.",
         "(player_qid ou player, seq)",
@@ -227,12 +227,13 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
         },
     ),
     "stat_source": (
-        "Provenance des statistiques : la page lue pour chaque joueur (une ligne par joueur lu, même sans tableau).", "(player_qid ou player)",
+        "Provenance des statistiques : les pages lues pour chaque joueur (une ligne par page qui contribue ; un joueur sans tableau garde une ligne).", "(player_qid ou player, source_lang)",
         {
             "player_qid": "QID Wikidata du joueur.",
             "player": "Nom du joueur.",
-            "source_title": "Titre de la page Wikipedia anglaise lue.",
+            "source_title": "Titre de la page Wikipedia lue.",
             "source_revid": "Révision lue.",
+            "source_lang": "Langue de cette page (`en`, `it`, `es`, `fr`) : une ligne par page qui contribue aux statistiques du joueur.",
             "club_rows": "Lignes lues dans `stat_club`.",
             "national_rows": "Lignes lues dans `stat_national`.",
         },

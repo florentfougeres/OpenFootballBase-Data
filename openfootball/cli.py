@@ -32,7 +32,7 @@ from openfootball.topscorers import import_top_scorers
 from openfootball.nationals import import_national_titles
 from openfootball.honours import drop_vacant, ensure_cups, fill_uefa_cup_winners, fill_winners_from_wikipedia, import_winners, relink_winner_clubs, resolve_competition_qids
 from openfootball.reconstruct import reconstruct, reconstruct_from_careers
-from openfootball.stats import COUNTRIES, StatsClient, clean_implausible_apps, clean_implausible_goals, import_stats, link_later_mentions, select_active_players, select_all_players, select_players, select_without_stats
+from openfootball.stats import COUNTRIES, StatsClient, clean_implausible_apps, clean_implausible_goals, import_stats, link_later_mentions, OTHER_LANGS, other_titles, select_active_players, select_all_players, select_players, select_priority_players, select_without_stats
 from openfootball.transfers import mark_moves_from_careers, apply_transfers, drop_stale_current_rows, drop_summer_departures, drop_unlisted_departures
 from openfootball.reconcile import (apply_player_aliases, clean_player_names, drop_impossible_births, merge_split_players, remove_orphan_players, merge_squad_duplicates, normalize_player_names, reconcile_by_infobox, reconcile_by_name,
                                     reconcile_by_wikidata, reconcile_players, detach_club_redirects, remove_non_players, purge_misplaced_squads, split_implausible_stays)
@@ -693,11 +693,13 @@ def stats_cmd(args: argparse.Namespace) -> int:
     """Statistiques de carrière (section « Career statistics ») des joueurs d'un club de Ligue des champions des pays choisis."""
     con = connect(args.db)
     migrate(con)
-    players = select_active_players(con) if args.active else select_without_stats(con) if args.missing else select_all_players(con) if args.all else select_players(con, since=args.since, countries=tuple(args.country))
+    players = select_priority_players(con) if args.priority else select_active_players(con) if args.active else select_without_stats(con) if args.missing else select_all_players(con) if args.all else select_players(con, since=args.since, countries=tuple(args.country))
     if args.limit:
         players = players[:args.limit]
     print(f"{len(players)} joueurs à lire")
-    read, with_table, rows = import_stats(con, StatsClient(args.cache), players)
+    others = {} if args.english_only else {lang: StatsClient(f"{args.cache}_{lang}", lang=lang) for lang in OTHER_LANGS}
+    titles = other_titles(con, WikidataClient(args.wd_cache), [p for p, _ in players]) if others else {}
+    read, with_table, rows = import_stats(con, StatsClient(args.cache), players, others=others, titles=titles)
     print(f"{read} pages lues, {with_table} avec un tableau club, {rows} lignes")
     linked = link_later_mentions(con)
     if linked:
@@ -1121,6 +1123,9 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("--missing", action="store_true", help="seulement les joueurs déjà lus sans aucune statistique (relire avec un autre --cache)")
     st.add_argument("--active", action="store_true", help="seulement les joueurs encore en activité (effectif de la saison en cours ou carrière ouverte) ; avec --fresh : chiffres à jour")
     st.add_argument("--fresh", action="store_true", help="ignore le cache Wikipedia (relit les pages)")
+    st.add_argument("--priority", action="store_true", help="seulement les effectifs en cours des premières divisions prioritaires")
+    st.add_argument("--english-only", action="store_true", help="ne lit pas les pages italiennes, espagnoles et françaises")
+    st.add_argument("--wd-cache", default="cache/wikidata")
     st.add_argument("--limit", type=int, help="seulement les N premiers joueurs (essai)")
     st.add_argument("--cache", default="cache/wikipedia_stats")
     st.set_defaults(func=stats_cmd)

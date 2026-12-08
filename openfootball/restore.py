@@ -272,8 +272,9 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
                            SELECT p.id, x.seq, x.team, x.team_link, x.year, x.competition_group, x.apps, x.goals
                            FROM x_stat_national x JOIN _players p ON p.k = coalesce(x.player_qid, 'name:' || x.player)""")
         if "stat_source" in tables:
-            con.execute("""INSERT INTO player_stat_source (player_id, source_title, source_revid, club_rows, national_rows)
-                           SELECT p.id, x.source_title, x.source_revid, x.club_rows, x.national_rows
+            lang = "x.source_lang" if "source_lang" in [r[0] for r in con.execute("DESCRIBE x_stat_source").fetchall()] else "'en'"
+            con.execute(f"""INSERT INTO player_stat_source (player_id, source_title, source_revid, club_rows, national_rows, lang)
+                           SELECT p.id, x.source_title, x.source_revid, x.club_rows, x.national_rows, {lang}
                            FROM x_stat_source x JOIN _players p ON p.k = coalesce(x.player_qid, 'name:' || x.player)""")
         con.execute("INSERT INTO entity_wiki SELECT qid, lang, title FROM x_entity_wiki")
         con.execute("COMMIT")

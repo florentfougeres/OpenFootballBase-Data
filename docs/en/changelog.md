@@ -4,6 +4,11 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.39.0 — 2026-12-08
+- **Career statistics from four Wikipedias**: the Italian, Spanish and French pages now complete the English one, season by season (priority squads re-read). 663 players gain statistics; assists go from 799 to about 31,000 rows. New column `source_lang` in `stat_source` (schema 40), one row per contributing page.
+- A page in another language is not used where it contradicts the player's career: matches beyond the club's total, youth seasons before the senior debut, a goalkeeper's goals conceded read as goals.
+- Fixed: a "State league" column no longer replaces the league column (Brazilian seasons); two columns of the same competition are added together.
+
 ## Data 1.38.4 — 2026-12-07
 - **Career statistics**: Wikipedia often links a club only at its first mention in the table, so later seasons had no club (no logo, no link). They now take the link of the same name for that player (46,665 rows of 5,754 players, such as Yan Couto's later seasons at Girona), at import too.
 

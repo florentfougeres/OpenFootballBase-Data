@@ -286,7 +286,7 @@ National-team appearances (youth included), read from the infobox: **one row = o
 
 ### `stat_club`
 
-Career statistics **by club, season and competition**, read from the "Career statistics" section of the player's English Wikipedia page (players of Champions League clubs from the 7 major countries, since 2010). **One row = one club, one season, one competition group.** Values **as published, unverified**; an empty cell or "—" is empty, not zero.
+Career statistics **by club, season and competition**, read from the player's English Wikipedia page completed season by season from the Italian, Spanish and French pages (see `stat_source`) (players of Champions League clubs from the 7 major countries, since 2010). **One row = one club, one season, one competition group.** Values **as published, unverified**; an empty cell or "—" is empty, not zero.
 
 - Files : `stat_club/stat_club.610725e7.parquet` — **911 539 rows**
 - Key : (player_qid or player, seq)
@@ -327,7 +327,7 @@ National-team statistics **by team and year**, read from the "Career statistics"
 
 ### `stat_source`
 
-Provenance of the statistics: the page read for each player (one row per player read, even without a table).
+Provenance of the statistics: the pages read for each player (one row per contributing page; a player without a table keeps one row).
 
 - Files : `stat_source/stat_source.cb237ef7.parquet` — **49 417 rows**
 - Key : (player_qid or player)
@@ -336,8 +336,9 @@ Provenance of the statistics: the page read for each player (one row per player 
 |---|---|---|
 | `player_qid` | VARCHAR | Player's Wikidata QID. |
 | `player` | VARCHAR | Player name. |
-| `source_title` | VARCHAR | Title of the English Wikipedia page read. |
+| `source_title` | VARCHAR | Title of the Wikipedia page read. |
 | `source_revid` | BIGINT | Revision read. |
+| `source_lang` | VARCHAR | Language of that page (`en`, `it`, `es`, `fr`): one row per page contributing to the player's statistics. |
 | `club_rows` | INTEGER | Rows read into `stat_club`. |
 | `national_rows` | INTEGER | Rows read into `stat_national`. |
 

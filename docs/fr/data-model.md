@@ -286,7 +286,7 @@ Sélections en équipe nationale (jeunes comprises), lues dans l'infobox : **une
 
 ### `stat_club`
 
-Statistiques de carrière **par club, saison et compétition**, lues dans la section « Career statistics » de la page Wikipedia anglaise du joueur (joueurs de clubs de Ligue des champions des 7 grands pays, depuis 2010). **Une ligne = un club, une saison, un groupe de compétition.** Valeurs **publiées telles quelles, non vérifiées** ; une cellule vide ou « — » est vide, pas zéro.
+Statistiques de carrière **par club, saison et compétition**, lues sur la page Wikipedia anglaise complétée saison par saison par les pages italienne, espagnole et française (voir `stat_source`) du joueur (joueurs de clubs de Ligue des champions des 7 grands pays, depuis 2010). **Une ligne = un club, une saison, un groupe de compétition.** Valeurs **publiées telles quelles, non vérifiées** ; une cellule vide ou « — » est vide, pas zéro.
 
 - Fichiers : `stat_club/stat_club.610725e7.parquet` — **911 539 lignes**
 - Clé : (player_qid ou player, seq)
@@ -327,7 +327,7 @@ Statistiques en sélection **par équipe nationale et année**, lues dans la sec
 
 ### `stat_source`
 
-Provenance des statistiques : la page lue pour chaque joueur (une ligne par joueur lu, même sans tableau).
+Provenance des statistiques : les pages lues pour chaque joueur (une ligne par page qui contribue ; un joueur sans tableau garde une ligne).
 
 - Fichiers : `stat_source/stat_source.cb237ef7.parquet` — **49 417 lignes**
 - Clé : (player_qid ou player)
@@ -336,8 +336,9 @@ Provenance des statistiques : la page lue pour chaque joueur (une ligne par joue
 |---|---|---|
 | `player_qid` | VARCHAR | QID Wikidata du joueur. |
 | `player` | VARCHAR | Nom du joueur. |
-| `source_title` | VARCHAR | Titre de la page Wikipedia anglaise lue. |
+| `source_title` | VARCHAR | Titre de la page Wikipedia lue. |
 | `source_revid` | BIGINT | Révision lue. |
+| `source_lang` | VARCHAR | Langue de cette page (`en`, `it`, `es`, `fr`) : une ligne par page qui contribue aux statistiques du joueur. |
 | `club_rows` | INTEGER | Lignes lues dans `stat_club`. |
 | `national_rows` | INTEGER | Lignes lues dans `stat_national`. |
 
