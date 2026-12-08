@@ -324,6 +324,8 @@ def export_all(con: duckdb.DuckDBPyConnection, out_dir: str | Path) -> dict:
         manifest["tables"]["top_scorer"] = _write(con, _TOP_SCORER, out, "top_scorer", "top_scorer")
     if con.execute("SELECT count(*) FROM points_adjustment").fetchone()[0]:                  # retraits de points : publiés seulement si `deductions` a été lancé
         manifest["tables"]["points_adjustment"] = _write(con, _POINTS_ADJUSTMENT, out, "points_adjustment", "points_adjustment")
+    if con.execute("SELECT count(*) FROM competition_brand").fetchone()[0]:                  # nom et logo par saison : publiés seulement si `brands` a été lancé
+        manifest["tables"]["competition_brand"] = _write(con, "SELECT * FROM competition_brand ORDER BY code, from_year", out, "competition_brand", "competition_brand")
     if con.execute("SELECT count(*) FROM tournament_squad").fetchone()[0]:
         manifest["tables"]["tournament_squad"] = _write(con, _TOURNAMENT_SQUAD, out, "tournament_squad", "tournament_squad")
     if con.execute("SELECT count(*) FROM tournament_edition").fetchone()[0]:

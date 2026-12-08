@@ -4,6 +4,9 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.42.0 — 2026-12-08
+- **League identity by season**: new table `competition_brand` (schema 44) with the sponsored name and logo of eleven leagues since 2000 (England, Spain, Italy, Germany, France, Portugal, Turkey, Netherlands, Belgium, Russia, Greece). New command `brands`. Some periods have no known logo.
+
 ## Data 1.41.0 — 2026-12-08
 - **37 missing 2025/26 squads** of the first divisions of Belgium, the Netherlands, Portugal and Turkey (Trabzonspor among them), read from the club pages as they were on 15 April 2026.
 - **National team pages**: 230 senior men's teams from the English Wikipedia (crest, FIFA ranking, infobox, honours, last known squad of 215 of them), in five new `national_team*` tables (schema 43). New command `teams`, run by the weekly refresh.

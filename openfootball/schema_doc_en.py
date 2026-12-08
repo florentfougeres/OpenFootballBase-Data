@@ -582,6 +582,19 @@ TABLES_EN: dict[str, tuple[str, str, dict[str, str]]] = {
             "title": "National team (`national_team.title`).",
         },
     ),
+    "competition_brand": (
+        "Sponsored name and logo of a league by season (list taken by hand from Wikipedia). A season outside every period keeps the name and logo of `competition`.", "(code, from_year)",
+        {
+            "code": "Competition code (`competition.code`).",
+            "from_year": "Start year of the first season of the period.",
+            "to_year": "Start year of the last season; empty for the current period.",
+            "name": "Name used during the period; empty: the usual name.",
+            "logo_url": "Logo of the period; empty: no known logo (the site then shows the next known one).",
+            "logo_license": "Licence of the file.",
+            "source_lang": "Language of the wiki hosting the file.",
+            "source_file": "File name on that wiki.",
+        },
+    ),
     "points_adjustment": (
         "Points deducted in a league (sanctions), read from the season's Wikipedia page: scores don't show them, a table computed from matches has to add them.",
         "(competition, season, club)",

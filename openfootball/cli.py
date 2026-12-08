@@ -33,6 +33,7 @@ from openfootball.deductions import import_deductions
 from openfootball.topscorers import import_top_scorers
 from openfootball.nationals import import_national_titles
 from openfootball.teams import import_national_teams
+from openfootball.brands import import_brands
 from openfootball.honours import drop_vacant, ensure_cups, fill_uefa_cup_winners, fill_winners_from_wikipedia, import_winners, relink_winner_clubs, resolve_competition_qids
 from openfootball.reconstruct import reconstruct, reconstruct_from_careers
 from openfootball.stats import COUNTRIES, StatsClient, clean_contradicted_goals, clean_implausible_apps, clean_implausible_goals, import_stats, link_later_mentions, OTHER_LANGS, other_titles, select_active_players, select_all_players, select_players, select_priority_players, select_without_stats
@@ -714,6 +715,14 @@ def teams_cmd(args: argparse.Namespace) -> int:
     return 0
 
 
+def brands_cmd(args: argparse.Namespace) -> int:
+    """Nom de parrainage et logo des championnats selon la saison (liste relevée à la main dans openfootball/brands.py)."""
+    con = connect(args.db)
+    migrate(con)
+    import_brands(con, lambda lang: WikipediaClient(f"{args.cache}_{lang}", lang=lang))
+    return 0
+
+
 def stats_cmd(args: argparse.Namespace) -> int:
     """Statistiques de carrière (section « Career statistics ») des joueurs d'un club de Ligue des champions des pays choisis."""
     con = connect(args.db)
@@ -1195,6 +1204,10 @@ def main(argv: list[str] | None = None) -> int:
     tm.add_argument("--team", nargs="*", help="titres de pages à relire (défaut : toutes les sélections citées par les joueurs)")
     tm.add_argument("--fresh", action="store_true", help="relit les pages (passage hebdomadaire)")
     tm.set_defaults(func=teams_cmd)
+    br = sub.add_parser("brands", help="nom de parrainage et logo des championnats selon la saison (à relancer quand la liste de brands.py change)")
+    br.add_argument("--db", default=DB_DEFAULT)
+    br.add_argument("--cache", default="cache/wikipedia_brands")
+    br.set_defaults(func=brands_cmd)
     st = sub.add_parser("stats", help="statistiques de carrière (matchs, buts par club, saison, compétition, sélection) depuis la page du joueur")
     st.add_argument("--db", default=DB_DEFAULT)
     st.add_argument("--since", type=int, default=2010, help="première saison de Ligue des champions prise en compte (année de début)")

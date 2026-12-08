@@ -587,6 +587,19 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
             "title": "Sélection (`national_team.title`).",
         },
     ),
+    "competition_brand": (
+        "Nom de parrainage et logo d'un championnat selon la saison (liste relevée à la main sur Wikipedia). Une saison hors de toute période garde le nom et le logo de `competition`.", "(code, from_year)",
+        {
+            "code": "Code de la compétition (`competition.code`).",
+            "from_year": "Année de début de la première saison de la période.",
+            "to_year": "Année de début de la dernière saison ; vide pour la période en cours.",
+            "name": "Nom utilisé pendant la période ; vide : le nom habituel.",
+            "logo_url": "Logo de la période ; vide : aucun logo connu (le site affiche alors le suivant connu).",
+            "logo_license": "Licence du fichier.",
+            "source_lang": "Langue du wiki qui héberge le fichier.",
+            "source_file": "Nom du fichier sur ce wiki.",
+        },
+    ),
     "points_adjustment": (
         "Retraits de points d'un championnat (sanctions), lus sur la page Wikipedia de la saison : ils ne se déduisent pas des scores, un classement calculé d'après les matchs doit les ajouter.",
         "(competition, season, club)",
@@ -658,7 +671,7 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
     ),
 }
 
-ORDER = ["squad", "club_season", "squad_source", "club", "competition", "country", "season", "competition_club", "known_gap", "career", "national", "stat_club", "club_page_stat", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "points_adjustment", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "national_team", "national_team_record", "national_team_honour", "national_team_squad", "national_team_alias", "player_profile", "birth", "entity_wiki"]
+ORDER = ["squad", "club_season", "squad_source", "club", "competition", "competition_brand", "country", "season", "competition_club","known_gap", "career", "national", "stat_club", "club_page_stat", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "points_adjustment", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "national_team", "national_team_record", "national_team_honour", "national_team_squad", "national_team_alias", "player_profile", "birth", "entity_wiki"]
 
 INTRO = """# OpenFootballBase — dictionnaire de données
 

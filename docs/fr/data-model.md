@@ -187,6 +187,24 @@ Les compétitions couvertes : championnats du périmètre, championnats partiels
 | `logo_url` | VARCHAR | Miniature du logo du championnat lue dans l'infobox de sa page Wikipedia (hébergée par Wikimedia). Souvent **non libre** : voir `logo_license`. |
 | `logo_license` | VARCHAR | Licence du fichier logo (`Public domain`, `Fair use`…). |
 
+### `competition_brand`
+
+Nom de parrainage et logo d'un championnat selon la saison (liste relevée à la main sur Wikipedia). Une saison hors de toute période garde le nom et le logo de `competition`.
+
+- Fichiers : `competition_brand/competition_brand.3d9b588f.parquet` — **87 lignes**
+- Clé : (code, from_year)
+
+| Colonne | Type | Description |
+|---|---|---|
+| `code` | VARCHAR | Code de la compétition (`competition.code`). |
+| `from_year` | INTEGER | Année de début de la première saison de la période. |
+| `to_year` | INTEGER | Année de début de la dernière saison ; vide pour la période en cours. |
+| `name` | VARCHAR | Nom utilisé pendant la période ; vide : le nom habituel. |
+| `logo_url` | VARCHAR | Logo de la période ; vide : aucun logo connu (le site affiche alors le suivant connu). |
+| `logo_license` | VARCHAR | Licence du fichier. |
+| `source_lang` | VARCHAR | Langue du wiki qui héberge le fichier. |
+| `source_file` | VARCHAR | Nom du fichier sur ce wiki. |
+
 ### `country`
 
 Les pays couverts par `competition`.

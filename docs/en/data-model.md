@@ -187,6 +187,24 @@ The competitions covered: leagues in scope, partial leagues of countries outside
 | `logo_url` | VARCHAR | League logo thumbnail read from the infobox of its Wikipedia page (hosted by Wikimedia). Often **non-free**: see `logo_license`. |
 | `logo_license` | VARCHAR | Licence of the logo file (`Public domain`, `Fair use`…). |
 
+### `competition_brand`
+
+Sponsored name and logo of a league by season (list taken by hand from Wikipedia). A season outside every period keeps the name and logo of `competition`.
+
+- Files : `competition_brand/competition_brand.3d9b588f.parquet` — **87 rows**
+- Key : (code, from_year)
+
+| Column | Type | Description |
+|---|---|---|
+| `code` | VARCHAR | Competition code (`competition.code`). |
+| `from_year` | INTEGER | Start year of the first season of the period. |
+| `to_year` | INTEGER | Start year of the last season; empty for the current period. |
+| `name` | VARCHAR | Name used during the period; empty: the usual name. |
+| `logo_url` | VARCHAR | Logo of the period; empty: no known logo (the site then shows the next known one). |
+| `logo_license` | VARCHAR | Licence of the file. |
+| `source_lang` | VARCHAR | Language of the wiki hosting the file. |
+| `source_file` | VARCHAR | File name on that wiki. |
+
 ### `country`
 
 The countries covered by `competition`.

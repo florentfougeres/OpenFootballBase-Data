@@ -4,6 +4,9 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.42.0 — 2026-12-08
+- **Identité des championnats par saison** : nouvelle table `competition_brand` (schéma 44) avec le nom de parrainage et le logo de onze championnats depuis 2000 (Angleterre, Espagne, Italie, Allemagne, France, Portugal, Turquie, Pays-Bas, Belgique, Russie, Grèce). Nouvelle commande `brands`. Certaines périodes n'ont pas de logo connu.
+
 ## Data 1.41.0 — 2026-12-08
 - **37 effectifs 2025/26 manquants** des premières divisions de Belgique, des Pays-Bas, du Portugal et de Turquie (dont Trabzonspor), lus sur les pages des clubs telles qu'elles étaient le 15 avril 2026.
 - **Fiches des sélections** : 230 sélections A masculines depuis la Wikipedia anglaise (écusson, classement FIFA, infobox, palmarès, dernier effectif connu pour 215 d'entre elles), dans cinq nouvelles tables `national_team*` (schéma 43). Nouvelle commande `teams`, lancée par le passage hebdomadaire.
