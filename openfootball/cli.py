@@ -798,6 +798,7 @@ def values_cmd(args: argparse.Namespace) -> int:
     con = connect(args.db)
     migrate(con)
     compute_values(con)
+    compute_ratings(con)                      # les cartes tiennent compte du niveau de marché : on les recalcule avec les valeurs fraîches
     return 0
 
 

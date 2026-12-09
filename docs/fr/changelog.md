@@ -4,6 +4,10 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.45.2 — 2026-12-09
+- **Cartes de joueur** : le niveau de marché compte maintenant. Jusqu'à 30 points d'après le meilleur rang de la valeur estimée du joueur parmi tous les joueurs d'une saison ; avec les statistiques et les sélections, il ouvre l'argent et l'or sans palmarès (l'or passe d'environ 1 300 à 2 500 joueurs). `values` recalcule maintenant les cartes à la fin.
+- **Valeur des joueurs** : un écart de poste pour les valeurs élevées (les défenseurs et gardiens étaient sous-évalués à stats égales).
+
 ## Data 1.45.1 — 2026-12-09
 - **Valeur des joueurs** : les joueurs d'un effectif qui n'ont pas joué (un troisième gardien, par exemple) ont maintenant une valeur pour chaque saison où ils sont dans un effectif, au lieu d'aucune (+9 000 couples joueur-saison, 299 922 au total). Le modèle a été recalibré ; la précision ne change pas.
 

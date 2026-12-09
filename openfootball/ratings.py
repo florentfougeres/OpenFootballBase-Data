@@ -4,6 +4,7 @@ Trois blocs de points :
 - **stats** (0 à 40) : matchs, buts et passes décisives en club, classés contre les joueurs de MÊME poste et de MÊME décennie de naissance
   (moitié sur le total, moitié sur le rythme depuis 16 ans). Les buts et passes ne comptent ni pour les gardiens ni pour les défenseurs.
 - **palmarès** (0 à 30) : les titres du club dont le joueur est dans l'effectif listé la saison du titre (approximation : il a pu partir ou peu jouer).
+- **niveau de marché** (0 à 30) : le meilleur rang de la valeur estimée du joueur (`player_value`) parmi tous les joueurs d'une même saison (le rang, pas les euros : l'inflation du marché ne pénalise pas les anciens) ; il ouvre l'argent et l'or sans palmarès.
 - **distinctions** : Ballon d'Or, prix FIFA et UEFA, Soulier d'or, onze de l'année… (`AWARD_POINTS`), sans plafond ; elles seules ouvrent le platine.
 Un joueur sans statistiques de club reçoit quand même une carte, notée d'après son palmarès et ses distinctions (bleue, sauf distinction).
 """
@@ -33,7 +34,9 @@ NATIONAL_TITLES_MAX, TITLES_MAX = 20, 40            # titres de sélection (au p
 # Seuils des niveaux (voir `_TIER_SQL`) ; « jeu » = stats de club + sélections.
 PLATINE_DIST, OR_DIST = 55, 8
 OR_STATS, OR_TITLES = 36, 20                        # or aussi : stats dans les 10 % hauts ET palmarès de 20 points (sans distinction)
-ARGENT_STATS, ARGENT_TITLES, BRONZE_STATS = 30, 12, 20          # argent : stats dans le quart haut OU palmarès de 12 points
+ARGENT_STATS, ARGENT_TITLES, BRONZE_STATS = 30, 12, 20
+VALUE_MAX, VALUE_FROM, VALUE_EXP = 30, 0.90, 1.2       # niveau de marché : 0 sous le rang 90 %, 30 points au meilleur rang
+OR_JEU, ARGENT_JEU = 52, 40                          # or (sans palmarès) et argent atteints avec stats + sélections + niveau de marché          # argent : stats dans le quart haut OU palmarès de 12 points
 
 
 def _award_sql() -> str:
@@ -58,6 +61,8 @@ def build_scores(con: duckdb.DuckDBPyConnection) -> int:
         SELECT player_id, position_code FROM (
           SELECT player_id, position_code, row_number() OVER (PARTITION BY player_id ORDER BY count(*) DESC, position_code) rn
           FROM player_club_season WHERE position_code IS NOT NULL GROUP BY player_id, position_code) WHERE rn = 1""")
+    con.execute("""CREATE OR REPLACE TEMP TABLE _vp AS         -- meilleur rang de valeur d'une saison : 0 (le plus bas) à 1 (le plus haut), parmi les joueurs évalués de la saison
+        SELECT player_id, max(pr) AS pk FROM (SELECT player_id, percent_rank() OVER (PARTITION BY season ORDER BY value_eur) AS pr FROM player_value) GROUP BY 1""")
     con.execute("""CREATE OR REPLACE TEMP TABLE _raw AS
         SELECT s.*, coalesce(po.position_code, '?') pos, coalesce(year(b.birth_date), s.first_year - 20) birth_year,
                CASE coalesce(po.position_code, '?') WHEN 'FW' THEN s.apps + 4*(s.goals+s.assists) WHEN 'MF' THEN s.apps + 2*(s.goals+s.assists) ELSE s.apps END AS raw
@@ -99,10 +104,12 @@ def build_scores(con: duckdb.DuckDBPyConnection) -> int:
                coalesce(round(40 * (0.5 * r.p_raw + 0.5 * r.p_rate), 1), 0) AS stats_pts,
                coalesce(cp.caps, 0) AS caps, coalesce(round(cp.caps_pts, 1), 0) AS caps_pts,
                least({TITLES_MAX}, coalesce(pal.pal_pts, 0) + coalesce(nt.pts, 0)) AS titles_pts, coalesce(pal.n_titles, 0) + coalesce(nt.n, 0) AS n_titles,
-               coalesce(d.dist_pts, 0) AS awards_pts
+               coalesce(d.dist_pts, 0) AS awards_pts,
+               round({VALUE_MAX} * power(greatest(0, least(1, (coalesce(vp.pk, 0) - {VALUE_FROM}) / (1 - {VALUE_FROM}))), {VALUE_EXP}), 1) AS value_pts
         FROM player p LEFT JOIN _pct r ON r.player_id = p.id LEFT JOIN _pos po ON po.player_id = p.id
         LEFT JOIN _pal pal ON pal.player_id = p.id LEFT JOIN _dist d ON d.player_id = p.id
-        LEFT JOIN _caps cp ON cp.player_id = p.id LEFT JOIN _ntitles nt ON nt.player_id = p.id""")
+        LEFT JOIN _caps cp ON cp.player_id = p.id LEFT JOIN _ntitles nt ON nt.player_id = p.id
+        LEFT JOIN _vp vp ON vp.player_id = p.id""")
     return con.execute("SELECT count(*) FROM scored").fetchone()[0]
 
 
@@ -111,7 +118,8 @@ _TIER_SQL = f"""CASE
     WHEN awards_pts >= {OR_DIST} THEN 'or'
     WHEN NOT has_stats THEN 'bleu'
     WHEN stats_pts + caps_pts >= {OR_STATS} AND titles_pts >= {OR_TITLES} THEN 'or'
-    WHEN stats_pts + caps_pts >= {ARGENT_STATS} OR titles_pts >= {ARGENT_TITLES} THEN 'argent'
+    WHEN stats_pts + caps_pts + value_pts >= {OR_JEU} THEN 'or'
+    WHEN stats_pts + caps_pts >= {ARGENT_STATS} OR titles_pts >= {ARGENT_TITLES} OR stats_pts + caps_pts + value_pts >= {ARGENT_JEU} THEN 'argent'
     WHEN stats_pts + caps_pts >= {BRONZE_STATS} THEN 'bronze'
     ELSE 'bleu' END"""
 
@@ -125,7 +133,7 @@ def compute_ratings(con: duckdb.DuckDBPyConnection, *, log: Callable[[str], None
     try:
         con.execute("DELETE FROM player_rating")
         con.execute(f"""INSERT INTO player_rating
-            WITH t AS (SELECT *, {_TIER_SQL} AS tier, stats_pts + caps_pts + titles_pts + least(awards_pts, 100) AS total FROM scored)
+            WITH t AS (SELECT *, {_TIER_SQL} AS tier, stats_pts + caps_pts + value_pts + titles_pts + least(awards_pts, 100) AS total FROM scored)
             SELECT player_id, tier,
                    CAST(CASE tier {base} END + floor(CASE tier {width} END * percent_rank() OVER (PARTITION BY tier ORDER BY total)) AS INTEGER) AS rating,
                    nullif(position, '?'), apps, goals, assists, caps, n_titles, stats_pts, caps_pts, titles_pts, awards_pts

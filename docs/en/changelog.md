@@ -4,6 +4,10 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.45.2 — 2026-12-09
+- **Player cards**: market level now counts. Up to 30 points from the player's best rank of estimated value among all players of a season; with stats and caps it opens silver and gold without honours (gold goes from about 1,300 to 2,500 players). `values` now recomputes the cards at the end.
+- **Player value**: a position gap for high values (defenders and goalkeepers were undervalued at equal stats).
+
 ## Data 1.45.1 — 2026-12-09
 - **Player value**: players of a squad who did not play (a third-choice goalkeeper, for example) now get a value for every season they are on a squad, instead of none (+9,000 player-seasons, 299,922 in all). The model was refitted; accuracy is unchanged.
 

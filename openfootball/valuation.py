@@ -91,6 +91,8 @@ SMEAR, SMEAR_PIVOT, SMEAR_EXP = 0.3, 8e6, 0.7                    # le modèle pr
 LAST_EFFECT_YEAR = 2025                                      # dernière saison calibrée : les suivantes reprennent son effet club
 CLUB_EFFECT_FILE = str(Path(__file__).parent / "data" / "club_value_effect.csv")
 STAGE2_LINEAR_BELOW = -2.5                                   # idem vers le bas (le cubique remonterait pour les très petites valeurs)
+# Écart de poste au-dessus de ~1,2 M€ (en log, progressif jusqu'à ~9 M€) : à stats égales, le marché paie plus les défenseurs et gardiens que le modèle (mesuré sur la calibration).
+POS_BOOST = {"DF": 0.12, "GK": 0.10, "MF": 0.03, "FW": -0.03}
 STAGE2_TAIL = 1.0                                            # pente de cette droite, en part de la tangente (le haut de l'échelle est peu sûr : on ne l'étire qu'à moitié)
 
 # Expression SQL de chaque variable, sur les colonnes de la table _feat (+ passes décisives par match et palmarès, joints plus bas).
@@ -313,6 +315,7 @@ def compute_values(con: duckdb.DuckDBPyConnection, *, today: date | None = None,
     # Au-delà de p = X0 le cubique redescendrait (tous les meilleurs au même plafond) : on le prolonge par sa tangente, et la valeur est plafonnée à EUR_CEIL.
     X0 = STAGE2_LINEAR_FROM
     slope = STAGE2_TAIL * (b1 + 2 * b2 * X0 + 3 * b3 * X0 * X0)
+    boost = "CASE position " + " ".join(f"WHEN '{k}' THEN {v}" for k, v in POS_BOOST.items()) + " ELSE 0 END"
     XL = STAGE2_LINEAR_BELOW
     slope_lo = b1 + 2 * b2 * XL + 3 * b3 * XL * XL
     # Effet club-saison (écart moyen, rétréci, entre la valeur de marché et celle du modèle, appris à la calibration) : le marché paie le club que les variables ne voient pas.
@@ -330,7 +333,7 @@ def compute_values(con: duckdb.DuckDBPyConnection, *, today: date | None = None,
             JOIN _year y ON y.t = _feat.t""")
         con.execute(f"""INSERT INTO player_value
             WITH v0 AS (SELECT *, {lin} + eff - 12 AS p FROM _fx), v AS (SELECT *, least(greatest(p, {XL}), {X0}) AS pc FROM v0),
-                 w AS (SELECT *, least(ln({EUR_CEIL}), {a} + {b1} * pc + {b2} * pc ^ 2 + {b3} * pc ^ 3 + {slope} * greatest(p - {X0}, 0) + {slope_lo} * least(p - {XL}, 0) + ceff) AS lv FROM v)
+                 w AS (SELECT *, least(ln({EUR_CEIL}), {a} + {b1} * pc + {b2} * pc ^ 2 + {b3} * pc ^ 3 + {slope} * greatest(p - {X0}, 0) + {slope_lo} * least(p - {XL}, 0) + ceff + {boost} * least(1, greatest(0, ({a} + {b1} * pc + {b2} * pc ^ 2 + {b3} * pc ^ 3 - 14) / 3))) AS lv FROM v)
             SELECT player_id, t || '–' || lpad(CAST((t + 1) % 100 AS VARCHAR), 2, '0'),
                    CAST(greatest(1, least(100, round(100 * ln(greatest(exp(lv), {EUR_FLOOR}) / {EUR_FLOOR}) / ln(2e8 / {EUR_FLOOR})))) AS INTEGER),
                    round(age, 1), position, international, round(level_r, 3), apps_r, goals_r, round(europe_r, 2), round(lv, 4),
