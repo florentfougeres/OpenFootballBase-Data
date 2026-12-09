@@ -487,7 +487,7 @@ Carrière d'entraîneur d'après l'infobox de sa page Wikipedia anglaise (« Tea
 
 ### `match`
 
-Matchs : résultats, calendriers et détails (stade, affluence, arbitre) des championnats, de la Ligue des champions, des Coupes du monde, des Euros, de la Coupe du monde des clubs, de la Libertadores, du dépôt `world` et des sélections nationales depuis 1872. **Source : les données ouvertes du projet OpenFootball (github.com/openfootball, CC0)**, pas Wikipedia ; elles couvrent les saisons récentes et certaines ligues seulement. Un match sans score n'est pas encore joué.
+Matchs : résultats, calendriers et détails (stade, affluence, arbitre) des championnats, de la Ligue des champions, des Coupes du monde, des Euros, de la Coupe du monde des clubs, de la Libertadores, du dépôt `world` et des sélections nationales depuis 1872. **Source : les données ouvertes du projet OpenFootball (github.com/openfootball, CC0)**, pas Wikipedia ; la couverture dépend de la compétition (depuis 2000 pour l'Angleterre, surtout les saisons récentes ailleurs). Un match sans score n'est pas encore joué.
 
 - Fichiers : `match/match.020a8702.parquet` — **191 238 lignes**
 - Clé : (match_id)

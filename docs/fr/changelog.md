@@ -4,6 +4,12 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.43.0 — 2026-12-09
+- **Beaucoup plus de matchs (OpenFootball)** : de 191 238 à 283 490. La Premier League et le Championship depuis 2000/01, les 3e et 4e divisions anglaises, la 3. Liga allemande, une quarantaine de premières divisions jusque-là sans match (Brésil, Argentine, Russie, Suisse, Hongrie, Tchéquie, pays nordiques…), des coupes nationales (League Cup, KNVB-Beker, Taça de Portugal, Coupe de Turquie…), la Ligue Conférence et les tours de qualification des coupes d'Europe. Les saisons déjà présentes gagnent des heures, mi-temps, stades, buteurs et clubs rattachés.
+- Règle d'import : ajouter et compléter, jamais écraser. Une saison dont la source n'a pas tous les résultats, un fichier rangé dans la mauvaise saison ou recopié sous un autre nom sont écartés.
+- Corrigé : les dates d'été 2020 de saisons prolongées n'étaient pas lisibles correctement dans les fichiers texte ; le score à la mi-temps de matchs allés aux tirs au but ne contient plus le score des 90 minutes.
+- Retraits de points depuis 2000 (et non 2010) : 4 sanctions de plus, dont Portsmouth 2009/10.
+
 ## Data 1.42.1 — 2026-12-08
 - Corrections faites à la main : nouveau logo des Girondins de Bordeaux, couleurs blanches pour le Real Madrid.
 

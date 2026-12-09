@@ -171,8 +171,8 @@ Dec 1
 
 
 def test_dialecte_heure_equipe_v_equipe():
-    from openfootball.matches import parse_txt_timed
-    a, b, c, d = parse_txt_timed(CWC, 2022, "x")
+    from openfootball.oftxt import parse_txt
+    a, b, c, d = parse_txt(CWC, 2022, "x")
     assert (a.home, a.away, a.ft, a.ht, a.et, a.pen, a.round) == ("Wydad AC", "Al Hilal", (1, 1), (0, 0), (1, 1), (3, 5), "Round 2")
     assert (b.ft, b.ht, b.day.isoformat()) == ((0, 1), (0, 0), "2023-02-04")
     assert (c.kickoff, c.ft, c.day.isoformat()) == ("18:00", (2, 0), "2023-02-05")        # continuation : reprend l'heure ; la date sans année suit
@@ -180,15 +180,15 @@ def test_dialecte_heure_equipe_v_equipe():
 
 
 def test_dialecte_selections_avec_buteurs():
-    from openfootball.matches import parse_txt_intl
-    a, b = parse_txt_intl(INTL, 2022, "x")
+    from openfootball.oftxt import parse_txt
+    a, b = parse_txt(INTL, 2022, "x")
     assert (a.home, a.away, a.ft, a.ground, a.group) == ("Qatar", "Ecuador", (0, 2), "Al Khor, Qatar", "Group A")
     assert [(g.side, g.player, g.minute, g.kind) for g in a.goals] == [("away", "Enner Valencia", "16", "penalty"), ("away", "Enner Valencia", "31", "goal")]
     assert [(g.side, g.player) for g in b.goals] == [("home", "Mohammed Muntari"), ("away", "Boulaye Dia"), ("away", "Famara Diédhiou"), ("away", "Bamba Dieng")]
 
 
 def test_tirs_au_but_sans_prolongation_et_annee_d_une_saison_non_chronologique():
-    from openfootball.matches import parse_txt_timed
+    from openfootball.oftxt import parse_txt
     txt = """▪ Matchday 1
   Wed Oct 2 2024
     18:00  A v B   2-4 pen. (1-1, 0-1)
@@ -198,7 +198,7 @@ def test_tirs_au_but_sans_prolongation_et_annee_d_une_saison_non_chronologique()
   Sat Jan 11
     16:00  E v F   1-0
 """
-    a, b, c = parse_txt_timed(txt, 2024, "x", split=True)
+    a, b, c = parse_txt(txt, 2024, "x", split=True)
     assert (a.ft, a.ht, a.pen) == ((1, 1), (0, 1), (2, 4))
     assert (b.day.isoformat(), c.day.isoformat()) == ("2024-09-27", "2025-01-11")        # septembre reste 2024 malgré l'ordre du fichier
 
@@ -233,7 +233,7 @@ def test_rattachement_des_noms_de_joueurs_a_l_effectif(con):
 
 
 def test_championnat_de_world_rattache_a_notre_competition():
-    from openfootball.matches import _txt_target
+    from openfootball.oftxt import _txt_target
     assert _txt_target("world", "africa/algeria/2024-25_dz1.txt")[:3] == ("DZA-L1", "2024/25", 2024)
     assert _txt_target("world", "africa/zambia/2024_zm9.txt")[:2] == ("OF:zm9", "2024")            # sans équivalent chez nous : reste « OF:* »
     assert _txt_target("club-worldcup", "2022/clubworldcup.txt")[:2] == ("FIFA-CWC", "2022")
@@ -241,7 +241,7 @@ def test_championnat_de_world_rattache_a_notre_competition():
 
 
 def test_annee_d_un_tournoi_liste_par_groupe_et_passage_du_nouvel_an():
-    from openfootball.matches import parse_txt_timed
+    from openfootball.oftxt import parse_txt
     grp = """▪ Group A
   Tue Mar 3 2020
     21:00  A v B   1-1
@@ -251,9 +251,9 @@ def test_annee_d_un_tournoi_liste_par_groupe_et_passage_du_nouvel_an():
   Wed Mar 10
     21:00  E v F   0-1
 """
-    a, b, c = parse_txt_timed(grp, 2020, "x")
+    a, b, c = parse_txt(grp, 2020, "x")
     assert [m.day.isoformat() for m in (a, b, c)] == ["2020-03-03", "2020-12-09", "2020-03-10"]          # décembre puis mars : toujours 2020
-    ny = parse_txt_timed("▪ Final stage\n  Sat Dec 30 2023\n    21:00  A v B   1-1\n  Sat Jan 13\n    21:00  C v D   2-0\n", 2023, "x")
+    ny = parse_txt("▪ Final stage\n  Sat Dec 30 2023\n    21:00  A v B   1-1\n  Sat Jan 13\n    21:00  C v D   2-0\n", 2023, "x")
     assert [m.day.isoformat() for m in ny] == ["2023-12-30", "2024-01-13"]                                  # le Nouvel An passe une fois
 
 

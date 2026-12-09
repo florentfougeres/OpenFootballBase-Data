@@ -265,19 +265,30 @@ class WriteReport:
     unmatched: set[str] = field(default_factory=set)       # équipes sans club correspondant
 
 
-def write_matches(con: duckdb.DuckDBPyConnection, code: str, label: str, matches: list[Match]) -> WriteReport:
-    """Remplace les matchs de cette compétition-saison (un import = l'état courant de la source)."""
+def write_matches(con: duckdb.DuckDBPyConnection, code: str, label: str, matches: list[Match], *, replace: bool = True) -> WriteReport:
+    """Remplace les matchs de cette compétition-saison (un import = l'état courant de la source) ; `replace=False` les ajoute à ceux qui y sont."""
     report = WriteReport()
     index = _club_index(con, code, label)
     next_id = con.execute("SELECT coalesce(max(id), 0) + 1 FROM match").fetchone()[0]
     con.execute("BEGIN")
     try:
-        for child in ("match_goal", "match_lineup", "match_card", "match_result_source"):
-            con.execute(f"DELETE FROM {child} WHERE match_id IN (SELECT id FROM match WHERE competition_code = ? AND season_label = ?)", [code, label])
-        con.execute("DELETE FROM match WHERE competition_code = ? AND season_label = ?", [code, label])
-        resolved = resolve_teams(index, {t for m in matches for t in (m.home, m.away)}) if index else {}
+        if replace:
+            for child in ("match_goal", "match_lineup", "match_card", "match_result_source"):
+                con.execute(f"DELETE FROM {child} WHERE match_id IN (SELECT id FROM match WHERE competition_code = ? AND season_label = ?)", [code, label])
+            con.execute("DELETE FROM match WHERE competition_code = ? AND season_label = ?", [code, label])
+        # En ajout, les équipes déjà là comptent : leur club est pris (« Inter Club d'Escaldes » n'est pas l'Inter), et un même club garde le nom déjà utilisé.
+        there = {} if replace else dict(con.execute("SELECT home_name, home_club_id FROM match WHERE competition_code = ?1 AND season_label = ?2"
+                                                    " UNION SELECT away_name, away_club_id FROM match WHERE competition_code = ?1 AND season_label = ?2", [code, label]).fetchall())
+        resolved = resolve_teams(index, {t for m in matches for t in (m.home, m.away)} | set(there)) if index else {}
+        named = {cid: name for name, cid in there.items() if cid is not None}
+        for team, cid in list(resolved.items()):       # « KRC Genk » est « Genk » (seul un sigle diffère) ; « Inter Club d'Escaldes » n'est pas « Inter »
+            words = set(norm(team).split())
+            same = {c for c, name in named.items() if (base := set(norm(name).split())) and base <= words and all(len(w) <= 3 for w in words - base)}
+            if cid is None and len(same) == 1:
+                resolved[team] = same.pop()
         for m in matches:
             hid, aid = resolved.get(m.home), resolved.get(m.away)
+            home, away = named.get(hid, m.home), named.get(aid, m.away)
             if hid is None and index:
                 report.unmatched.add(m.home)
             if aid is None and index:
@@ -285,7 +296,7 @@ def write_matches(con: duckdb.DuckDBPyConnection, code: str, label: str, matches
             con.execute("INSERT INTO match (id, competition_code, season_label, round, group_name, match_date, kickoff, home_name, away_name, home_club_id, away_club_id,"
                         " ft_home, ft_away, ht_home, ht_away, et_home, et_away, pen_home, pen_away, ground, attendance, referee, source_ref)"
                         " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [
-                next_id, code, label, m.round, m.group, m.day, m.kickoff, m.home, m.away, hid, aid,
+                next_id, code, label, m.round, m.group, m.day, m.kickoff, home, away, hid, aid,
                 *(m.ft or (None, None)), *(m.ht or (None, None)), *(m.et or (None, None)), *(m.pen or (None, None)),
                 m.ground, m.attendance, m.referee, m.source_ref])
             for seq, g in enumerate(m.goals, 1):
@@ -553,201 +564,12 @@ def import_full(con: duckdb.DuckDBPyConnection, client: OpenFootballClient, *, f
     return total
 
 
-# --------------------------------------------------------------------------------------------------
-# Autres dépôts au format Football.TXT : deux « dialectes » de lignes de match.
-#   1. « HH:MM  Équipe (PAY) v Équipe (PAY)  2-1 (1-0) » regroupés par date sous « ▪ Tour » : club-worldcup, south-america (Libertadores, Sudamericana), world.
-#   2. « Équipe  0-2 Équipe  @ Stade » avec la liste des buteurs sur la ligne suivante : internationals (sélections, depuis 1872).
-
-_TXT_DATE = re.compile(r"^\s*\w{3} (?P<mon>\w{3}) (?P<day>\d{1,2})(?: (?P<year>\d{4}))?\s*$")
-_TIMED = re.compile(r"^\s+(?:(?P<t>\d{2}:\d{2})\s+)?(?P<h>\S.*?)\s+v\s+(?P<a>\S.*?)(?:\s{2,}(?P<s>\d+-\d+.*))?\s*$")
-_INTL = re.compile(r"^\s{2}(?P<h>\S.*?)\s{2,}(?P<s>\d+-\d+(?: pen\. \d+-\d+)?(?: a\.e\.t\.)?(?: \([^)]*\))?)\s+(?P<a>\S.*?)(?:\s+@\s+(?P<g>.*?))?\s*$")
-_PAIR = re.compile(r"(\d+)-(\d+)")
-
-
-# Championnats du dépôt `world` qui existent chez nous : clé de fichier -> notre code. Les autres restent « OF:<clé> ».
-WORLD_TO_OURS: dict[str, str] = {
-    "au1": "AUS-L1", "cafcl": "CAF-CL", "cn1": "CHN-L1", "dz1": "DZA-L1", "eg1": "EGY-L1", "gh1": "GHA-L1", "il1": "ISR-L1", "jp1": "JPN-L1",
-    "kz1": "KAZ-L1", "ma1": "MAR-L1", "mls": "USA-MLS", "mx1": "MEX-L1", "sa1": "SAU-PL", "sn1": "SEN-L1", "za1": "ZAF-L1", "ng1": "NGA-L1",
-    "zw1": "ZWE-L1", "tz1": "TZA-L1", "ug1": "UGA-L1", "zm1": "ZMB-L1",
-}
-
-
-def _tail(s: str | None) -> tuple[tuple | None, tuple | None, tuple | None, tuple | None]:
-    """`2-1 (1-0)` | `3-5 pen. 1-1 a.e.t. (1-1, 0-0)` | `2-1 a.e.t. (1-1, 0-0)` -> (temps réglementaire, mi-temps, prolongation, tirs au but)."""
-    if not s:
-        return None, None, None, None
-    pairs = lambda t: [(int(a), int(b)) for a, b in _PAIR.findall(t)]
-    pen = None
-    if " pen." in s:
-        head, s = s.split(" pen.", 1)
-        pen = (pairs(head) or [None])[0]
-    main, _, paren = s.partition("(")
-    mp, pp = pairs(main), pairs(paren)
-    if not mp and len(pp) > 1:                         # « 2-4 pen. (1-1, 0-1) » : tirs au but, puis (temps réglementaire, mi-temps)
-        return pp[0], pp[1], None, pen
-    if "a.e.t." in main:
-        return (pp[0] if pp else None), (pp[1] if len(pp) > 1 else None), (mp[0] if mp else None), pen
-    return (mp[0] if mp else None), (pp[0] if pp else None), None, pen
-
-
-def _strip_country(name: str) -> str:
-    return re.sub(r"\s+\([A-Z]{2,4}\)$", "", name.strip())
-
-
-def _calendar(hint_year: int, split: bool = False):
-    """Date d'une ligne « Sat Feb 4 » : l'année explicite quand il y en a une. Sinon, pour une saison « 2024/25 » (`split`), juillet-décembre = 2024 et
-    janvier-juin = 2025 ; pour une année civile, celle de la date précédente, +1 si le mois chute d'au moins 6 (les journées ne sont pas toujours listées dans l'ordre)."""
-    state = {"year": hint_year, "month": 0}
-
-    def to_date(m: re.Match) -> date | None:
-        mon = _MONTHS.get(m["mon"])
-        if not mon:
-            return None
-        if m["year"]:
-            state["year"] = int(m["year"])
-        elif split:
-            state["year"] = hint_year if mon >= 7 else hint_year + 1
-        elif state["month"] >= 11 and mon <= 2 and state["year"] == hint_year:      # novembre/décembre -> janvier/février : le tournoi passe le Nouvel An (une seule fois)
-            state["year"] += 1
-        state["month"] = mon
-        try:
-            return date(state["year"], mon, int(m["day"]))
-        except ValueError:
-            return None
-    return to_date
-
-
-def parse_txt_timed(text: str, hint_year: int, ref: str, split: bool = False) -> list[Match]:
-    """Dialecte 1. Une ligne sans heure (continuation) reprend l'heure de la précédente."""
-    out: list[Match] = []
-    to_date = _calendar(hint_year, split)
-    rnd, day, kick = None, None, None
-    for line in text.splitlines():
-        if line.startswith("▪"):
-            rnd = line[1:].strip() or None
-        elif m := _TXT_DATE.match(line):
-            day = to_date(m)
-        elif day and (m := _TIMED.match(line)) and not line.lstrip().startswith("#"):
-            kick = m["t"] or kick
-            ft, ht, et, pen = _tail(m["s"])
-            out.append(Match(_strip_country(m["h"]), _strip_country(m["a"]), round=rnd, day=day, kickoff=kick, ft=ft, ht=ht, et=et, pen=pen, source_ref=ref))
-    return out
-
-
-_INTL_GOAL = re.compile(rf"(?P<name>[^\d;()]+?)\s+(?P<mins>{_MIN}'(?:\((?:og|p|pen)\))?(?:,\s*{_MIN}'(?:\((?:og|p|pen)\))?)*)")
-
-
-def _intl_goals(text: str, ft) -> list[Goal]:
-    text = text.strip()
-    parts = [p.strip() for p in (text[1:-1] if text.startswith("(") and text.endswith(")") else text).split(";")]
-    sides = ["home", "away"] if len(parts) == 2 else ["away" if ft and ft[0] == 0 else "home"]
-    out = []
-    for side, part in zip(sides, parts):
-        for g in _INTL_GOAL.finditer(part):
-            for mm in re.finditer(rf"({_MIN})'(?:\((og|p|pen)\))?", g["mins"]):
-                out.append(Goal(side, g["name"].strip(), mm.group(1), _kind(mm.group(2))))
-    return out
-
-
-def parse_txt_intl(text: str, hint_year: int, ref: str, split: bool = False) -> list[Match]:
-    """Dialecte 2 (internationals) : date seule sur sa ligne, puis « Équipe  score Équipe  @ stade » et les buteurs entre parenthèses."""
-    out: list[Match] = []
-    to_date = _calendar(hint_year, split)
-    rnd, group, day = None, None, None
-    lines = text.splitlines()
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        if line.startswith("▪"):
-            rnd = line[1:].strip() or None
-            group = rnd if rnd and rnd.lower().startswith("group") else None
-        elif m := _TXT_DATE.match(line):
-            day = to_date(m)
-        elif (m := _INTL.match(line)) and not line.lstrip().startswith("#"):
-            ft, ht, et, pen = _tail(m["s"])
-            goals: list[Goal] = []
-            if i + 1 < len(lines) and lines[i + 1].startswith("     ("):
-                buf = lines[i + 1].strip()
-                while not buf.endswith(")") and i + 2 < len(lines):
-                    i += 1
-                    buf += " " + lines[i + 1].strip()
-                i += 1
-                goals = _intl_goals(buf, ft)
-            out.append(Match(m["h"].strip(), m["a"].strip(), round=rnd, group=group, day=day, ft=ft, ht=ht, et=et, pen=pen,
-                             ground=m["g"], goals=goals, source_ref=ref))
-        i += 1
-    return out
-
-
 def _tree(client: OpenFootballClient, repo: str) -> list[str]:
     """Chemins des fichiers d'un dépôt (un seul appel à l'API GitHub, relu à chaque passage pour voir les nouvelles saisons)."""
     text = client.get(f"https://api.github.com/repos/openfootball/{repo}/git/trees/master?recursive=1", fresh=True)
-    return [t["path"] for t in json.loads(text or "{}").get("tree", []) if t.get("type") == "blob"]
-
-
-def _txt_target(repo: str, path: str) -> tuple[str, str, int, Callable] | None:
-    """Fichier -> (code, saison, année de départ, lecteur) ; None si le fichier n'est pas un résultat à importer."""
-    name = path.rsplit("/", 1)[-1]
-    if repo == "club-worldcup" and (m := re.fullmatch(r"(\d{4})/clubworldcup\.txt", path)):
-        return "FIFA-CWC", m[1], int(m[1]), parse_txt_timed
-    if repo == "champions-league" and (m := re.fullmatch(r"(\d{4})-(\d{2})/cl\.txt", path)) and int(m[1]) >= 2010:         # les saisons que football.json n'a pas (2020/21 à 2023/24, 2025/26)
-        return "UEFA-CL", f"{m[1]}/{m[2]}", int(m[1]), parse_txt_timed
-    if repo == "south-america" and (m := re.fullmatch(r"copa-libertadores/(\d{4})_(copal|copas)\.txt", path)):
-        return ("CONMEBOL-CL" if m[2] == "copal" else "OF:copa-sudamericana"), m[1], int(m[1]), parse_txt_timed
-    if repo == "world" and (m := re.fullmatch(r"(\d{4})(?:-(\d{2}))?_([\w.-]+)\.txt", name)) and path.count("/") >= 1 and "attic" not in path:
-        return WORLD_TO_OURS.get(m[3], f"OF:{m[3]}"), (f"{m[1]}/{m[2]}" if m[2] else m[1]), int(m[1]), parse_txt_timed
-    if repo == "internationals" and (m := re.fullmatch(r"([a-z_]+)/(\d{4})(?:-(\d{2}))?_[\w.-]+\.txt", path)) and m[1] not in ("fifa_world_cup", "uefa_euro", "more"):
-        return f"OF:{m[1]}", (f"{m[2]}/{m[3]}" if m[3] else m[2]), int(m[2]), parse_txt_intl
-    return None
-
-
-def complete_scores(con: duckdb.DuckDBPyConnection, code: str, label: str, matches: list[Match]) -> int:
-    """Donne leur score aux matchs d'une compétition-saison déjà lue qui n'en ont pas, d'après une autre lecture de la même source (même club à domicile, même club à
-    l'extérieur, même jour quand les deux le connaissent). Ne change jamais un score existant. Rend le nombre de matchs complétés."""
-    index = _club_index(con, code, label)
-    resolved = resolve_teams(index, {t for m in matches for t in (m.home, m.away)}) if index else {}
-    done = 0
-    for m in matches:
-        hid, aid = resolved.get(m.home), resolved.get(m.away)
-        if m.ft is None or hid is None or aid is None:
-            continue
-        row = con.execute("""SELECT id FROM match WHERE competition_code = ? AND season_label = ? AND home_club_id = ? AND away_club_id = ? AND ft_home IS NULL
-                             AND (match_date IS NULL OR ?::DATE IS NULL OR match_date = ?::DATE)""", [code, label, hid, aid, m.day, m.day]).fetchone()
-        if row:
-            con.execute("UPDATE match SET ft_home = ?, ft_away = ?, ht_home = coalesce(ht_home, ?), ht_away = coalesce(ht_away, ?), et_home = coalesce(et_home, ?), et_away = coalesce(et_away, ?),"
-                        " pen_home = coalesce(pen_home, ?), pen_away = coalesce(pen_away, ?) WHERE id = ?",
-                        [*m.ft, *(m.ht or (None, None)), *(m.et or (None, None)), *(m.pen or (None, None)), row[0]])
-            done += 1
-    return done
-
-
-def import_txt_repos(con: duckdb.DuckDBPyConnection, client: OpenFootballClient, *, repos: list[str] | None = None, fresh_from: int | None = None,
-                     already: set[str] = frozenset(), log_fn: Callable[[str], None] = print) -> dict[str, WriteReport]:
-    """Coupe du monde des clubs, Copa Libertadores et Sudamericana, championnats de `world`, matchs de sélections de `internationals`."""
-    fresh_from = fresh_from if fresh_from is not None else date.today().year - 1
-    done: dict[str, WriteReport] = {}
-    for repo in repos or ["champions-league", "club-worldcup", "south-america", "world", "internationals"]:
-        n = 0
-        for path in _tree(client, repo):
-            target = _txt_target(repo, path)
-            if not target:
-                continue
-            code, label, year, reader = target
-            if f"{code} {label}" in already:               # déjà lu dans une source plus complète pour cette saison (football.json) : on ne l'écrase pas
-                if code == "UEFA-CL":                      # mais on y prend les scores qu'elle n'a pas (la finale 2024/25 n'y a pas le sien)
-                    text = client.get(f"{RAW}/{repo}/master/{path}", fresh=year >= fresh_from)
-                    filled = complete_scores(con, code, label, reader(text, year, f"{repo}/{path}", "/" in label) if text else [])
-                    if filled:
-                        log_fn(f"  {code} {label} : {filled} score(s) complété(s) depuis {repo}")
-                continue
-            text = client.get(f"{RAW}/{repo}/master/{path}", fresh=year >= fresh_from)
-            matches = reader(text, year, f"{repo}/{path}", "/" in label) if text else []
-            if matches:
-                done[f"{code} {label}"] = write_matches(con, code, label, matches)
-                set_competition_name(con, code, next((l for l in text.splitlines() if l.startswith("=")), None))
-                n += len(matches)
-        log_fn(f"  {repo} : {n} matchs")
-    return done
+    if text is None:                    # dépôt renommé ou retiré : une liste vide ferait supprimer ses compétitions par `purge_unseen`
+        raise RuntimeError(f"dépôt OpenFootball introuvable : {repo}")
+    return [t["path"] for t in json.loads(text).get("tree", []) if t.get("type") == "blob"]
 
 
 def purge_unseen(con: duckdb.DuckDBPyConnection, seen: set[str]) -> int:

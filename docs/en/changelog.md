@@ -4,6 +4,12 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.43.0 — 2026-12-09
+- **Many more matches (OpenFootball)**: from 191,238 to 283,490. The Premier League and Championship since 2000/01, the English third and fourth tiers, Germany's 3. Liga, some forty first divisions that had no match until now (Brazil, Argentina, Russia, Switzerland, Hungary, Czechia, the Nordic countries…), national cups (League Cup, KNVB-Beker, Taça de Portugal, Turkish Cup…), the Conference League and the qualifying rounds of the European cups. Seasons already there gain kick-off times, half-times, grounds, goalscorers and club links.
+- Import rule: add and fill, never overwrite. A season whose source lacks some results, a file filed under the wrong season or copied under another name are left out.
+- Fixed: summer 2020 dates of extended seasons are now read correctly from the text files; the half-time score of matches decided on penalties no longer holds the 90-minute score.
+- Points deductions since 2000 (instead of 2010): 4 more, including Portsmouth 2009/10.
+
 ## Data 1.42.1 — 2026-12-08
 - Hand-edited fixes: new logo for Girondins de Bordeaux, white colours for Real Madrid.
 

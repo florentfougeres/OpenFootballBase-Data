@@ -333,7 +333,7 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
     ),
     "match": (
         "Matchs : résultats, calendriers et détails (stade, affluence, arbitre) des championnats, de la Ligue des champions, des Coupes du monde, des Euros, de la Coupe du monde des clubs, de la Libertadores, du dépôt `world` et des sélections nationales depuis 1872. "
-        "**Source : les données ouvertes du projet OpenFootball (github.com/openfootball, CC0)**, pas Wikipedia ; elles couvrent les saisons récentes et certaines ligues seulement. "
+        "**Source : les données ouvertes du projet OpenFootball (github.com/openfootball, CC0)**, pas Wikipedia ; la couverture dépend de la compétition (depuis 2000 pour l'Angleterre, surtout les saisons récentes ailleurs). "
         "Un match sans score n'est pas encore joué.", "(match_id)",
         {
             "match_id": "Identifiant du match (clé de jointure avec `match_goal`).",

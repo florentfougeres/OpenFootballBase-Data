@@ -13,13 +13,14 @@ from openfootball.audit import run_audit
 from openfootball.backfill import fill_gaps_from_history, run_backfill
 from openfootball.selection import import_selection, import_selectors
 from openfootball.coaches import import_coach_careers, season_managers, add_season_mandates, fill_coach_flags, import_coaches
+from openfootball.oftxt import import_domestic, import_txt_repos
 from openfootball.playersdata import import_players
 from openfootball.wikiresults import LEAGUES as WIKI_LEAGUES, import_wikipedia_results
 from openfootball.uefaresults import import_uefa_results
 from openfootball.tournaments import import_tournament_history
 from openfootball.history import CUPS as NATIONAL_CUPS, import_cup_seasons, import_tournament_squads
 from openfootball.footballbox import BIG_FIVE, PRIORITY_CLUBS, import_club_boxes
-from openfootball.matches import OpenFootballClient, current_start_year, drop_cancelled_fixtures, import_full, import_leagues, import_tournaments, import_txt_repos, link_match_players, purge_unseen
+from openfootball.matches import OpenFootballClient, current_start_year, drop_cancelled_fixtures, import_full, import_leagues, import_tournaments, link_match_players, purge_unseen
 from openfootball.checks import run_checks
 from openfootball.db import connect, migrate
 from openfootball.enrich import add_career_clubs, check_images, enrich_edition_logos, enrich_club_facts, enrich_player_ids, enrich_match_competition_logos, fill_shirt_numbers, enrich_player_photos, enrich_birth_dates, enrich_career_clubs, enrich_context_labels, enrich_league_logos, enrich_logos, enrich_wiki_links
@@ -860,6 +861,8 @@ def matches_cmd(args: argparse.Namespace) -> int:
         done |= import_tournaments(con, client)
         import_full(con, client)                       # après les championnats : ils recréent les matchs, donc leur détail
         done |= import_txt_repos(con, client, already=set(done))
+        for key, report in import_domestic(con, client).items():      # après les autres sources : il n'ajoute que ce qui manque
+            done.setdefault(key, report)
         langs = ("en", "fr", "es")
         # saisons passées d'abord, depuis le cache (elles ne changent plus) : clients créés AVANT le mode « frais », qui est lu à la création
         big = ("ENG-PL", "ITA-SA", "DEU-BL", "ESP-LL", "FRA-L1")
@@ -1183,7 +1186,7 @@ def main(argv: list[str] | None = None) -> int:
     ts.set_defaults(func=topscorers_cmd)
     dd = sub.add_parser("deductions", help="retraits de points des championnats (pages Wikipedia de saison)")
     dd.add_argument("--db", default=DB_DEFAULT)
-    dd.add_argument("--since", type=int, default=2010)
+    dd.add_argument("--since", type=int, default=2000)
     dd.add_argument("--current-only", action="store_true", help="ne relit que la saison en cours (passage hebdomadaire)")
     dd.set_defaults(func=deductions_cmd)
     cst = sub.add_parser("clubstats", help="statistiques des pages « saison du club » (cinq grands championnats)")

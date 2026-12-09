@@ -456,14 +456,16 @@ def test_fixtures_of_a_season_cut_short_are_dropped_but_played_matches_stay():
 
 def test_a_missing_score_is_filled_from_another_reading_of_the_same_source_but_a_known_score_never_changes():
     from datetime import date
-    from openfootball.matches import Match, complete_scores
+    from openfootball.matches import Match
+    from openfootball.oftxt import fill_matches
     c = _db()
     c.execute("INSERT INTO club (id, name_en, country_code, wikipedia_title) VALUES (3, 'Besiktas JK', 'TUR', 'Besiktas JK')")
     c.execute("INSERT INTO club_season (id, club_id, season_id, competition_id) VALUES (2, 3, 1, 1)")
     _match(c, 1, "TUR-SL", "2017/18", "Galatasaray", "Besiktas JK", 2, 3, score=None, day="2018-05-31")
     _match(c, 2, "TUR-SL", "2017/18", "Besiktas JK", "Galatasaray", 3, 2, score=(3, 3), day="2018-06-07")
     got = [Match("Galatasaray", "Besiktas JK", day=date(2018, 5, 31), ft=(5, 0)), Match("Besiktas JK", "Galatasaray", day=date(2018, 6, 7), ft=(0, 9))]
-    assert complete_scores(c, "TUR-SL", "2017/18", got) == 1
+    done = fill_matches(c, "TUR-SL", "2017/18", got)
+    assert (done["score"], done["conflict"]) == (1, 1)
     assert c.execute("SELECT id, ft_home, ft_away FROM match ORDER BY id").fetchall() == [(1, 5, 0), (2, 3, 3)]
 
 

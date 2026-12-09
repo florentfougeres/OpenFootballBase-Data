@@ -77,7 +77,7 @@ def import_players(con: duckdb.DuckDBPyConnection, client: OpenFootballClient, *
     rows: list = []
     for path in _tree(client, "players"):
         if path.endswith(".players.txt") and not path.startswith("attic/"):
-            if text := client.get(f"{RAW}/players/master/{path}"):
+            if text := client.get(f"{RAW}/players/master/{path}", fresh=True):      # le dépôt est encore mis à jour : jamais la copie d'un ancien passage
                 rows += parse_players(text)
     stats = link_players(con, rows)
     log_fn(f"  joueurs OpenFootball : {stats['rows']} lignes, {stats['linked']} reliées (nom + naissance), {stats['ambiguous']} ambiguës, "
