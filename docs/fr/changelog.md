@@ -4,6 +4,9 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.45.3 — 2026-12-09
+- **Cartes de joueur** : le haut de l'or est étiré (la note suit le rang dans le niveau élevé à la puissance 3). L'or compte environ 2 500 joueurs, et les 10 % du haut recevaient tous 89 ; seuls les tout premiers l'ont maintenant, et un joueur comme Bruno Fernandes (89) n'est plus au niveau de Mason Mount ou Noussair Mazraoui (87).
+
 ## Data 1.45.2 — 2026-12-09
 - **Cartes de joueur** : le niveau de marché compte maintenant. Jusqu'à 30 points d'après le meilleur rang de la valeur estimée du joueur parmi tous les joueurs d'une saison ; avec les statistiques et les sélections, il ouvre l'argent et l'or sans palmarès (l'or passe d'environ 1 300 à 2 500 joueurs). `values` recalcule maintenant les cartes à la fin.
 - **Valeur des joueurs** : un écart de poste pour les valeurs élevées (les défenseurs et gardiens étaient sous-évalués à stats égales).

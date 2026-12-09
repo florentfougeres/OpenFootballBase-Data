@@ -28,6 +28,7 @@ AWARD_POINTS: dict[str, tuple[int, int, int]] = {
 }
 TITLE_POINTS = {5: 8, 1: 4}                         # niveau de compétition : continentale/internationale 8, championnat 4, le reste (coupes) 2
 TIER_BASE = {"bleu": 45, "bronze": 60, "argent": 70, "or": 80, "platine": 90}
+TIER_CURVE = {"or": 3}                              # l'or est large (plus de 2 000 joueurs) : un exposant sur le rang étire le haut, pour qu'un top 10 % ne reçoive pas la même note que le tout premier
 TIER_WIDTH = {"bleu": 14.99, "bronze": 9.99, "argent": 9.99, "or": 9.99, "platine": 9.99}
 CAPS_MAX, CAPS_FULL, CAPS_FLOOR = 15, 100, 0.25     # sélections : 15 points à 100 sélections dans la meilleure sélection ; une sélection au rang 200 pèse 25 %
 NATIONAL_TITLES_MAX, TITLES_MAX = 20, 40            # titres de sélection (au plus 20) ajoutés aux titres de club (au plus 30), le tout plafonné à 40
@@ -129,13 +130,14 @@ def compute_ratings(con: duckdb.DuckDBPyConnection, *, log: Callable[[str], None
     n = build_scores(con)
     base = " ".join(f"WHEN '{t}' THEN {b}" for t, b in TIER_BASE.items())
     width = " ".join(f"WHEN '{t}' THEN {w}" for t, w in TIER_WIDTH.items())
+    curve = " ".join(f"WHEN '{t}' THEN {c}" for t, c in TIER_CURVE.items())
     con.execute("BEGIN")
     try:
         con.execute("DELETE FROM player_rating")
         con.execute(f"""INSERT INTO player_rating
             WITH t AS (SELECT *, {_TIER_SQL} AS tier, stats_pts + caps_pts + value_pts + titles_pts + least(awards_pts, 100) AS total FROM scored)
             SELECT player_id, tier,
-                   CAST(CASE tier {base} END + floor(CASE tier {width} END * percent_rank() OVER (PARTITION BY tier ORDER BY total)) AS INTEGER) AS rating,
+                   CAST(CASE tier {base} END + floor(CASE tier {width} END * power(percent_rank() OVER (PARTITION BY tier ORDER BY total), CASE tier {curve} ELSE 1 END)) AS INTEGER) AS rating,
                    nullif(position, '?'), apps, goals, assists, caps, n_titles, stats_pts, caps_pts, titles_pts, awards_pts
             FROM t""")
         con.execute("COMMIT")
