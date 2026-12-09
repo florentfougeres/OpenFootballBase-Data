@@ -4,6 +4,10 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.44.0 — 2026-12-09
+- **Distinctions individuelles** : classements du Ballon d'Or depuis 1956 (70 éditions jusqu'en 2026, pas d'édition en 2020), puis le Joueur FIFA de l'année et The Best, le Joueur UEFA de l'année, le Soulier d'or européen, le Ballon d'or africain (France Football et CAF), le Joueur sud-américain de l'année (El Mundo et El País), le Golden Boy, les trophées Kopa, Yachine et Gerd Müller, les joueurs de l'année PFA et FWA, les prix de la Ligue des champions (joueur, jeune, prix par poste), et l'équipe type UEFA et le onze mondial FIFPRO. Prix sportifs masculins seulement. Nouvelle commande `awards` (table `award`).
+- **Cartes de joueur** : nouvelle commande `ratings` et table `player_rating` : un niveau (bleu, bronze, argent, or, platine) et une note de 45 à 99 pour chaque joueur, d'après les statistiques de club (buts et passes ignorés pour gardiens et défenseurs), les sélections pesées par le rang FIFA de la sélection, les titres de club et de sélection, et les distinctions individuelles. Un joueur sans statistiques reçoit quand même une carte.
+
 ## Data 1.43.2 — 2026-12-09
 - **Logos dans les carrières d'entraîneur** : les liens de clubs des carrières suivent désormais le titre propre du club (Wikipedia pointait des redirections comme « LOSC Lille » ou « Paris Saint-Germain FC »). 4 833 carrières de plus sont reliées à un club, 4 298 de plus affichent un logo (Genesio à Lille, Pochettino au PSG…).
 

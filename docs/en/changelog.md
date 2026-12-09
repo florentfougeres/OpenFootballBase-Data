@@ -4,6 +4,10 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.44.0 — 2026-12-09
+- **Individual awards**: Ballon d'Or rankings since 1956 (70 editions up to 2026, no edition in 2020), then the FIFA World Player of the Year and The Best, the UEFA Men's Player of the Year, the European Golden Shoe, the African Footballer of the Year (France Football and CAF), the South American Footballer of the Year (El Mundo and El País), the Golden Boy, the Kopa, Yashin and Gerd Müller trophies, the PFA and FWA players of the year, the Champions League player, young player and position awards, and the UEFA Team of the Year and FIFPRO World XI. Men's sporting awards only. New command `awards` (table `award`).
+- **Player cards**: new `ratings` command and `player_rating` table: a tier (blue, bronze, silver, gold, platinum) and a 45 to 99 rating for every player, from club statistics (goals and assists ignored for goalkeepers and defenders), caps weighted by the FIFA rank of the national team, club and national titles, and individual awards. Players without statistics still get a card.
+
 ## Data 1.43.2 — 2026-12-09
 - **Coach career logos**: the club links of coach careers now follow the club's own title (Wikipedia pointed to redirects such as "LOSC Lille" or "Paris Saint-Germain FC"). 4,833 more careers are linked to a club, 4,298 more show a logo (Genesio at Lille, Pochettino at Paris SG…).
 

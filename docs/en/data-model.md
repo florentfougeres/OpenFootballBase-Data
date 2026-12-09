@@ -396,18 +396,22 @@ Honours: the winner of each season of a competition, from Wikidata (one row per 
 | `club` | VARCHAR | Title of the club's Wikipedia page in `club` when the winner is there; empty otherwise. |
 | `season_qid` | VARCHAR | Wikidata QID of the season (the row's source). |
 
+### `player_rating`
+
+A player's card, recomputed by `ratings`: `tier` (blue, bronze, silver, gold, platinum), `rating` (45 to 99), `position`, `apps`, `goals`, `assists`, `caps` (senior caps), `titles` (club titles from the listed squads plus national titles), and the point blocks: `stats_pts` (0 to 40, ranked against players of the same position and birth decade; goals and assists ignored for goalkeepers and defenders), `caps_pts` (0 to 15: caps weighted by the national team's strength from its FIFA rank, so 60 caps with a top-10 team outweigh 130 with a team ranked 150th), `titles_pts` (0 to 40: club titles, at most 30, and national titles: World Cup 20, continental tournaments 8) and `awards_pts` (individual awards, uncapped; only they open platinum). Published as table `player_rating`.
+
 ### `award`
 
-Rankings of individual awards: one row per ranked player of an edition of the Ballon d'Or (since 2000), from the edition's Wikipedia page.
+Individual awards: the ranking of every Ballon d'Or edition (since 1956), the winners (and rankings when the page gives them) of the other awards, and the “teams of the year” (one row per player), from Wikipedia pages.
 
 - Files : `award/award.e18a6e69.parquet` — **609 rows**
 - Key : (award, year, rank, player_name)
 
 | Column | Type | Description |
 |---|---|---|
-| `award` | VARCHAR | Award (`BALLON_DOR`). |
-| `year` | INTEGER | Edition year (of the ceremony). |
-| `rank` | INTEGER | Rank (1 = winner). Some editions only give the podium. |
+| `award` | VARCHAR | Award (`BALLON_DOR`, `FIFA_WORLD_PLAYER`, `FIFA_BEST`, `UEFA_BEST_PLAYER`, `GOLDEN_SHOE`, `AFRICAN_FOOTBALLER_FF`, `AFRICAN_FOOTBALLER_CAF`, `SOUTH_AMERICAN_EL_MUNDO`, `SOUTH_AMERICAN_EL_PAIS`, `GOLDEN_BOY`, `KOPA`, `YASHIN`, `GERD_MULLER`, `PFA_PLAYERS`, `FWA`, `UCL_PLAYER`, `UCL_YOUNG_PLAYER`, `UCL_GOALKEEPER`, `UCL_DEFENDER`, `UCL_MIDFIELDER`, `UCL_FORWARD`, `UEFA_TEAM_OF_THE_YEAR`, `FIFPRO_WORLD_XI`). Season-based awards are dated by the year the season ends. |
+| `year` | INTEGER | Edition year (of the ceremony, or the end of the season). |
+| `rank` | INTEGER | Rank (1 = winner; several winners when tied). Some editions only give the podium. For a “team of the year”, the order of the list: goalkeeper, defenders, midfielders, forwards. |
 | `player_name` | VARCHAR | Player name. |
 | `player_qid` | VARCHAR | Wikidata QID of the player (join key with `squad.player_qid`); empty if his page has no item. |
 | `club_name` | VARCHAR | Club at the time of the edition, as written on the page. |

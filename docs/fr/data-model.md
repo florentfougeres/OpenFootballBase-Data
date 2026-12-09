@@ -396,18 +396,22 @@ Palmarès : le vainqueur de chaque saison d'une compétition, d'après Wikidata 
 | `club` | VARCHAR | Titre de la page Wikipedia du club dans `club`, quand le vainqueur y figure ; vide sinon. |
 | `season_qid` | VARCHAR | QID Wikidata de la saison (la source de la ligne). |
 
+### `player_rating`
+
+Carte d'un joueur, recalculée par `ratings` : `tier` (bleu, bronze, argent, or, platine), `rating` (45 à 99), `position`, `apps`, `goals`, `assists`, `caps` (sélections A), `titles` (titres de club d'après l'effectif listé et titres de sélection), et les blocs de points : `stats_pts` (0 à 40, classé contre les joueurs de même poste et de même décennie de naissance ; buts et passes ignorés pour gardiens et défenseurs), `caps_pts` (0 à 15 : sélections, pondérées par la force de la sélection d'après son rang FIFA, de sorte que 60 sélections avec une équipe du top 10 valent plus que 130 avec une équipe au 150e rang), `titles_pts` (0 à 40 : titres de club, au plus 30, et titres de sélection : Coupe du monde 20, compétitions continentales 8) et `awards_pts` (distinctions individuelles, sans plafond ; elles seules ouvrent le platine). Publiée comme table `player_rating`.
+
 ### `award`
 
-Classements de récompenses individuelles : une ligne par joueur classé d'une édition du Ballon d'Or (depuis 2000), d'après la page Wikipedia de l'édition.
+Distinctions individuelles : le classement de chaque édition du Ballon d'Or (depuis 1956), les lauréats (et classements quand la page les donne) des autres prix, et les « onze de l'année » (une ligne par joueur), d'après les pages Wikipedia.
 
 - Fichiers : `award/award.e18a6e69.parquet` — **609 lignes**
 - Clé : (award, year, rank, player_name)
 
 | Colonne | Type | Description |
 |---|---|---|
-| `award` | VARCHAR | Récompense (`BALLON_DOR`). |
-| `year` | INTEGER | Année de l'édition (de la cérémonie). |
-| `rank` | INTEGER | Rang (1 = lauréat). Certaines éditions ne donnent que le podium. |
+| `award` | VARCHAR | Distinction (`BALLON_DOR`, `FIFA_WORLD_PLAYER`, `FIFA_BEST`, `UEFA_BEST_PLAYER`, `GOLDEN_SHOE`, `AFRICAN_FOOTBALLER_FF`, `AFRICAN_FOOTBALLER_CAF`, `SOUTH_AMERICAN_EL_MUNDO`, `SOUTH_AMERICAN_EL_PAIS`, `GOLDEN_BOY`, `KOPA`, `YASHIN`, `GERD_MULLER`, `PFA_PLAYERS`, `FWA`, `UCL_PLAYER`, `UCL_YOUNG_PLAYER`, `UCL_GOALKEEPER`, `UCL_DEFENDER`, `UCL_MIDFIELDER`, `UCL_FORWARD`, `UEFA_TEAM_OF_THE_YEAR`, `FIFPRO_WORLD_XI`). Les prix « à saison » sont datés de l'année où la saison se termine. |
+| `year` | INTEGER | Année de l'édition (de la cérémonie, ou de la fin de la saison). |
+| `rank` | INTEGER | Rang (1 = lauréat ; plusieurs lauréats en cas d'ex æquo). Certaines éditions ne donnent que le podium. Pour un « onze », ordre de la liste : gardien, défenseurs, milieux, attaquants. |
 | `player_name` | VARCHAR | Nom du joueur. |
 | `player_qid` | VARCHAR | QID Wikidata du joueur (clé de jointure avec `squad.player_qid`) ; vide si sa page n'a pas d'élément. |
 | `club_name` | VARCHAR | Club au moment de l'édition, tel qu'écrit sur la page. |

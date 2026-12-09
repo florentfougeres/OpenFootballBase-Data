@@ -28,7 +28,8 @@ from openfootball.progress import build_progress
 from openfootball.world_clubs import import_world_clubs, purge_non_clubs
 from openfootball.careers import import_profiles, import_careers, import_careers_by_qid, prune_after_career_end
 from openfootball.schema_doc import build_schema_doc
-from openfootball.awards import import_ballon_dor
+from openfootball.ratings import compute_ratings
+from openfootball.awards import import_awards, import_ballon_dor
 from openfootball.clubstats import import_club_stats
 from openfootball.deductions import import_deductions
 from openfootball.topscorers import import_top_scorers
@@ -767,11 +768,21 @@ def honours_cmd(args: argparse.Namespace) -> int:
     return 0
 
 
-def awards_cmd(args: argparse.Namespace) -> int:
-    """Ballon d'Or : le classement de chaque édition depuis 2000 (pages Wikipedia « <année> Ballon d'Or »)."""
+def ratings_cmd(args: argparse.Namespace) -> int:
+    """Cartes des joueurs : niveau (bleu, bronze, argent, or, platine) et note de 45 à 99, calculés sur la base (stats, palmarès, distinctions)."""
     con = connect(args.db)
     migrate(con)
-    import_ballon_dor(con, WikipediaClient(args.cache), since=args.since, until=args.until)
+    compute_ratings(con)
+    return 0
+
+
+def awards_cmd(args: argparse.Namespace) -> int:
+    """Distinctions individuelles : le Ballon d'Or depuis 1956 (pages « <année> Ballon d'Or ») et les autres prix (joueur FIFA, UEFA, Soulier d'or, Ballon d'or africain, Golden Boy…, onze de l'année)."""
+    con = connect(args.db)
+    migrate(con)
+    wp = WikipediaClient(args.cache)
+    import_ballon_dor(con, wp, since=args.since, until=args.until)
+    import_awards(con, wp)                                  # les autres prix individuels et les « onze de l'année »
     return 0
 
 
@@ -1202,12 +1213,15 @@ def main(argv: list[str] | None = None) -> int:
     ma.add_argument("--fresh-seasons", type=int, default=2, help="nombre de dernières saisons relues à chaque passage (les autres viennent du cache)")
     ma.add_argument("--current-only", action="store_true", help="seulement la saison en cours (passage quotidien) : ne relit pas les saisons passées et ne retire aucune compétition")
     ma.set_defaults(func=matches_cmd)
-    aw = sub.add_parser("awards", help="Ballon d'Or : classement de chaque édition (pages Wikipedia)")
+    aw = sub.add_parser("awards", help="distinctions individuelles : Ballon d'Or, autres prix et onze de l'année (pages Wikipedia)")
     aw.add_argument("--db", default=DB_DEFAULT)
     aw.add_argument("--cache", default="cache/wikipedia")
-    aw.add_argument("--since", type=int, default=2000)
-    aw.add_argument("--until", type=int, default=2025)
+    aw.add_argument("--since", type=int, default=1956)
+    aw.add_argument("--until", type=int, default=2026)
     aw.set_defaults(func=awards_cmd)
+    rt = sub.add_parser("ratings", help="cartes des joueurs : niveau et note (à relancer après `stats`, `honours` ou `awards`)")
+    rt.add_argument("--db", default=DB_DEFAULT)
+    rt.set_defaults(func=ratings_cmd)
     ts = sub.add_parser("topscorers", help="classement des buteurs de chaque championnat et de chaque saison (pages Wikipedia)")
     ts.add_argument("--db", default=DB_DEFAULT)
     ts.add_argument("--since", type=int, default=2010)

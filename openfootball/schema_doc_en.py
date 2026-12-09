@@ -263,11 +263,11 @@ TABLES_EN: dict[str, tuple[str, str, dict[str, str]]] = {
         },
     ),
     "award": (
-        "Rankings of individual awards: one row per ranked player of an edition of the Ballon d'Or (since 2000), from the edition's Wikipedia page.", "(award, year, rank, player_name)",
+        "Individual awards: the ranking of every Ballon d'Or edition (since 1956), the winners (and rankings when the page gives them) of the other awards, and the “teams of the year” (one row per player), from Wikipedia pages.", "(award, year, rank, player_name)",
         {
-            "award": "Award (`BALLON_DOR`).",
-            "year": "Edition year (of the ceremony).",
-            "rank": "Rank (1 = winner). Some editions only give the podium.",
+            "award": "Award (`BALLON_DOR`, `FIFA_WORLD_PLAYER`, `FIFA_BEST`, `UEFA_BEST_PLAYER`, `GOLDEN_SHOE`, `AFRICAN_FOOTBALLER_FF`, `AFRICAN_FOOTBALLER_CAF`, `SOUTH_AMERICAN_EL_MUNDO`, `SOUTH_AMERICAN_EL_PAIS`, `GOLDEN_BOY`, `KOPA`, `YASHIN`, `GERD_MULLER`, `PFA_PLAYERS`, `FWA`, `UCL_PLAYER`, `UCL_YOUNG_PLAYER`, `UCL_GOALKEEPER`, `UCL_DEFENDER`, `UCL_MIDFIELDER`, `UCL_FORWARD`, `UEFA_TEAM_OF_THE_YEAR`, `FIFPRO_WORLD_XI`). Season-based awards are dated by the year the season ends.",
+            "year": "Edition year (of the ceremony, or the end of the season).",
+            "rank": "Rank (1 = winner; several winners when tied). Some editions only give the podium. For a “team of the year”, the order of the list: goalkeeper, defenders, midfielders, forwards.",
             "player_name": "Player name.",
             "player_qid": "Wikidata QID of the player (join key with `squad.player_qid`); empty if his page has no item.",
             "club_name": "Club at the time of the edition, as written on the page.",

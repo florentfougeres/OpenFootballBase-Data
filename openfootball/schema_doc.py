@@ -268,11 +268,11 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
         },
     ),
     "award": (
-        "Classements de récompenses individuelles : une ligne par joueur classé d'une édition du Ballon d'Or (depuis 2000), d'après la page Wikipedia de l'édition.", "(award, year, rank, player_name)",
+        "Distinctions individuelles : le classement de chaque édition du Ballon d'Or (depuis 1956), les lauréats (et classements quand la page les donne) des autres prix, et les « onze de l'année » (une ligne par joueur), d'après les pages Wikipedia.", "(award, year, rank, player_name)",
         {
-            "award": "Récompense (`BALLON_DOR`).",
-            "year": "Année de l'édition (de la cérémonie).",
-            "rank": "Rang (1 = lauréat). Certaines éditions ne donnent que le podium.",
+            "award": "Distinction (`BALLON_DOR`, `FIFA_WORLD_PLAYER`, `FIFA_BEST`, `UEFA_BEST_PLAYER`, `GOLDEN_SHOE`, `AFRICAN_FOOTBALLER_FF`, `AFRICAN_FOOTBALLER_CAF`, `SOUTH_AMERICAN_EL_MUNDO`, `SOUTH_AMERICAN_EL_PAIS`, `GOLDEN_BOY`, `KOPA`, `YASHIN`, `GERD_MULLER`, `PFA_PLAYERS`, `FWA`, `UCL_PLAYER`, `UCL_YOUNG_PLAYER`, `UCL_GOALKEEPER`, `UCL_DEFENDER`, `UCL_MIDFIELDER`, `UCL_FORWARD`, `UEFA_TEAM_OF_THE_YEAR`, `FIFPRO_WORLD_XI`). Les prix « à saison » sont datés de l'année où la saison se termine.",
+            "year": "Année de l'édition (de la cérémonie, ou de la fin de la saison).",
+            "rank": "Rang (1 = lauréat ; plusieurs lauréats en cas d'ex æquo). Certaines éditions ne donnent que le podium. Pour un « onze », ordre de la liste : gardien, défenseurs, milieux, attaquants.",
             "player_name": "Nom du joueur.",
             "player_qid": "QID Wikidata du joueur (clé de jointure avec `squad.player_qid`) ; vide si sa page n'a pas d'élément.",
             "club_name": "Club au moment de l'édition, tel qu'écrit sur la page.",

@@ -97,6 +97,12 @@ FROM player_profile pp JOIN player p ON p.id = pp.player_id LEFT JOIN player_wik
 WHERE pp.full_name IS NOT NULL OR pp.birth_place IS NOT NULL OR pp.height_cm IS NOT NULL OR pp.death_date IS NOT NULL OR pp.image_file IS NOT NULL
 ORDER BY coalesce(w.qid, 'name:' || p.name)"""
 
+_RATING = """
+SELECT w.qid AS player_qid, p.name AS player, r.tier, r.rating, r.position, r.apps, r.goals, r.assists, r.caps, r.titles,
+       r.stats_pts, r.caps_pts, r.titles_pts, r.awards_pts
+FROM player_rating r JOIN player p ON p.id = r.player_id LEFT JOIN player_wikidata w ON w.player_id = p.id
+ORDER BY coalesce(w.qid, 'name:' || p.name), r.rating DESC"""
+
 _STAT_CLUB = """
 SELECT w.qid AS player_qid, p.name AS player, c.seq, c.club, c.club_link, coalesce(cl.wikidata_qid, m.qid) AS club_qid, c.season, c.division,
        c.competition_group, c.apps, c.goals, c.assists
@@ -320,6 +326,8 @@ def export_all(con: duckdb.DuckDBPyConnection, out_dir: str | Path) -> dict:
         manifest["tables"]["winner"] = _write(con, _WINNER, out, "winner", "winner")
     if con.execute("SELECT count(*) FROM award_ranking").fetchone()[0]:                      # classements publiés seulement si `awards` a été lancé
         manifest["tables"]["award"] = _write(con, _AWARD, out, "award", "award")
+    if con.execute("SELECT count(*) FROM player_rating").fetchone()[0]:                      # cartes des joueurs : publiées seulement si `ratings` a été lancé
+        manifest["tables"]["player_rating"] = _write(con, _RATING, out, "player_rating", "player_rating")
     if con.execute("SELECT count(*) FROM top_scorer").fetchone()[0]:                         # classements des buteurs : publiés seulement si `topscorers` a été lancé
         manifest["tables"]["top_scorer"] = _write(con, _TOP_SCORER, out, "top_scorer", "top_scorer")
     if con.execute("SELECT count(*) FROM points_adjustment").fetchone()[0]:                  # retraits de points : publiés seulement si `deductions` a été lancé
