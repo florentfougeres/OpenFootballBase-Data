@@ -295,3 +295,14 @@ def test_two_fuzzy_names_for_the_same_club_are_both_left_without_club():
 def test_status_tags_are_not_part_of_a_team_name():
     from openfootball.matches import norm
     assert norm("Colorado Rapids           [cancelled]") == norm("Colorado Rapids") and norm("SS Lazio") == norm("Lazio")
+
+
+def test_les_championnats_wikipedia_en_annee_civile_ont_leur_page_datee_par_l_annee():
+    from openfootball.wikiresults import CALENDAR_YEAR, LEAGUES
+
+    assert CALENDAR_YEAR <= set(LEAGUES)
+    for code, pages in LEAGUES.items():
+        for _, title in pages:
+            assert "{y}" in title, code
+            assert ("{yy}" in title or "{Y}" in title) != (code in CALENDAR_YEAR), code      # saison à cheval sur deux années <-> pas d'année de fin dans le titre
+

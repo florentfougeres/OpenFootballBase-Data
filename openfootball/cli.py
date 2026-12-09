@@ -612,11 +612,11 @@ def enrich_cmd(args: argparse.Namespace) -> int:
         enrich_birth_dates(con, wd)
     if "photos" in what:
         enrich_player_photos(con, wp)
-    if "imagecheck" in what:                             # un quart des fichiers par semaine : tout est revu en un mois
+    if "imagecheck" in what:                             # tous les fichiers à chaque passage
         try:
-            check_images(con, wp, wd, part=(date.today().isocalendar()[1] % 4, 4))
+            check_images(con, wp, wd)
         except WikipediaError as exc:                    # contrôle facultatif : Wikipedia qui répond mal ne doit pas faire perdre tout le passage hebdomadaire
-            print(f"  imagecheck ignoré (Wikipedia indisponible) : {exc} ; le quart de la semaine sera revu au prochain passage")
+            print(f"  imagecheck ignoré (Wikipedia indisponible) : {exc} ; il sera refait au prochain passage")
     if "careerclubs" in what:
         enrich_career_clubs(con, wp)
         add_career_clubs(con, wd)
@@ -851,11 +851,39 @@ def players_data_cmd(args: argparse.Namespace) -> int:
     return 0
 
 
+def _matches_current_season(con: duckdb.DuckDBPyConnection, client: OpenFootballClient) -> int:
+    """Passage quotidien : seulement la saison en cours, pour tous les championnats et coupes lisibles. OpenFootball relu, puis Wikipedia relu à chaque appel
+    (résultats de tous les championnats de `WIKI_LEAGUES`, buteurs et cartons des cinq grands, coupes d'Europe, coupes nationales). Aucune compétition n'est retirée
+    (`purge_unseen` demande une lecture complète) et les saisons passées ne sont pas relues."""
+    year = current_start_year()
+    done = import_leagues(con, client, since=year, fresh_seasons=1)
+    done |= import_txt_repos(con, client, fresh_from=year, since=year, already=set(done))
+    for key, report in import_domestic(con, client, fresh_from=year, since=year).items():
+        done.setdefault(key, report)
+    os.environ["OPENFOOTBALL_FRESH"] = "1"                         # les pages de résultats changent chaque jour : toujours relues
+    import_wikipedia_results(con, {l: WikipediaClient(f"cache/wikipedia_results_{l}", lang=l) for l in ("en", "fr", "es")})
+    local = {code: WikipediaClient(f"cache/wikipedia_boxes_{lang}", lang=lang) for code, lang in (("FRA-L1", "fr"), ("ITA-SA", "it"))}
+    import_club_boxes(con, WikipediaClient("cache/wikipedia_boxes"), local=local)
+    try:
+        import_uefa_results(con, WikipediaClient("cache/wikipedia_uefa_results"))
+        cups = WikipediaClient("cache/wikipedia_history")
+        for code in NATIONAL_CUPS:
+            import_cup_seasons(con, cups, code, [year])
+    except WikipediaError as exc:
+        print(f"  coupes d'Europe ignorées (Wikipedia indisponible) : {exc}")
+    drop_cancelled_fixtures(con)
+    link_match_players(con)
+    print(f"saison {year} : {sum(r.matches for r in done.values())} matchs lus chez OpenFootball, {len(done)} compétitions")
+    return 0
+
+
 def matches_cmd(args: argparse.Namespace) -> int:
     """Matchs (scores, buteurs, calendriers) des championnats et coupes : données ouvertes OpenFootball (CC0). Remplace les matchs de chaque compétition-saison lue."""
     con = connect(args.db)
     migrate(con)
     client = OpenFootballClient(args.cache)
+    if args.current_only:
+        return _matches_current_season(con, client)
     done = import_leagues(con, client, since=args.since, keys=args.only.split(",") if args.only else None, fresh_seasons=args.fresh_seasons)
     if not args.only:
         done |= import_tournaments(con, client)
@@ -1172,6 +1200,7 @@ def main(argv: list[str] | None = None) -> int:
     ma.add_argument("--since", type=int, default=2010, help="première saison lue (année de début)")
     ma.add_argument("--only", help="clés de championnat séparées par des virgules (ex. en.1,fr.1) ; par défaut toutes")
     ma.add_argument("--fresh-seasons", type=int, default=2, help="nombre de dernières saisons relues à chaque passage (les autres viennent du cache)")
+    ma.add_argument("--current-only", action="store_true", help="seulement la saison en cours (passage quotidien) : ne relit pas les saisons passées et ne retire aucune compétition")
     ma.set_defaults(func=matches_cmd)
     aw = sub.add_parser("awards", help="Ballon d'Or : classement de chaque édition (pages Wikipedia)")
     aw.add_argument("--db", default=DB_DEFAULT)

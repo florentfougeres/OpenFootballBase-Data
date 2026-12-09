@@ -49,10 +49,34 @@ LEAGUES: dict[str, list[tuple[str, str]]] = {
     "CHN-L1": [("en", "{y} Chinese Super League")],
     "JPN-L1": [("en", "{y} J1 League")],
     "KAZ-L1": [("en", "{y} Kazakhstan Premier League")],
+    # championnats dont la page de saison porte une matrice de résultats (vérifié sur la saison 2026 ; les autres, sans matrice, ne sont pas lus)
+    "CHE-L1": [("en", "{y}–{yy} Swiss Super League")],
+    "RUS-L1": [("en", "{y}–{yy} Russian Premier League")],
+    "POL-L1": [("en", "{y}–{yy} Ekstraklasa")],
+    "CZE-L1": [("en", "{y}–{yy} Czech First League")],
+    "DNK-L1": [("en", "{y}–{yy} Danish Superliga")],
+    "SRB-L1": [("en", "{y}–{yy} Serbian SuperLiga")],
+    "ROU-L1": [("en", "{y}–{yy} Liga I")],
+    "UKR-L1": [("en", "{y}–{yy} Ukrainian Premier League")],
+    "CYP-L1": [("en", "{y}–{yy} Cypriot First Division")],
+    "ISR-L1": [("en", "{y}–{yy} Israeli Premier League")],
+    "SVK-L1": [("en", "{y}–{yy} Slovak First Football League")],
+    "LUX-L1": [("en", "{y}–{yy} Luxembourg National Division")],
+    "WAL-L1": [("en", "{y}–{yy} Cymru Premier")],
+    "GHA-L1": [("en", "{y}–{yy} Ghana Premier League")],
+    "UGA-L1": [("en", "{y}–{yy} Uganda Premier League")],
+    "SWE-L1": [("en", "{y} Allsvenskan")],
+    "NOR-L1": [("en", "{y} Eliteserien")],
+    "FIN-L1": [("en", "{y} Veikkausliiga")],
+    "BRA-SA": [("en", "{y} Campeonato Brasileiro Série A")],
+    "ARG-PD": [("en", "{y} Argentine Primera División")],
+    "GEO-L1": [("en", "{y} Erovnuli Liga")],
+    "ISL-L1": [("en", "{y} Besta deild karla")],
+    "BLR-L1": [("en", "{y} Belarusian Premier League")],
 }
 
 # Championnats joués sur l'année civile : saison « 2026 » et non « 2026/27 ».
-CALENDAR_YEAR = {"CHN-L1", "JPN-L1", "KAZ-L1"}
+CALENDAR_YEAR = {"CHN-L1", "JPN-L1", "KAZ-L1", "SWE-L1", "NOR-L1", "FIN-L1", "BRA-SA", "ARG-PD", "GEO-L1", "ISL-L1", "BLR-L1"}
 
 # Pages de repli, lues seulement quand les pages de `LEAGUES` n'ont aucune matrice : la page française de Ligue 1 n'en a pas pour 2010/11 à 2016/17, 2021/22 et 2023/24 (la page anglaise, si).
 FALLBACK: dict[str, list[tuple[str, str]]] = {"FRA-L1": [("en", "{y}–{yy} Ligue 1")], "BEL-PL": [("en", "{y}–{yy} Belgian First Division A")]}      # la page belge s'appelait « First Division A » de 2016/17 à 2019/20

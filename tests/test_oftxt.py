@@ -107,3 +107,21 @@ def test_des_matchs_ajoutes_ne_prennent_pas_le_club_d_une_equipe_deja_la(con):
     write_matches(con, "UEFA-CL", "2025/26", [Match("Inter Milan", "Ajax", day=date(2025, 9, 17), ft=(1, 0))])
     write_matches(con, "UEFA-CL", "2025/26", [Match("Inter Club d'Escaldes", "KuPS", day=date(2025, 7, 8), ft=(0, 1))], replace=False)
     assert con.execute("SELECT home_club_id FROM match WHERE home_name = 'Inter Club d''Escaldes'").fetchone() == (None,)
+
+
+def test_since_ne_lit_que_les_saisons_demandees(con, monkeypatch):
+    import openfootball.oftxt as of
+
+    asked = []
+
+    class Client:
+        def get(self, url, fresh=False):
+            asked.append(url)
+            return None
+
+    monkeypatch.setattr(of, "_tree", lambda client, repo: ["africa/2019-20_ng1.txt", "africa/2026-27_ng1.txt"])
+    of.import_txt_repos(con, Client(), repos=["world"], since=2026, log_fn=lambda s: None)
+    assert [u.rsplit("/", 1)[1] for u in asked] == ["2026-27_ng1.txt"]
+    asked.clear()
+    of.import_txt_repos(con, Client(), repos=["world"], log_fn=lambda s: None)
+    assert len(asked) == 2

@@ -177,7 +177,7 @@ Voir aussi : [architecture](docs/fr/architecture.md) · [FAQ](docs/fr/faq.md) ·
 openfootball/   pipeline Python : sources/ (Wikipedia, Wikidata), parse/ (analyseurs), scopes/ (un TOML par pays),
                 migrations/ (schéma DuckDB), effectifs, carrières, statistiques, matchs, palmarès, sélections, export, CLI
 tools/          refresh.sh (mise à jour complète) ; world_clubs/ (extraction Wikidata des clubs du monde)
-scripts/        weekly_refresh.sh (cron serveur : joueurs en activité et résultats, publie une release)
+scripts/        daily_results.sh (cron quotidien : résultats) et weekly_refresh.sh (cron hebdomadaire : effectifs et joueurs) ; chacun publie une release
 data/source/    clubs_football.csv (clubs du monde importés dans la base)
 docs/           guides d'exploitation         tests/  tests et fixtures wikitext
 ```

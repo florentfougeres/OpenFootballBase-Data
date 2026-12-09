@@ -4,6 +4,12 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.43.1 — 2026-12-09
+- **Current-season results of 23 more championships** (Switzerland, Russia, Poland, Czechia, Denmark, Sweden, Norway, Brazil, Argentina, Serbia, Romania, Ukraine, Cyprus, Israel, Slovakia, Luxembourg, Wales, Ghana, Uganda, Georgia, Iceland, Finland, Belarus) and the latest results of the big leagues: 3,343 more matches (286,833 in all).
+- **Daily results script**: new `scripts/daily_results.sh` (current season only, every championship and cup that can be read) and `matches --current-only`. Wikipedia results now cover 23 more championships (Switzerland, Russia, Poland, Czechia, Denmark, Sweden, Norway, Brazil, Argentina, Serbia, Romania, Ukraine, Cyprus, Israel, Slovakia, Luxembourg, Wales, Ghana, Uganda, Georgia, Iceland, Finland, Belarus). The matches they add have no date or round (the results matrix gives none).
+- **Weekly script reworked**: it now updates the squads of the current season (transfer window: `backfill --open --fresh`, `transfers`, `reconcile`, `clean-squads`) and the players (career infobox, statistics); results move to the daily script (the weekly one keeps `matches --fresh-seasons 2` as a safety net). The squad fingerprint guard is replaced by the audit (a duplicate in a squad stops the export).
+- **`imagecheck`** checks every file on every run (it used to check a quarter per week).
+
 ## Data 1.43.0 — 2026-12-09
 - **Many more matches (OpenFootball)**: from 191,238 to 283,490. The Premier League and Championship since 2000/01, the English third and fourth tiers, Germany's 3. Liga, some forty first divisions that had no match until now (Brazil, Argentina, Russia, Switzerland, Hungary, Czechia, the Nordic countries…), national cups (League Cup, KNVB-Beker, Taça de Portugal, Turkish Cup…), the Conference League and the qualifying rounds of the European cups. Seasons already there gain kick-off times, half-times, grounds, goalscorers and club links.
 - Import rule: add and fill, never overwrite. A season whose source lacks some results, a file filed under the wrong season or copied under another name are left out.

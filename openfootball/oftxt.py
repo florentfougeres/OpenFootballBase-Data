@@ -310,8 +310,8 @@ def _txt_target(repo: str, path: str) -> tuple[str, str, int] | None:
 
 
 def import_txt_repos(con: duckdb.DuckDBPyConnection, client: OpenFootballClient, *, repos: list[str] | None = None, fresh_from: int | None = None,
-                     already: set[str] = frozenset(), log_fn: Callable[[str], None] = print) -> dict[str, WriteReport]:
-    """Coupe du monde des clubs, Copa Libertadores et Sudamericana, championnats de `world`, matchs de sélections de `internationals`."""
+                     since: int = 0, already: set[str] = frozenset(), log_fn: Callable[[str], None] = print) -> dict[str, WriteReport]:
+    """Coupe du monde des clubs, Copa Libertadores et Sudamericana, championnats de `world`, matchs de sélections de `internationals`. `since` : première saison lue (année de début)."""
     fresh_from = fresh_from if fresh_from is not None else date.today().year - 1
     done: dict[str, WriteReport] = {}
     for repo in repos or ["champions-league", "club-worldcup", "south-america", "world", "internationals"]:
@@ -321,6 +321,8 @@ def import_txt_repos(con: duckdb.DuckDBPyConnection, client: OpenFootballClient,
             if not found:
                 continue
             code, label, year = found
+            if year < since:
+                continue
             if f"{code} {label}" in already:               # déjà lu dans une source plus complète pour cette saison (football.json) : on ne l'écrase pas
                 if code == "UEFA-CL":                      # mais on y prend les scores qu'elle n'a pas (la finale 2024/25 n'y a pas le sien)
                     text = client.get(f"{RAW}/{repo}/master/{path}", fresh=year >= fresh_from)
@@ -501,7 +503,7 @@ def _plan(client: OpenFootballClient, repos: tuple[str, ...]) -> dict[tuple[str,
 
 
 def import_domestic(con: duckdb.DuckDBPyConnection, client: OpenFootballClient, *, repos: tuple[str, ...] = REPOS, fresh_from: int | None = None,
-                    today: date | None = None, log_fn: Callable[[str], None] = print) -> dict[str, WriteReport]:
+                    since: int = 0, today: date | None = None, log_fn: Callable[[str], None] = print) -> dict[str, WriteReport]:
     """Championnats et coupes par pays, coupes d'Europe. Rend une entrée par compétition-saison vue (même seulement complétée) : `purge_unseen` s'en sert."""
     today = today or date.today()
     fresh_from = fresh_from if fresh_from is not None else current_start_year(today) - 1
@@ -510,6 +512,8 @@ def import_domestic(con: duckdb.DuckDBPyConnection, client: OpenFootballClient, 
     for (code, label), files in sorted(_plan(client, repos).items(), key=lambda kv: (kv[0][0].startswith("OF:"), kv[0])):      # nos compétitions d'abord : l'original avant sa copie
         read = []
         for rank, repo, path, key, year in files:
+            if year < since:
+                continue
             text = client.get(f"{RAW}/{repo}/master/{path}", fresh=year >= fresh_from)
             if not text:
                 continue
