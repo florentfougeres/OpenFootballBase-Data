@@ -4,6 +4,9 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.43.2 — 2026-12-09
+- **Logos dans les carrières d'entraîneur** : les liens de clubs des carrières suivent désormais le titre propre du club (Wikipedia pointait des redirections comme « LOSC Lille » ou « Paris Saint-Germain FC »). 4 833 carrières de plus sont reliées à un club, 4 298 de plus affichent un logo (Genesio à Lille, Pochettino au PSG…).
+
 ## Data 1.43.1 — 2026-12-09
 - **Résultats de la saison en cours de 23 championnats de plus** (Suisse, Russie, Pologne, Tchéquie, Danemark, Suède, Norvège, Brésil, Argentine, Serbie, Roumanie, Ukraine, Chypre, Israël, Slovaquie, Luxembourg, pays de Galles, Ghana, Ouganda, Géorgie, Islande, Finlande, Biélorussie) et derniers résultats des grands championnats : 3 343 matchs de plus (286 833 au total).
 - **Script quotidien des résultats** : nouveau `scripts/daily_results.sh` (saison en cours seulement, tous les championnats et coupes lisibles) et `matches --current-only`. Les résultats de Wikipedia couvrent 23 championnats de plus (Suisse, Russie, Pologne, Tchéquie, Danemark, Suède, Norvège, Brésil, Argentine, Serbie, Roumanie, Ukraine, Chypre, Israël, Slovaquie, Luxembourg, pays de Galles, Ghana, Ouganda, Géorgie, Islande, Finlande, Biélorussie). Les matchs qu'ils ajoutent n'ont ni date ni journée (la matrice de résultats n'en donne pas).

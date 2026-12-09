@@ -222,6 +222,36 @@ def add_season_mandates(con: duckdb.DuckDBPyConnection, found: list[tuple[int, s
     return added
 
 
+def link_career_clubs(con: duckdb.DuckDBPyConnection, wp, *, log: Callable[[str], None] = print) -> int:
+    """Aligne `coach_career.team_link` sur `club.wikipedia_title` : l'infobox pointe souvent un titre de redirection (« LOSC Lille », « Paris Saint-Germain FC »)
+    alors que le club est connu sous le titre canonique (« Lille OSC », « Paris Saint-Germain F.C. »). Sans cet alignement la carrière n'a ni lien ni logo.
+    D'abord le titre de l'URL anglaise du club, puis les redirections de Wikipedia pour les liens restants. Un lien sans club correspondant reste tel quel."""
+    known = {t for (t,) in con.execute("SELECT wikipedia_title FROM club WHERE wikipedia_title IS NOT NULL").fetchall()}
+    to_club = {article_title(t, u): t for t, u in con.execute("SELECT wikipedia_title, wikipedia_en_url FROM club WHERE wikipedia_title IS NOT NULL").fetchall()}
+    loose = [t for (t,) in con.execute("SELECT DISTINCT team_link FROM coach_career WHERE team_link IS NOT NULL").fetchall() if t not in known]
+    moves = {t: to_club[t] for t in loose if t in to_club}
+    rest = [t for t in loose if t not in moves]
+    for chunk in _chunks(rest, 50):
+        try:
+            q = wp._call({"action": "query", "titles": "|".join(chunk), "redirects": 1})["query"]
+        except Exception as exc:                        # un lot perdu laisse ses liens tels quels
+            log(f"  redirections de clubs : lot ignoré ({exc})")
+            continue
+        step = {m["from"]: m["to"] for key in ("normalized", "redirects") for m in q.get(key, [])}
+        for t in chunk:
+            target = t
+            for _ in range(3):
+                target = step.get(target, target)
+            if target in known:
+                moves[t] = target
+            elif target in to_club:
+                moves[t] = to_club[target]
+    for old, new in moves.items():
+        con.execute("UPDATE coach_career SET team_link = ? WHERE team_link = ?", [new, old])
+    log(f"  liens de clubs alignés sur la base : {len(moves)} titres sur {len(loose)} sans club")
+    return len(moves)
+
+
 def import_coach_careers(con: duckdb.DuckDBPyConnection, wp, *, log: Callable[[str], None] = print) -> int:
     """Remplace `coach_career` : l'infobox (« Teams managed ») de la page anglaise de chaque entraîneur qui en a une (`coach_profile.wikipedia_en`).
     Une page qui n'a pas d'infobox de carrière d'entraîneur ne donne aucune ligne ; un échec de lecture laisse la table inchangée."""
@@ -254,6 +284,7 @@ def import_coach_careers(con: duckdb.DuckDBPyConnection, wp, *, log: Callable[[s
         con.execute("ROLLBACK")
         raise
     log(f"  carrières d'entraîneurs : {len(rows)} lignes pour {len({r[0] for r in rows})} entraîneurs")
+    link_career_clubs(con, wp, log=log)
     log(f"  mandats terminés d'après la fiche de l'entraîneur : {close_ended_mandates(con)}")
     if images:
         try:                                            # les photos sont un plus : leur échec ne doit pas faire sauter la suite du passage

@@ -185,3 +185,18 @@ def test_champ_manager_vide_et_nationalite_de_description():
     from openfootball.countries import demonym_flag
     assert _MANAGER_FIELD.search("| manager = \n| league = [[Bundesliga]]") is None
     assert [demonym_flag(d) for d in ("German football coach", "Northern Irish manager", "German-Greek coach", "football coach", None)] == ["de", "gb-nir", None, None, None]
+
+
+def test_liens_de_carriere_alignes_sur_le_titre_du_club():
+    from openfootball.coaches import link_career_clubs
+    con = duckdb.connect(":memory:")
+    migrate(con)
+    con.execute("INSERT INTO club (id, wikipedia_title, wikipedia_en_url) VALUES (1, 'Paris Saint-Germain F.C.', 'https://en.wikipedia.org/wiki/Paris_Saint-Germain_FC'), (2, 'Lille OSC', 'https://en.wikipedia.org/wiki/Lille_OSC')")
+    con.execute("INSERT INTO coach_career (coach_qid, seq, years_raw, team_name, team_link) VALUES ('Q1', 1, '2021', 'PSG', 'Paris Saint-Germain FC'), ('Q1', 2, '2022', 'Lille', 'LOSC Lille'), ('Q1', 3, '2023', 'Autre', 'Inconnu FC')")
+
+    class Wp:
+        def _call(self, params):
+            return {"query": {"redirects": [{"from": "LOSC Lille", "to": "Lille OSC"}]}}
+
+    link_career_clubs(con, Wp(), log=lambda _: None)
+    assert [r[0] for r in con.execute("SELECT team_link FROM coach_career ORDER BY seq").fetchall()] == ["Paris Saint-Germain F.C.", "Lille OSC", "Inconnu FC"]

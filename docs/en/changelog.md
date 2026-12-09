@@ -4,6 +4,9 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.43.2 — 2026-12-09
+- **Coach career logos**: the club links of coach careers now follow the club's own title (Wikipedia pointed to redirects such as "LOSC Lille" or "Paris Saint-Germain FC"). 4,833 more careers are linked to a club, 4,298 more show a logo (Genesio at Lille, Pochettino at Paris SG…).
+
 ## Data 1.43.1 — 2026-12-09
 - **Current-season results of 23 more championships** (Switzerland, Russia, Poland, Czechia, Denmark, Sweden, Norway, Brazil, Argentina, Serbia, Romania, Ukraine, Cyprus, Israel, Slovakia, Luxembourg, Wales, Ghana, Uganda, Georgia, Iceland, Finland, Belarus) and the latest results of the big leagues: 3,343 more matches (286,833 in all).
 - **Daily results script**: new `scripts/daily_results.sh` (current season only, every championship and cup that can be read) and `matches --current-only`. Wikipedia results now cover 23 more championships (Switzerland, Russia, Poland, Czechia, Denmark, Sweden, Norway, Brazil, Argentina, Serbia, Romania, Ukraine, Cyprus, Israel, Slovakia, Luxembourg, Wales, Ghana, Uganda, Georgia, Iceland, Finland, Belarus). The matches they add have no date or round (the results matrix gives none).
