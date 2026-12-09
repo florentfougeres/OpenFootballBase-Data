@@ -1,6 +1,6 @@
 # Suivi de l'avancement
 
-_Généré le 2026-12-01 par `openfootball progress` — ne pas éditer à la main._
+_Généré le 2026-12-03 par `openfootball progress` — ne pas éditer à la main._
 
 ## Effectifs par saison et par championnat
 
@@ -16076,12 +16076,12 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 
 | Donnée | Manquants | Sur |
 |---|---|---|
-| Joueurs sans identité Wikidata (QID) | 26784 | 95239 |
-| Joueurs sans carrière (infobox) | 29938 | 95239 |
-| Joueurs sans date de naissance au jour près | 27701 | 95239 |
-| Lignes d'effectif sans nationalité | 7470 | 346565 |
-| Lignes d'effectif sans poste | 1697 | 346565 |
-| Lignes d'effectif à statut inconnu (prêt/transfert) | 296277 | 346565 |
+| Joueurs sans identité Wikidata (QID) | 27140 | 95593 |
+| Joueurs sans carrière (infobox) | 30282 | 95593 |
+| Joueurs sans date de naissance au jour près | 28053 | 95593 |
+| Lignes d'effectif sans nationalité | 7470 | 346564 |
+| Lignes d'effectif sans poste | 1697 | 346564 |
+| Lignes d'effectif à statut inconnu (prêt/transfert) | 296276 | 346564 |
 | Clubs à effectifs sans logo | 395 | 2822 |
 | Clubs à effectifs sans page Wikipedia française | 248 | 2822 |
 
@@ -16089,12 +16089,12 @@ Chaque case : effectifs établis / clubs du championnat. `⚠` = au moins un tro
 
 | Donnée | Clubs | Sur |
 |---|---|---|
-| Clubs au total (table `club`) | 45019 | 45019 |
-| … dont avec effectifs détaillés | 2822 | 45019 |
-| … avec un logo (infobox ou Commons) | 17987 | 45019 |
-| … avec stade | 9828 | 45019 |
-| … avec date de fondation | 23588 | 45019 |
-| … avec page Wikipedia anglaise | 27769 | 45019 |
+| Clubs au total (table `club`) | 43690 | 43690 |
+| … dont avec effectifs détaillés | 2822 | 43690 |
+| … avec un logo (infobox ou Commons) | 17394 | 43690 |
+| … avec stade | 9497 | 43690 |
+| … avec date de fondation | 22896 | 43690 |
+| … avec page Wikipedia anglaise | 26885 | 43690 |
 
 ## À faire
 

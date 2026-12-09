@@ -40,6 +40,8 @@ WORK_SQL: dict[str, str] = {
         SELECT s.label AS season, cl.wikipedia_title AS club, a.description, a.reason, strftime(a.amended_at, '%Y-%m-%d %H:%M:%S') AS amended_at
         FROM amendment_log a LEFT JOIN season s ON s.id = a.season_id LEFT JOIN club_season cs ON cs.id = a.club_season_id
         LEFT JOIN club cl ON cl.id = cs.club_id ORDER BY a.id""",
+    "player_sitelinks": "SELECT qid, sitelinks FROM player_sitelinks ORDER BY qid",
+    "uefa_country_coefficient": "SELECT country_code, rank, coefficient, as_of FROM uefa_country_coefficient ORDER BY country_code",
     "competition_wikidata": "SELECT co.code AS competition, w.qid FROM competition_wikidata w JOIN competition co ON co.id = w.competition_id ORDER BY co.code",
     "club_work": """
         SELECT wikipedia_title AS club, wikidata_qid, country_qid, city_qid, stadium_qid, league_qid, coord_source, soccerway_id FROM club
@@ -81,6 +83,10 @@ def apply_work(con: duckdb.DuckDBPyConnection, data: Path, work: dict[str, dict]
             done["club_work"] = con.execute("SELECT count(*) FROM w_club_work").fetchone()[0]
         if "player_alias" in work:
             done["player_alias"] = _count(con, "INSERT INTO player_alias SELECT name, link_lang, link_title FROM w_player_alias ON CONFLICT DO NOTHING RETURNING 1")
+        if "player_sitelinks" in work:                                  # notoriété et classement UEFA : entrées de l'estimation de valeur (`values`)
+            done["player_sitelinks"] = _count(con, "INSERT INTO player_sitelinks (qid, sitelinks) SELECT qid, sitelinks FROM w_player_sitelinks ON CONFLICT DO NOTHING RETURNING 1")
+        if "uefa_country_coefficient" in work:
+            done["uefa_country_coefficient"] = _count(con, "INSERT INTO uefa_country_coefficient SELECT country_code, rank, coefficient, as_of FROM w_uefa_country_coefficient ON CONFLICT DO NOTHING RETURNING 1")
         if "competition_wikidata" in work:
             done["competition_wikidata"] = _count(con, """INSERT INTO competition_wikidata SELECT co.id, x.qid FROM w_competition_wikidata x
                                                          JOIN competition co ON co.code = x.competition ON CONFLICT DO NOTHING RETURNING 1""")

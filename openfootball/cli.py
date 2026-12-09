@@ -29,6 +29,7 @@ from openfootball.world_clubs import import_world_clubs, purge_non_clubs
 from openfootball.careers import import_profiles, import_careers, import_careers_by_qid, prune_after_career_end
 from openfootball.schema_doc import build_schema_doc
 from openfootball.ratings import compute_ratings
+from openfootball.valuation import compute_values, import_sitelinks, import_uefa_ranking
 from openfootball.awards import import_awards, import_ballon_dor
 from openfootball.clubstats import import_club_stats
 from openfootball.deductions import import_deductions
@@ -776,6 +777,30 @@ def ratings_cmd(args: argparse.Namespace) -> int:
     return 0
 
 
+def uefa_ranking_cmd(args: argparse.Namespace) -> int:
+    """Classement UEFA des associations (page « UEFA coefficient ») : niveau sportif des championnats européens pour l'indice de valeur."""
+    con = connect(args.db)
+    migrate(con)
+    import_uefa_ranking(con, WikipediaClient(args.cache))
+    return 0
+
+
+def sitelinks_cmd(args: argparse.Namespace) -> int:
+    """Notoriété des joueurs (éditions linguistiques de Wikipédia, via Wikidata) pour l'estimation de valeur ; reprenable."""
+    con = connect(args.db)
+    migrate(con)
+    import_sitelinks(con)
+    return 0
+
+
+def values_cmd(args: argparse.Namespace) -> int:
+    """Indice de valeur (0 à 100) des joueurs en activité, d'après la méthode du CIES Football Observatory (voir `valuation.py`)."""
+    con = connect(args.db)
+    migrate(con)
+    compute_values(con)
+    return 0
+
+
 def awards_cmd(args: argparse.Namespace) -> int:
     """Distinctions individuelles : le Ballon d'Or depuis 1956 (pages « <année> Ballon d'Or ») et les autres prix (joueur FIFA, UEFA, Soulier d'or, Ballon d'or africain, Golden Boy…, onze de l'année)."""
     con = connect(args.db)
@@ -1222,6 +1247,16 @@ def main(argv: list[str] | None = None) -> int:
     rt = sub.add_parser("ratings", help="cartes des joueurs : niveau et note (à relancer après `stats`, `honours` ou `awards`)")
     rt.add_argument("--db", default=DB_DEFAULT)
     rt.set_defaults(func=ratings_cmd)
+    ur = sub.add_parser("uefa-ranking", help="classement UEFA des associations (niveau des championnats européens)")
+    ur.add_argument("--db", default=DB_DEFAULT)
+    ur.add_argument("--cache", default="cache/wikipedia")
+    ur.set_defaults(func=uefa_ranking_cmd)
+    sl = sub.add_parser("sitelinks", help="notoriété des joueurs (éditions linguistiques de Wikipédia, via Wikidata), pour l'estimation de valeur")
+    sl.add_argument("--db", default=DB_DEFAULT)
+    sl.set_defaults(func=sitelinks_cmd)
+    vl = sub.add_parser("values", help="indice de valeur des joueurs en activité (à relancer après `ratings` et `uefa-ranking`)")
+    vl.add_argument("--db", default=DB_DEFAULT)
+    vl.set_defaults(func=values_cmd)
     ts = sub.add_parser("topscorers", help="classement des buteurs de chaque championnat et de chaque saison (pages Wikipedia)")
     ts.add_argument("--db", default=DB_DEFAULT)
     ts.add_argument("--since", type=int, default=2010)

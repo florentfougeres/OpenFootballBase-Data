@@ -1,0 +1,257 @@
+"""Valeur estimée des joueurs en activité, en euros, saison par saison (depuis 2000–01).
+
+Modèle calibré en local sur les valeurs de marché de Transfermarkt (jeu « player-scores » de dcaribou, non redistribué ni copié dans la base) :
+régression du log de la valeur, à la fin de chaque saison, sur des variables que la base connaît, avec un effet par saison (l'inflation du marché),
+puis un recalage cubique pour que les stars ne soient pas tirées vers la moyenne. Variables : niveau sportif des matchs de la saison et de la précédente
+(force du championnat x poids de la division), matchs, buts et passes décisives par match, âge (courbe à plis : repli après 27 puis 31 ans, pas de bonus
+de jeunesse au-delà de ce que les matchs apportent), poste, présence du club en coupe d'Europe, sélections, titres et distinctions, et la notoriété du joueur (nombre d'éditions linguistiques de Wikipédia
+qui ont sa page, table `player_sitelinks`), seul signal de superstar que la base ait.
+Ordre de grandeur, pas un prix de transfert : erreur médiane d'un facteur 1,66 sur un échantillon de test (R² 0,73 sur le log). Les premières versions
+reprenaient les bêtas de l'article du CIES Football Observatory (Poli, Besson et Ravenel, 2024) ; la calibration locale les remplace.
+Limites : classement UEFA, sélections, palmarès et notoriété pris tels qu'aujourd'hui ; saison en cours prolongée par la précédente ; l'effet de saison au-delà de 2025 est celui de 2025.
+"""
+from __future__ import annotations
+
+import math
+import os
+import re
+import time
+from datetime import date
+from typing import Callable
+
+import duckdb
+
+NON_UEFA_MAX = 0.6                              # un championnat hors UEFA ne dépasse pas ce niveau (rang FIFA de la sélection x 0,55, faute de classement par confédération)
+DEFAULT_STRENGTH = 0.1                          # pays ou club inconnu
+DIVISION_WEIGHT = {1: 1.0, 2: 0.5, 3: 0.25}     # puis 0,125 ; division inconnue : 0,25
+FIRST_SEASON = 2000                              # avant, trop peu de joueurs ont des statistiques de club pour un classement par saison
+
+# Coefficients du log de la valeur (voir scripts/calibrate_value/README.md pour la méthode). Variables : voir _VALUE_FEATURES.
+VALUE_COEF = {
+    "level_r": -0.1198,
+    "level_p": 0.3716,
+    "lapps_r": 0.2216,
+    "lapps_p": 0.0978,
+    "rate_fw_r": -0.5045,
+    "rate_o_r": -0.4506,
+    "rate_p": 0.4419,
+    "inter": -0.0253,
+    "europe": 0.7450,
+    "gk": 0.1572,
+    "df": 0.1625,
+    "mf": 0.1797,
+    "age_y": 0.1327,
+    "age_y2": 0.0122,
+    "age_h1": -0.0970,
+    "age_h2": -0.1943,
+    "ast_r": 2.4552,
+    "ast_p": 1.2070,
+    "lcaps": -0.0521,
+    "lawards": 0.0273,
+    "ltitles": 0.0558,
+    "y_lvl": -0.0902,
+    "y_apps": -0.0351,
+    "lvl_apps": 0.3112,
+    "fame": 0.7336,
+    "fame_rate": 0.5496,
+    "fame_lvl": 0.1925,
+    "fame_age": 0.0443,
+}
+YEAR_EFFECT = {2003: 8.739, 2004: 9.199, 2005: 9.211, 2006: 9.394, 2007: 9.506, 2008: 9.521, 2009: 9.501, 2010: 9.511, 2011: 9.502, 2012: 9.509, 2013: 9.511, 2014: 9.516, 2015: 9.515, 2016: 9.534, 2017: 9.712, 2018: 9.839, 2019: 9.819, 2020: 9.891, 2021: 9.912, 2022: 9.957, 2023: 10.132, 2024: 10.246, 2025: 10.395}
+STAGE2 = (12.0781, 0.7706, 0.1101, -0.0129)                 # recalage : log valeur = a + b*(p-12) + c*(p-12)^2 + d*(p-12)^3
+EUR_FLOOR = 50_000
+EUR_CEIL = 200_000_000                                       # le plus haut de la calibration (Transfermarkt n'a jamais dépassé 200 M€)
+STAGE2_LINEAR_FROM = 5.0                                     # p - 12 au-delà duquel le recalage devient une droite
+SMEAR, SMEAR_PIVOT, SMEAR_EXP = 0.45, 8e6, 0.7                    # le modèle prédit la médiane ; une somme (effectif) est une moyenne : de +45 % pour les petites valeurs à rien en haut (mesuré sur le test)
+STAGE2_TAIL = 0.8                                            # pente de cette droite, en part de la tangente (le haut de l'échelle est peu sûr : on ne l'étire qu'à moitié)
+
+# Expression SQL de chaque variable, sur les colonnes de la table _feat (+ passes décisives par match et palmarès, joints plus bas).
+_VALUE_FEATURES = {
+    "level_r": "level_r", "level_p": "level_p", "lapps_r": "ln(1 + apps_r)", "lapps_p": "ln(1 + apps_p)",
+    "rate_fw_r": "rate_r * CAST(coalesce(position = 'FW', false) AS INTEGER)", "rate_o_r": "rate_r * CAST(coalesce(position <> 'FW', true) AS INTEGER)", "rate_p": "rate_p",
+    "inter": "CAST(international AS INTEGER)", "europe": "europe_r",
+    "gk": "CAST(coalesce(position = 'GK', false) AS INTEGER)", "df": "CAST(coalesce(position = 'DF', false) AS INTEGER)", "mf": "CAST(coalesce(position = 'MF', false) AS INTEGER)",
+    "age_y": "least(0, age - 23)", "age_y2": "least(0, age - 23) * least(0, age - 23)", "age_h1": "greatest(0, age - 27)", "age_h2": "greatest(0, age - 31)",
+    "ast_r": "ast_r", "ast_p": "ast_p", "lcaps": "ln(1 + coalesce(caps, 0))", "lawards": "ln(1 + coalesce(awards_pts, 0))", "ltitles": "ln(1 + coalesce(titles, 0))",
+    "y_lvl": "least(0, age - 23) * level_r", "y_apps": "least(0, age - 23) * ln(1 + apps_r)", "lvl_apps": "level_r * ln(1 + apps_r)",
+    "fame": "lfame", "fame_rate": "lfame * rate_r", "fame_lvl": "lfame * level_r", "fame_age": "lfame * least(0, age - 23)",
+}
+
+
+def parse_uefa_ranking(wikitext: str) -> list[tuple[str, float]]:
+    """(code drapeau FIFA, total des cinq saisons) dans l'ordre du tableau « Current ranking » de la page « UEFA coefficient »."""
+    a = wikitext.index("===Current ranking===")
+    table = re.sub(r"<!--.*?-->|<ref.*?</ref>|<ref[^>]*/>", "", wikitext[a:wikitext.index("|}", a)], flags=re.S)
+    out = []
+    for row in table.split("\n|-")[2:]:
+        flag = re.search(r"\{\{flagicon\|(\w+)\}\}", row)
+        nums = re.findall(r"\|\s*'*(\d+\.\d{3})'*", row)
+        if flag and nums:
+            out.append((flag.group(1), float(nums[-1])))
+    return out
+
+
+def import_uefa_ranking(con: duckdb.DuckDBPyConnection, wp, *, log: Callable[[str], None] = print) -> int:
+    """Remplace `uefa_country_coefficient` par le classement courant de la page Wikipedia « UEFA coefficient »."""
+    from openfootball.countries import country_of_fifa
+    page = wp.get_pages(["UEFA coefficient"])[0]
+    if not page.wikitext:
+        raise RuntimeError("page « UEFA coefficient » introuvable")
+    m = re.search(r"As of (\d{1,2} \w+ \d{4})", page.wikitext)
+    rows, seen = [], set()
+    for rank, (flag, coef) in enumerate(parse_uefa_ranking(page.wikitext), 1):
+        code = country_of_fifa(flag)[0]
+        if code and code not in seen:                                   # les Féroé sont rattachées au Danemark : on garde la mieux classée
+            seen.add(code)
+            rows.append((code, rank, coef, m.group(1) if m else None))
+    con.execute("BEGIN")
+    try:
+        con.execute("DELETE FROM uefa_country_coefficient")
+        con.executemany("INSERT INTO uefa_country_coefficient VALUES (?, ?, ?, ?)", rows)
+        con.execute("COMMIT")
+    except Exception:
+        con.execute("ROLLBACK")
+        raise
+    log(f"  classement UEFA : {len(rows)} associations")
+    return len(rows)
+
+
+_NOT_LANGUAGE = {"commonswiki", "specieswiki", "metawiki", "wikidatawiki", "mediawikiwiki"}
+
+
+def import_sitelinks(con: duckdb.DuckDBPyConnection, *, log: Callable[[str], None] = print, pause: float = 0.4) -> int:
+    """Remplit `player_sitelinks` (nombre d'éditions linguistiques de Wikipédia par joueur, depuis Wikidata) pour les joueurs qui n'y sont pas encore.
+    Reprenable : chaque lot de 50 est enregistré avant le suivant. Retourne le nombre de joueurs ajoutés."""
+    import requests
+    todo = [r[0] for r in con.execute("""SELECT DISTINCT w.qid FROM player_wikidata w JOIN player_birth b ON b.player_id = w.player_id
+        WHERE w.qid NOT IN (SELECT qid FROM player_sitelinks) ORDER BY 1""").fetchall()]
+    contact = os.environ.get("OPENFOOTBALL_CONTACT", "unset")
+    session = requests.Session()
+    session.headers["User-Agent"] = f"OpenFootballBaseBot/0.1 (open football squads project; contact: {contact})"
+    added = 0
+    for i in range(0, len(todo), 50):
+        batch = todo[i:i + 50]
+        for attempt in range(4):
+            r = session.get("https://www.wikidata.org/w/api.php", timeout=60, params={"action": "wbgetentities", "ids": "|".join(batch), "props": "sitelinks", "format": "json"})
+            if r.status_code == 200:
+                break
+            time.sleep(3 * (attempt + 1))
+        else:
+            raise RuntimeError(f"Wikidata : HTTP {r.status_code} pour un lot de joueurs")
+        rows = [(q, sum(1 for k in e.get("sitelinks", {}) if k.endswith("wiki") and k not in _NOT_LANGUAGE)) for q, e in r.json().get("entities", {}).items() if "missing" not in e]
+        con.executemany("INSERT OR REPLACE INTO player_sitelinks (qid, sitelinks) VALUES (?, ?)", rows)
+        added += len(rows)
+        if (i // 50) % 20 == 0:
+            log(f"  notoriété : {i + len(batch)}/{len(todo)}")
+        time.sleep(pause)
+    log(f"  notoriété : {added} joueurs ajoutés")
+    return added
+
+
+def _season_label(start: int) -> str:
+    return f"{start}–{str(start + 1)[2:]}"
+
+
+def compute_values(con: duckdb.DuckDBPyConnection, *, today: date | None = None, first: int = FIRST_SEASON, log: Callable[[str], None] = print) -> int:
+    """Remplace `player_value` : un indice par joueur et par saison depuis `first`. À lancer après `ratings` (statut d'international et poste) et `uefa-ranking`.
+    Pour la saison t, « récent » = la saison t et « avant » = la saison t-1 ; l'âge est celui du 30 juin qui la clôt (ou d'aujourd'hui pour la saison en cours)."""
+    from openfootball.countries import country_of_fifa
+    today = today or date.today()
+    cur = today.year if today.month >= 7 else today.year - 1          # la saison en cours a commencé en `cur`
+    # Force des championnats : UEFA par la racine du coefficient rapporté au premier ; ailleurs, la force de la sélection du pays (rang FIFA).
+    # Le classement UEFA est celui d'aujourd'hui, appliqué à toutes les saisons (pas d'historique en base).
+    strength: dict[str, float] = {}
+    top = con.execute("SELECT max(coefficient) FROM uefa_country_coefficient").fetchone()[0]
+    for code, coef in con.execute("SELECT country_code, coefficient FROM uefa_country_coefficient").fetchall():
+        strength[code] = (coef / top) ** 0.5
+    for fifa, rank, high in con.execute("SELECT fifa_code, rank, rank_high FROM national_team WHERE fifa_code IS NOT NULL AND rank IS NOT NULL").fetchall():
+        code = country_of_fifa(fifa)[0]
+        if code and code not in strength:
+            s = max(0.0, min(1.0, 1 - math.log((rank * (high or rank)) ** 0.5) / math.log(200)))
+            strength[code] = min(NON_UEFA_MAX, 0.55 * s)
+    con.execute("CREATE OR REPLACE TEMP TABLE _league (country_code VARCHAR, strength DOUBLE)")
+    con.executemany("INSERT INTO _league VALUES (?, ?)", list(strength.items()))
+    div = " ".join(f"WHEN {k} THEN {v}" for k, v in DIVISION_WEIGHT.items())
+    con.execute("""CREATE OR REPLACE TEMP TABLE _clubs AS
+        SELECT c.id AS club_id, c.wikipedia_title AS link, l.strength AS league, c.division
+        FROM club c LEFT JOIN _league l ON l.country_code = c.country_code
+        WHERE c.wikipedia_title IS NOT NULL QUALIFY row_number() OVER (PARTITION BY c.wikipedia_title ORDER BY c.id) = 1""")
+    # Le club d'une ligne de statistiques : le titre exact, sinon un autre titre Wikipédia du même club (entity_wiki : redirections, autres graphies),
+    # sinon le titre sans ponctuation ni accents (« Paris Saint-Germain FC » et « F.C. »). Sans cela, le PSG de Mbappé valait la ligue par défaut.
+    norm = "regexp_replace(lower(strip_accents({})), '[^a-z0-9]', '', 'g')"
+    con.execute(f"""CREATE OR REPLACE TEMP TABLE _lk AS
+        SELECT 1 AS kind, link AS key, club_id FROM _clubs
+        UNION ALL SELECT * FROM (SELECT 2, e.title, c.club_id FROM entity_wiki e JOIN club k ON k.wikidata_qid = e.qid JOIN _clubs c ON c.club_id = k.id
+                                 QUALIFY row_number() OVER (PARTITION BY e.title ORDER BY c.club_id) = 1)
+        UNION ALL SELECT * FROM (SELECT 3, {norm.format('link')} AS n, club_id FROM _clubs QUALIFY row_number() OVER (PARTITION BY n ORDER BY club_id) = 1)""")
+    con.execute("""CREATE OR REPLACE TEMP TABLE _lvl AS          -- division du club saison par saison, lue sur son championnat
+        SELECT cs.club_id, se.start_year AS y, min(co.level) AS lvl FROM club_season cs JOIN season se ON se.id = cs.season_id
+        JOIN competition co ON co.id = cs.competition_id WHERE co.level IN (1, 2) GROUP BY 1, 2""")
+    con.execute(f"""CREATE OR REPLACE TEMP TABLE _europe AS
+        SELECT x.club_id, t.t, least(1, count(DISTINCT x.start_year) / 5.0) AS share
+        FROM (SELECT DISTINCT e.club_id, se.start_year FROM competition_entry e JOIN season se ON se.id = e.season_id) x
+        JOIN generate_series({first}, {cur}) t(t) ON x.start_year BETWEEN t.t - 4 AND t.t GROUP BY 1, 2""")
+    con.execute(f"""CREATE OR REPLACE TEMP TABLE _rows AS
+        SELECT s.player_id, try_cast(left(s.season, 4) AS INTEGER) AS y, cl.club_id, s.apps, coalesce(s.goals, 0) AS goals,
+               CASE WHEN cl.club_id IS NULL THEN {DEFAULT_STRENGTH}
+                    ELSE coalesce(cl.league, {DEFAULT_STRENGTH}) * CASE coalesce(lv.lvl, cl.division, 3) {div} ELSE 0.125 END END AS strength
+        FROM player_stat_club s
+        LEFT JOIN _lk k1 ON k1.kind = 1 AND k1.key = s.club_link LEFT JOIN _lk k2 ON k2.kind = 2 AND k2.key = s.club_link
+        LEFT JOIN _lk k3 ON k3.kind = 3 AND k3.key = {norm.format('s.club_link')}
+        LEFT JOIN _clubs cl ON cl.club_id = coalesce(k1.club_id, k2.club_id, k3.club_id)
+        LEFT JOIN _lvl lv ON lv.club_id = cl.club_id AND lv.y = try_cast(left(s.season, 4) AS INTEGER)
+        WHERE s.apps > 0 AND try_cast(left(s.season, 4) AS INTEGER) BETWEEN {first - 1} AND {cur}""")
+    con.execute(f"""CREATE OR REPLACE TEMP TABLE _blocks AS
+        SELECT u.player_id, u.t, u.blk, sum(u.apps) AS apps, sum(u.goals) AS goals, sum(u.apps * u.strength) / sum(u.apps) AS level,
+               sum(u.apps * coalesce(eu.share, 0)) / sum(u.apps) AS europe
+        FROM (SELECT *, y AS t, 'r' AS blk FROM _rows UNION ALL SELECT *, y + 1 AS t, 'p' AS blk FROM _rows
+              -- saison en cours : à peine commencée, ses matchs seuls feraient chuter tout le monde ; on y ajoute la saison précédente (plafonnée ci-dessous)
+              UNION ALL SELECT *, y + 1 AS t, 'r' AS blk FROM _rows WHERE y = {cur} - 1 AND {cur} > 0) u
+        LEFT JOIN _europe eu ON eu.club_id = u.club_id AND eu.t = u.t GROUP BY 1, 2, 3""")
+    # Saison en cours : deux saisons mises en commun ne doivent pas compter plus que la saison complète la plus chargée (45 matchs).
+    con.execute(f"UPDATE _blocks SET goals = goals * 45.0 / apps, apps = 45 WHERE blk = 'r' AND t = {cur} AND apps > 45")
+    con.execute(f"""CREATE OR REPLACE TEMP TABLE _feat AS
+        SELECT r.player_id, r.t, r.apps AS apps_r, r.goals AS goals_r, r.level AS level_r, r.europe AS europe_r,
+               coalesce(p.apps, 0) AS apps_p, coalesce(p.level, 0) AS level_p, coalesce(p.goals, 0) / (coalesce(p.apps, 0) + 10.0) AS rate_p,
+               r.goals / (r.apps + 10.0) AS rate_r,
+               date_diff('day', b.birth_date, least(DATE '{today.isoformat()}', make_date(r.t + 1, 6, 30))) / 365.25 AS age,
+               coalesce(pr.caps, 0) > 0 AS international, pr.position
+        FROM _blocks r LEFT JOIN _blocks p ON p.player_id = r.player_id AND p.t = r.t AND p.blk = 'p'
+        JOIN player_birth b ON b.player_id = r.player_id LEFT JOIN player_rating pr ON pr.player_id = r.player_id
+        WHERE r.blk = 'r' AND r.t BETWEEN {first} AND {cur}
+          AND date_diff('year', b.birth_date, least(DATE '{today.isoformat()}', make_date(r.t + 1, 6, 30))) BETWEEN 15 AND 45""")
+
+    con.execute("""CREATE OR REPLACE TEMP TABLE _ast AS SELECT player_id, try_cast(left(season, 4) AS INTEGER) AS y, sum(coalesce(assists, 0)) AS a
+        FROM player_stat_club WHERE apps > 0 GROUP BY 1, 2""")
+    con.execute("CREATE OR REPLACE TEMP TABLE _year (t INTEGER, eff DOUBLE)")
+    con.executemany("INSERT INTO _year VALUES (?, ?)", [(t, YEAR_EFFECT[min(max(t, 2003), 2025)]) for t in range(first - 1, cur + 2)])
+    lin = " + ".join(f"({VALUE_COEF[k]}) * ({e})" for k, e in _VALUE_FEATURES.items())
+    a, b1, b2, b3 = STAGE2
+    # Au-delà de p = X0 le cubique redescendrait (tous les meilleurs au même plafond) : on le prolonge par sa tangente, et la valeur est plafonnée à EUR_CEIL.
+    X0 = STAGE2_LINEAR_FROM
+    slope = STAGE2_TAIL * (b1 + 2 * b2 * X0 + 3 * b3 * X0 * X0)
+    con.execute("BEGIN")
+    try:
+        con.execute("DELETE FROM player_value")
+        con.execute("""CREATE OR REPLACE TEMP TABLE _fx AS      -- variables du modèle : _feat + passes décisives, palmarès, notoriété, niveau de marché de la saison
+            SELECT _feat.*, coalesce(a1.a, 0) / (apps_r + 10.0) AS ast_r, coalesce(a0.a, 0) / (apps_p + 10.0) AS ast_p,
+                   pr.caps, pr.titles, pr.awards_pts, ln(1 + coalesce(sl.sitelinks, 0)) AS lfame, y.eff
+            FROM _feat LEFT JOIN _ast a1 ON a1.player_id = _feat.player_id AND a1.y = _feat.t
+            LEFT JOIN _ast a0 ON a0.player_id = _feat.player_id AND a0.y = _feat.t - 1
+            LEFT JOIN player_rating pr ON pr.player_id = _feat.player_id LEFT JOIN player_wikidata pw ON pw.player_id = _feat.player_id LEFT JOIN player_sitelinks sl ON sl.qid = pw.qid
+            JOIN _year y ON y.t = _feat.t""")
+        con.execute(f"""INSERT INTO player_value
+            WITH v AS (SELECT *, {lin} + eff - 12 AS p FROM _fx),
+                 w AS (SELECT *, least(ln({EUR_CEIL}), {a} + {b1} * least(p, {X0}) + {b2} * least(p, {X0}) ^ 2 + {b3} * least(p, {X0}) ^ 3 + {slope} * greatest(p - {X0}, 0)) AS lv FROM v)
+            SELECT player_id, t || '–' || lpad(CAST((t + 1) % 100 AS VARCHAR), 2, '0'),
+                   CAST(greatest(1, least(100, round(100 * ln(greatest(exp(lv), {EUR_FLOOR}) / {EUR_FLOOR}) / ln(2e8 / {EUR_FLOOR})))) AS INTEGER),
+                   round(age, 1), position, international, round(level_r, 3), apps_r, goals_r, round(europe_r, 2), round(lv, 4),
+                   CAST(greatest({EUR_FLOOR}, round(least({EUR_CEIL}, exp(lv) * (1 + {SMEAR} / (1 + power(exp(lv) / {SMEAR_PIVOT}, {SMEAR_EXP})))) / 10000) * 10000) AS BIGINT)
+            FROM w""")
+        con.execute("COMMIT")
+    except Exception:
+        con.execute("ROLLBACK")
+        raise
+    n = con.execute("SELECT count(*) FROM player_value").fetchone()[0]
+    log(f"  valeur : {n} indices (joueur, saison) de {_season_label(first)} à {_season_label(cur)}")
+    return n

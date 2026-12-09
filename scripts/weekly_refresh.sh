@@ -31,6 +31,11 @@ if [ "${RESUME:-}" != export ]; then
   $OF teams --fresh || echo "sélections : échec ignoré, tables de la release précédente conservées"                            # classement FIFA, palmarès, effectifs des sélections
   $OF matches --fresh-seasons 2 || echo "matchs : échec ignoré, table de la release précédente conservée"                      # filet : les deux dernières saisons relues en entier (la saison qui vient de finir, tournois), en plus du quotidien
   $OF players-data || echo "joueurs OpenFootball : échec ignoré, table de la release précédente conservée"                      # taille et lieu de naissance manquants
+  # Cartes et valeurs : recalculées sur les effectifs et statistiques à jour (sans cela la release perdrait les tables `player_rating` et `player_value`)
+  $OF uefa-ranking || echo "classement UEFA : échec ignoré, celui de la release précédente est conservé"
+  $OF sitelinks || echo "notoriété : échec ignoré (Wikidata indisponible), les nouveaux joueurs seront évalués sans ce signal"   # reprenable : seuls les nouveaux joueurs sont relus
+  $OF ratings                                                   # cartes des joueurs (note, palier, poste, sélections, palmarès)
+  $OF values                                                    # valeur estimée par joueur et par saison
 fi
 $OF progress
 $OF audit                                                       # cohérence de toute la base : un problème bloquant (doublon d'effectif, par exemple) arrête avant l'export

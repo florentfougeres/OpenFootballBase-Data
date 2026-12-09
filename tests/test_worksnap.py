@@ -94,7 +94,7 @@ def test_export_writes_work_tables_with_natural_keys_and_apply_reads_them(tmp_pa
     src = duckdb.connect(str(_source(tmp_path)), read_only=True)
     out = tmp_path / "release"
     work = export_work(src, out)
-    assert set(work) == {"squad_movement", "loan_out", "entity_label", "player_alias", "amendment_log", "competition_wikidata", "club_work"}
+    assert set(work) == {"squad_movement", "loan_out", "entity_label", "player_alias", "amendment_log", "competition_wikidata", "club_work", "player_sitelinks", "uefa_country_coefficient"}
     assert work["squad_movement"]["rows"] == 2 and work["loan_out"]["rows"] == 2
     cols = [r[0] for r in duckdb.connect().execute(f"DESCRIBE SELECT * FROM read_parquet('{out / work['squad_movement']['path']}')").fetchall()]
     assert {"club", "season", "player_qid"} <= set(cols) and not {"club_season_id", "player_id"} & set(cols)     # clés naturelles, aucun numéro interne
