@@ -16,6 +16,7 @@ import math
 import os
 import re
 import time
+from pathlib import Path
 from datetime import date
 from typing import Callable
 
@@ -28,53 +29,124 @@ FIRST_SEASON = 2000                              # avant, trop peu de joueurs on
 
 # Coefficients du log de la valeur (voir scripts/calibrate_value/README.md pour la méthode). Variables : voir _VALUE_FEATURES.
 VALUE_COEF = {
-    "level_r": -0.1198,
-    "level_p": 0.3716,
-    "lapps_r": 0.2216,
-    "lapps_p": 0.0978,
-    "rate_fw_r": -0.5045,
-    "rate_o_r": -0.4506,
-    "rate_p": 0.4419,
-    "inter": -0.0253,
-    "europe": 0.7450,
-    "gk": 0.1572,
-    "df": 0.1625,
-    "mf": 0.1797,
-    "age_y": 0.1327,
-    "age_y2": 0.0122,
-    "age_h1": -0.0970,
-    "age_h2": -0.1943,
-    "ast_r": 2.4552,
-    "ast_p": 1.2070,
-    "lcaps": -0.0521,
-    "lawards": 0.0273,
-    "ltitles": 0.0558,
-    "y_lvl": -0.0902,
-    "y_apps": -0.0351,
-    "lvl_apps": 0.3112,
-    "fame": 0.7336,
-    "fame_rate": 0.5496,
-    "fame_lvl": 0.1925,
-    "fame_age": 0.0443,
+    "level_r": -0.1229,
+    "level_p": -0.4147,
+    "lapps_r": 0.0898,
+    "lapps_p": 0.0351,
+    "rate_fw_r": 0.2462,
+    "rate_o_r": 0.0020,
+    "rate_p": 0.4643,
+    "inter": 0.0972,
+    "europe": 0.7344,
+    "gk": 0.0756,
+    "df": 0.2291,
+    "mf": 0.2313,
+    "age_y": 0.2241,
+    "age_y2": 0.0066,
+    "age_h1": -0.0968,
+    "age_h2": -0.2028,
+    "ast_r": 1.5810,
+    "ast_p": 0.4564,
+    "lcaps": -0.3249,
+    "lawards": 0.0053,
+    "ltitles": 0.0516,
+    "y_lvl": -0.2173,
+    "y_apps": -0.0717,
+    "lvl_apps": 0.2395,
+    "fame": 1.4200,
+    "fame_rate": 0.3439,
+    "fame_lvl": -0.0793,
+    "fame_age": 0.0319,
+    "fame2": -0.0138,
+    "fame_caps": 0.0868,
+    "fame_eu": -0.0983,
+    "fame_apps": -0.0634,
+    "fame_gk": 0.0515,
+    "fame_df": -0.0111,
+    "rate_apps": 0.3819,
+    "rate2": -1.7134,
+    "ast_fw": -0.2916,
+    "eu_age": -0.0510,
+    "eu_apps": 0.0042,
+    "caps_age": -0.0024,
+    "lvl_gk": 0.1060,
+    "lvl_df": 0.0513,
+    "age_h3": 0.0636,
+    "age_y3": 0.1187,
+    "lvl2": 0.3988,
+    "lvlp_apps": 0.2810,
+    "cfame": -0.4753,
+    "cf_rate": -0.1350,
+    "cf_apps": 0.1152,
+    "cf_fame": -0.2057,
+    "cf_age": 0.0198,
+    "cf2": 0.2357,
 }
-YEAR_EFFECT = {2003: 8.739, 2004: 9.199, 2005: 9.211, 2006: 9.394, 2007: 9.506, 2008: 9.521, 2009: 9.501, 2010: 9.511, 2011: 9.502, 2012: 9.509, 2013: 9.511, 2014: 9.516, 2015: 9.515, 2016: 9.534, 2017: 9.712, 2018: 9.839, 2019: 9.819, 2020: 9.891, 2021: 9.912, 2022: 9.957, 2023: 10.132, 2024: 10.246, 2025: 10.395}
-STAGE2 = (12.0781, 0.7706, 0.1101, -0.0129)                 # recalage : log valeur = a + b*(p-12) + c*(p-12)^2 + d*(p-12)^3
+YEAR_EFFECT = {2003: 8.667, 2004: 8.820, 2005: 8.826, 2006: 9.014, 2007: 9.102, 2008: 9.135, 2009: 9.137, 2010: 9.181, 2011: 9.172, 2012: 9.186, 2013: 9.200, 2014: 9.227, 2015: 9.253, 2016: 9.289, 2017: 9.513, 2018: 9.684, 2019: 9.668, 2020: 9.750, 2021: 9.773, 2022: 9.845, 2023: 10.025, 2024: 10.156, 2025: 10.344}
+STAGE2 = (12.1334, 0.7296, 0.1160, -0.0131)                 # recalage : log valeur = a + b*(p-12) + c*(p-12)^2 + d*(p-12)^3
 EUR_FLOOR = 50_000
 EUR_CEIL = 200_000_000                                       # le plus haut de la calibration (Transfermarkt n'a jamais dépassé 200 M€)
 STAGE2_LINEAR_FROM = 5.0                                     # p - 12 au-delà duquel le recalage devient une droite
-SMEAR, SMEAR_PIVOT, SMEAR_EXP = 0.45, 8e6, 0.7                    # le modèle prédit la médiane ; une somme (effectif) est une moyenne : de +45 % pour les petites valeurs à rien en haut (mesuré sur le test)
-STAGE2_TAIL = 0.8                                            # pente de cette droite, en part de la tangente (le haut de l'échelle est peu sûr : on ne l'étire qu'à moitié)
+SMEAR, SMEAR_PIVOT, SMEAR_EXP = 0.3, 8e6, 0.7                    # le modèle prédit la médiane ; une somme (effectif) est une moyenne : de +45 % pour les petites valeurs à rien en haut (mesuré sur le test)
+LAST_EFFECT_YEAR = 2025                                      # dernière saison calibrée : les suivantes reprennent son effet club
+CLUB_EFFECT_FILE = str(Path(__file__).parent / "data" / "club_value_effect.csv")
+STAGE2_LINEAR_BELOW = -2.5                                   # idem vers le bas (le cubique remonterait pour les très petites valeurs)
+STAGE2_TAIL = 1.0                                            # pente de cette droite, en part de la tangente (le haut de l'échelle est peu sûr : on ne l'étire qu'à moitié)
 
 # Expression SQL de chaque variable, sur les colonnes de la table _feat (+ passes décisives par match et palmarès, joints plus bas).
 _VALUE_FEATURES = {
-    "level_r": "level_r", "level_p": "level_p", "lapps_r": "ln(1 + apps_r)", "lapps_p": "ln(1 + apps_p)",
-    "rate_fw_r": "rate_r * CAST(coalesce(position = 'FW', false) AS INTEGER)", "rate_o_r": "rate_r * CAST(coalesce(position <> 'FW', true) AS INTEGER)", "rate_p": "rate_p",
-    "inter": "CAST(international AS INTEGER)", "europe": "europe_r",
-    "gk": "CAST(coalesce(position = 'GK', false) AS INTEGER)", "df": "CAST(coalesce(position = 'DF', false) AS INTEGER)", "mf": "CAST(coalesce(position = 'MF', false) AS INTEGER)",
-    "age_y": "least(0, age - 23)", "age_y2": "least(0, age - 23) * least(0, age - 23)", "age_h1": "greatest(0, age - 27)", "age_h2": "greatest(0, age - 31)",
-    "ast_r": "ast_r", "ast_p": "ast_p", "lcaps": "ln(1 + coalesce(caps, 0))", "lawards": "ln(1 + coalesce(awards_pts, 0))", "ltitles": "ln(1 + coalesce(titles, 0))",
-    "y_lvl": "least(0, age - 23) * level_r", "y_apps": "least(0, age - 23) * ln(1 + apps_r)", "lvl_apps": "level_r * ln(1 + apps_r)",
-    "fame": "lfame", "fame_rate": "lfame * rate_r", "fame_lvl": "lfame * level_r", "fame_age": "lfame * least(0, age - 23)",
+    "level_r": "level_r",
+    "level_p": "level_p",
+    "lapps_r": "ln(1+apps_r)",
+    "lapps_p": "ln(1+apps_p)",
+    "rate_fw_r": "rate_r*CAST(coalesce(position='FW', false) AS INTEGER)",
+    "rate_o_r": "rate_r*CAST(coalesce(position<>'FW', true) AS INTEGER)",
+    "rate_p": "rate_p",
+    "inter": "CAST(international AS INTEGER)",
+    "europe": "europe_r",
+    "gk": "CAST(coalesce(position='GK', false) AS INTEGER)",
+    "df": "CAST(coalesce(position='DF', false) AS INTEGER)",
+    "mf": "CAST(coalesce(position='MF', false) AS INTEGER)",
+    "age_y": "least(0, age-23)",
+    "age_y2": "least(0, age-23)*least(0, age-23)",
+    "age_h1": "greatest(0, age-27)",
+    "age_h2": "greatest(0, age-31)",
+    "ast_r": "ast_r",
+    "ast_p": "ast_p",
+    "lcaps": "ln(1+coalesce(caps,0))",
+    "lawards": "ln(1+coalesce(awards_pts,0))",
+    "ltitles": "ln(1+coalesce(titles,0))",
+    "y_lvl": "least(0, age-23)*level_r",
+    "y_apps": "least(0, age-23)*ln(1+apps_r)",
+    "lvl_apps": "level_r*ln(1+apps_r)",
+    "fame": "lfame",
+    "fame_rate": "lfame*rate_r",
+    "fame_lvl": "lfame*level_r",
+    "fame_age": "lfame*least(0, age-23)",
+    "fame2": "lfame*lfame",
+    "fame_caps": "lfame*ln(1+coalesce(caps,0))",
+    "fame_eu": "lfame*europe_r",
+    "fame_apps": "lfame*ln(1+apps_r)",
+    "fame_gk": "lfame*CAST(coalesce(position='GK', false) AS INTEGER)",
+    "fame_df": "lfame*CAST(coalesce(position='DF', false) AS INTEGER)",
+    "rate_apps": "rate_r*ln(1+apps_r)",
+    "rate2": "rate_r*rate_r",
+    "ast_fw": "ast_r*CAST(coalesce(position='FW', false) AS INTEGER)",
+    "eu_age": "europe_r*greatest(0, age-27)",
+    "eu_apps": "europe_r*ln(1+apps_r)",
+    "caps_age": "ln(1+coalesce(caps,0))*greatest(0, age-27)",
+    "lvl_gk": "level_r*CAST(coalesce(position='GK', false) AS INTEGER)",
+    "lvl_df": "level_r*CAST(coalesce(position='DF', false) AS INTEGER)",
+    "age_h3": "greatest(0, age-34)",
+    "age_y3": "greatest(0, 19-age)",
+    "lvl2": "level_r*level_r",
+    "lvlp_apps": "level_p*ln(1+apps_p)",
+    "cfame": "cfame_r",
+    "cf_rate": "cfame_r*rate_r",
+    "cf_apps": "cfame_r*ln(1+apps_r)",
+    "cf_fame": "cfame_r*lfame",
+    "cf_age": "cfame_r*least(0, age-23)",
+    "cf2": "cfame_r*cfame_r",
 }
 
 
@@ -201,17 +273,28 @@ def compute_values(con: duckdb.DuckDBPyConnection, *, today: date | None = None,
         LEFT JOIN _clubs cl ON cl.club_id = coalesce(k1.club_id, k2.club_id, k3.club_id)
         LEFT JOIN _lvl lv ON lv.club_id = cl.club_id AND lv.y = try_cast(left(s.season, 4) AS INTEGER)
         WHERE s.apps > 0 AND try_cast(left(s.season, 4) AS INTEGER) BETWEEN {first - 1} AND {cur}""")
+    # Étoffe d'un club une saison donnée : notoriété moyenne (log des éditions Wikipedia) de ses 20 joueurs les plus utilisés ; dit la taille et la richesse du club
+    # mieux que le seul classement UEFA (le même championnat contient le Real et un promu).
+    con.execute("""CREATE OR REPLACE TEMP TABLE _clubfame AS
+        SELECT club_id, y, avg(lf) AS cf FROM (
+            SELECT r.club_id, r.y, ln(1 + coalesce(sl.sitelinks, 0)) AS lf,
+                   row_number() OVER (PARTITION BY r.club_id, r.y ORDER BY r.apps DESC) AS rk
+            FROM _rows r LEFT JOIN player_wikidata pw ON pw.player_id = r.player_id LEFT JOIN player_sitelinks sl ON sl.qid = pw.qid
+            WHERE r.club_id IS NOT NULL) WHERE rk <= 20 GROUP BY 1, 2""")
     con.execute(f"""CREATE OR REPLACE TEMP TABLE _blocks AS
         SELECT u.player_id, u.t, u.blk, sum(u.apps) AS apps, sum(u.goals) AS goals, sum(u.apps * u.strength) / sum(u.apps) AS level,
-               sum(u.apps * coalesce(eu.share, 0)) / sum(u.apps) AS europe
+               sum(u.apps * coalesce(eu.share, 0)) / sum(u.apps) AS europe,
+               sum(u.apps * coalesce(cf.cf, 0)) / sum(u.apps) AS cfame,
+               arg_max(u.club_id, u.apps) AS club_id
         FROM (SELECT *, y AS t, 'r' AS blk FROM _rows UNION ALL SELECT *, y + 1 AS t, 'p' AS blk FROM _rows
               -- saison en cours : à peine commencée, ses matchs seuls feraient chuter tout le monde ; on y ajoute la saison précédente (plafonnée ci-dessous)
               UNION ALL SELECT *, y + 1 AS t, 'r' AS blk FROM _rows WHERE y = {cur} - 1 AND {cur} > 0) u
-        LEFT JOIN _europe eu ON eu.club_id = u.club_id AND eu.t = u.t GROUP BY 1, 2, 3""")
+        LEFT JOIN _europe eu ON eu.club_id = u.club_id AND eu.t = u.t
+        LEFT JOIN _clubfame cf ON cf.club_id = u.club_id AND cf.y = u.y GROUP BY 1, 2, 3""")
     # Saison en cours : deux saisons mises en commun ne doivent pas compter plus que la saison complète la plus chargée (45 matchs).
     con.execute(f"UPDATE _blocks SET goals = goals * 45.0 / apps, apps = 45 WHERE blk = 'r' AND t = {cur} AND apps > 45")
     con.execute(f"""CREATE OR REPLACE TEMP TABLE _feat AS
-        SELECT r.player_id, r.t, r.apps AS apps_r, r.goals AS goals_r, r.level AS level_r, r.europe AS europe_r,
+        SELECT r.player_id, r.t, r.apps AS apps_r, r.goals AS goals_r, r.level AS level_r, r.europe AS europe_r, r.cfame AS cfame_r, r.club_id,
                coalesce(p.apps, 0) AS apps_p, coalesce(p.level, 0) AS level_p, coalesce(p.goals, 0) / (coalesce(p.apps, 0) + 10.0) AS rate_p,
                r.goals / (r.apps + 10.0) AS rate_r,
                date_diff('day', b.birth_date, least(DATE '{today.isoformat()}', make_date(r.t + 1, 6, 30))) / 365.25 AS age,
@@ -230,19 +313,24 @@ def compute_values(con: duckdb.DuckDBPyConnection, *, today: date | None = None,
     # Au-delà de p = X0 le cubique redescendrait (tous les meilleurs au même plafond) : on le prolonge par sa tangente, et la valeur est plafonnée à EUR_CEIL.
     X0 = STAGE2_LINEAR_FROM
     slope = STAGE2_TAIL * (b1 + 2 * b2 * X0 + 3 * b3 * X0 * X0)
+    XL = STAGE2_LINEAR_BELOW
+    slope_lo = b1 + 2 * b2 * XL + 3 * b3 * XL * XL
+    # Effet club-saison (écart moyen, rétréci, entre la valeur de marché et celle du modèle, appris à la calibration) : le marché paie le club que les variables ne voient pas.
+    con.execute(f"CREATE OR REPLACE TEMP TABLE _club_eff AS SELECT club_link, t, eff FROM read_csv('{CLUB_EFFECT_FILE}', header = true)")
     con.execute("BEGIN")
     try:
         con.execute("DELETE FROM player_value")
-        con.execute("""CREATE OR REPLACE TEMP TABLE _fx AS      -- variables du modèle : _feat + passes décisives, palmarès, notoriété, niveau de marché de la saison
+        con.execute(f"""CREATE OR REPLACE TEMP TABLE _fx AS      -- variables du modèle : _feat + passes décisives, palmarès, notoriété, niveau de marché de la saison
             SELECT _feat.*, coalesce(a1.a, 0) / (apps_r + 10.0) AS ast_r, coalesce(a0.a, 0) / (apps_p + 10.0) AS ast_p,
-                   pr.caps, pr.titles, pr.awards_pts, ln(1 + coalesce(sl.sitelinks, 0)) AS lfame, y.eff
+                   pr.caps, pr.titles, pr.awards_pts, ln(1 + coalesce(sl.sitelinks, 0)) AS lfame, y.eff, coalesce(ce.eff, 0) AS ceff
             FROM _feat LEFT JOIN _ast a1 ON a1.player_id = _feat.player_id AND a1.y = _feat.t
             LEFT JOIN _ast a0 ON a0.player_id = _feat.player_id AND a0.y = _feat.t - 1
             LEFT JOIN player_rating pr ON pr.player_id = _feat.player_id LEFT JOIN player_wikidata pw ON pw.player_id = _feat.player_id LEFT JOIN player_sitelinks sl ON sl.qid = pw.qid
+            LEFT JOIN _clubs cc ON cc.club_id = _feat.club_id LEFT JOIN _club_eff ce ON ce.club_link = cc.link AND ce.t = least(_feat.t, {LAST_EFFECT_YEAR})
             JOIN _year y ON y.t = _feat.t""")
         con.execute(f"""INSERT INTO player_value
-            WITH v AS (SELECT *, {lin} + eff - 12 AS p FROM _fx),
-                 w AS (SELECT *, least(ln({EUR_CEIL}), {a} + {b1} * least(p, {X0}) + {b2} * least(p, {X0}) ^ 2 + {b3} * least(p, {X0}) ^ 3 + {slope} * greatest(p - {X0}, 0)) AS lv FROM v)
+            WITH v0 AS (SELECT *, {lin} + eff - 12 AS p FROM _fx), v AS (SELECT *, least(greatest(p, {XL}), {X0}) AS pc FROM v0),
+                 w AS (SELECT *, least(ln({EUR_CEIL}), {a} + {b1} * pc + {b2} * pc ^ 2 + {b3} * pc ^ 3 + {slope} * greatest(p - {X0}, 0) + {slope_lo} * least(p - {XL}, 0) + ceff) AS lv FROM v)
             SELECT player_id, t || '–' || lpad(CAST((t + 1) % 100 AS VARCHAR), 2, '0'),
                    CAST(greatest(1, least(100, round(100 * ln(greatest(exp(lv), {EUR_FLOOR}) / {EUR_FLOOR}) / ln(2e8 / {EUR_FLOOR})))) AS INTEGER),
                    round(age, 1), position, international, round(level_r, 3), apps_r, goals_r, round(europe_r, 2), round(lv, 4),

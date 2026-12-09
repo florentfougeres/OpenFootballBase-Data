@@ -26,7 +26,7 @@ include = ["openfootball*"]
 [tool.setuptools.package-data]
 "openfootball.migrations" = ["*.sql"]
 "openfootball.scopes" = ["*.toml"]
-"openfootball.data" = ["*.json"]
+"openfootball.data" = ["*.json", "*.csv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
