@@ -29,61 +29,61 @@ FIRST_SEASON = 2000                              # avant, trop peu de joueurs on
 
 # Coefficients du log de la valeur (voir scripts/calibrate_value/README.md pour la méthode). Variables : voir _VALUE_FEATURES.
 VALUE_COEF = {
-    "level_r": -0.1229,
-    "level_p": -0.4147,
-    "lapps_r": 0.0898,
-    "lapps_p": 0.0351,
-    "rate_fw_r": 0.2462,
-    "rate_o_r": 0.0020,
-    "rate_p": 0.4643,
-    "inter": 0.0972,
-    "europe": 0.7344,
-    "gk": 0.0756,
-    "df": 0.2291,
-    "mf": 0.2313,
-    "age_y": 0.2241,
-    "age_y2": 0.0066,
-    "age_h1": -0.0968,
-    "age_h2": -0.2028,
-    "ast_r": 1.5810,
-    "ast_p": 0.4564,
-    "lcaps": -0.3249,
-    "lawards": 0.0053,
-    "ltitles": 0.0516,
-    "y_lvl": -0.2173,
-    "y_apps": -0.0717,
-    "lvl_apps": 0.2395,
-    "fame": 1.4200,
-    "fame_rate": 0.3439,
-    "fame_lvl": -0.0793,
-    "fame_age": 0.0319,
-    "fame2": -0.0138,
-    "fame_caps": 0.0868,
-    "fame_eu": -0.0983,
-    "fame_apps": -0.0634,
-    "fame_gk": 0.0515,
-    "fame_df": -0.0111,
-    "rate_apps": 0.3819,
-    "rate2": -1.7134,
-    "ast_fw": -0.2916,
-    "eu_age": -0.0510,
-    "eu_apps": 0.0042,
-    "caps_age": -0.0024,
-    "lvl_gk": 0.1060,
-    "lvl_df": 0.0513,
-    "age_h3": 0.0636,
-    "age_y3": 0.1187,
-    "lvl2": 0.3988,
-    "lvlp_apps": 0.2810,
-    "cfame": -0.4753,
-    "cf_rate": -0.1350,
-    "cf_apps": 0.1152,
-    "cf_fame": -0.2057,
-    "cf_age": 0.0198,
-    "cf2": 0.2357,
+    "level_r": -0.1152,
+    "level_p": -0.2095,
+    "lapps_r": 0.0396,
+    "lapps_p": 0.0479,
+    "rate_fw_r": -0.3064,
+    "rate_o_r": -0.5122,
+    "rate_p": 0.4874,
+    "inter": 0.0995,
+    "europe": 0.6685,
+    "gk": 0.0532,
+    "df": 0.2335,
+    "mf": 0.2281,
+    "age_y": 0.2156,
+    "age_y2": 0.0079,
+    "age_h1": -0.0956,
+    "age_h2": -0.2047,
+    "ast_r": 1.5946,
+    "ast_p": 0.4779,
+    "lcaps": -0.3289,
+    "lawards": 0.0057,
+    "ltitles": 0.0507,
+    "y_lvl": -0.2027,
+    "y_apps": -0.0678,
+    "lvl_apps": 0.2259,
+    "fame": 1.3518,
+    "fame_rate": 0.3050,
+    "fame_lvl": -0.0574,
+    "fame_age": 0.0273,
+    "fame2": -0.0190,
+    "fame_caps": 0.0881,
+    "fame_eu": -0.0921,
+    "fame_apps": -0.0427,
+    "fame_gk": 0.0589,
+    "fame_df": -0.0129,
+    "rate_apps": 0.5857,
+    "rate2": -1.7758,
+    "ast_fw": -0.3150,
+    "eu_age": -0.0502,
+    "eu_apps": 0.0183,
+    "caps_age": -0.0030,
+    "lvl_gk": 0.0788,
+    "lvl_df": 0.0470,
+    "age_h3": 0.0760,
+    "age_y3": 0.0849,
+    "lvl2": 0.3680,
+    "lvlp_apps": 0.2232,
+    "cfame": -0.4222,
+    "cf_rate": -0.1411,
+    "cf_apps": 0.0965,
+    "cf_fame": -0.1970,
+    "cf_age": 0.0221,
+    "cf2": 0.2319,
 }
-YEAR_EFFECT = {2003: 8.667, 2004: 8.820, 2005: 8.826, 2006: 9.014, 2007: 9.102, 2008: 9.135, 2009: 9.137, 2010: 9.181, 2011: 9.172, 2012: 9.186, 2013: 9.200, 2014: 9.227, 2015: 9.253, 2016: 9.289, 2017: 9.513, 2018: 9.684, 2019: 9.668, 2020: 9.750, 2021: 9.773, 2022: 9.845, 2023: 10.025, 2024: 10.156, 2025: 10.344}
-STAGE2 = (12.1334, 0.7296, 0.1160, -0.0131)                 # recalage : log valeur = a + b*(p-12) + c*(p-12)^2 + d*(p-12)^3
+YEAR_EFFECT = {2003: 8.820, 2004: 8.980, 2005: 8.983, 2006: 9.167, 2007: 9.252, 2008: 9.280, 2009: 9.284, 2010: 9.328, 2011: 9.318, 2012: 9.329, 2013: 9.342, 2014: 9.374, 2015: 9.395, 2016: 9.432, 2017: 9.651, 2018: 9.822, 2019: 9.811, 2020: 9.888, 2021: 9.914, 2022: 9.985, 2023: 10.171, 2024: 10.302, 2025: 10.491}
+STAGE2 = (12.1282, 0.7313, 0.1162, -0.0132)                 # recalage : log valeur = a + b*(p-12) + c*(p-12)^2 + d*(p-12)^3
 EUR_FLOOR = 50_000
 EUR_CEIL = 200_000_000                                       # le plus haut de la calibration (Transfermarkt n'a jamais dépassé 200 M€)
 STAGE2_LINEAR_FROM = 5.0                                     # p - 12 au-delà duquel le recalage devient une droite
@@ -272,7 +272,7 @@ def compute_values(con: duckdb.DuckDBPyConnection, *, today: date | None = None,
         LEFT JOIN _lk k3 ON k3.kind = 3 AND k3.key = {norm.format('s.club_link')}
         LEFT JOIN _clubs cl ON cl.club_id = coalesce(k1.club_id, k2.club_id, k3.club_id)
         LEFT JOIN _lvl lv ON lv.club_id = cl.club_id AND lv.y = try_cast(left(s.season, 4) AS INTEGER)
-        WHERE s.apps > 0 AND try_cast(left(s.season, 4) AS INTEGER) BETWEEN {first - 1} AND {cur}""")
+        WHERE s.apps >= 0 AND try_cast(left(s.season, 4) AS INTEGER) BETWEEN {first - 1} AND {cur}""")
     # Étoffe d'un club une saison donnée : notoriété moyenne (log des éditions Wikipedia) de ses 20 joueurs les plus utilisés ; dit la taille et la richesse du club
     # mieux que le seul classement UEFA (le même championnat contient le Real et un promu).
     con.execute("""CREATE OR REPLACE TEMP TABLE _clubfame AS
@@ -282,10 +282,10 @@ def compute_values(con: duckdb.DuckDBPyConnection, *, today: date | None = None,
             FROM _rows r LEFT JOIN player_wikidata pw ON pw.player_id = r.player_id LEFT JOIN player_sitelinks sl ON sl.qid = pw.qid
             WHERE r.club_id IS NOT NULL) WHERE rk <= 20 GROUP BY 1, 2""")
     con.execute(f"""CREATE OR REPLACE TEMP TABLE _blocks AS
-        SELECT u.player_id, u.t, u.blk, sum(u.apps) AS apps, sum(u.goals) AS goals, sum(u.apps * u.strength) / sum(u.apps) AS level,
-               sum(u.apps * coalesce(eu.share, 0)) / sum(u.apps) AS europe,
-               sum(u.apps * coalesce(cf.cf, 0)) / sum(u.apps) AS cfame,
-               arg_max(u.club_id, u.apps) AS club_id
+        SELECT u.player_id, u.t, u.blk, sum(u.apps) AS apps, sum(u.goals) AS goals, sum((u.apps + 0.01) * u.strength) / sum(u.apps + 0.01) AS level,
+               sum((u.apps + 0.01) * coalesce(eu.share, 0)) / sum(u.apps + 0.01) AS europe,    -- + 0.01 : un joueur de l'effectif sans match garde son club
+               sum((u.apps + 0.01) * coalesce(cf.cf, 0)) / sum(u.apps + 0.01) AS cfame,
+               arg_max(u.club_id, u.apps + 0.01) AS club_id
         FROM (SELECT *, y AS t, 'r' AS blk FROM _rows UNION ALL SELECT *, y + 1 AS t, 'p' AS blk FROM _rows
               -- saison en cours : à peine commencée, ses matchs seuls feraient chuter tout le monde ; on y ajoute la saison précédente (plafonnée ci-dessous)
               UNION ALL SELECT *, y + 1 AS t, 'r' AS blk FROM _rows WHERE y = {cur} - 1 AND {cur} > 0) u

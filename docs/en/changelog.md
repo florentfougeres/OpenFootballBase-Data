@@ -4,6 +4,9 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.45.1 — 2026-12-09
+- **Player value**: players of a squad who did not play (a third-choice goalkeeper, for example) now get a value for every season they are on a squad, instead of none (+9,000 player-seasons, 299,922 in all). The model was refitted; accuracy is unchanged.
+
 ## Data 1.45.0 — 2026-12-09
 - **Player value (beta)**: new `values` command and `player_value` table: an estimated market value in euros (and a 1 to 100 index) for every player and season since 2000/01, in the spirit of the CIES Football Observatory method. The model is calibrated on Transfermarkt market values (never copied into the database): level and strength of the league, matches, goals and assists, age, position, European football, caps, titles, fame (Wikipedia language editions, new `sitelinks` command and `player_sitelinks` table) and club depth, then a club-season effect (`openfootball/data/club_value_effect.csv`). Median error of a factor 1.5 on players never seen when fitting (1.4 above EUR 30M). An order of magnitude, not a transfer fee; ceiling EUR 200M. The current season builds on the previous one.
 - **Weekly script**: also refreshes the UEFA ranking, fame, ratings and values.

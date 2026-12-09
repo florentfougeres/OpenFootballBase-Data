@@ -4,6 +4,9 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.45.1 — 2026-12-09
+- **Valeur des joueurs** : les joueurs d'un effectif qui n'ont pas joué (un troisième gardien, par exemple) ont maintenant une valeur pour chaque saison où ils sont dans un effectif, au lieu d'aucune (+9 000 couples joueur-saison, 299 922 au total). Le modèle a été recalibré ; la précision ne change pas.
+
 ## Data 1.45.0 — 2026-12-09
 - **Valeur des joueurs (bêta)** : nouvelle commande `values` et table `player_value` : une valeur de marché estimée en euros (et un indice de 1 à 100) pour chaque joueur et chaque saison depuis 2000/01, dans l'esprit de la méthode du CIES Football Observatory. Le modèle est calibré sur les valeurs de marché de Transfermarkt (jamais copiées dans la base) : niveau et force du championnat, matchs, buts et passes, âge, poste, football européen, sélections, titres, notoriété (éditions linguistiques de Wikipedia, nouvelle commande `sitelinks` et table `player_sitelinks`) et étoffe du club, puis un effet club-saison (`openfootball/data/club_value_effect.csv`). Erreur médiane d'un facteur 1,5 sur des joueurs jamais vus à l'ajustement (1,4 au-dessus de 30 M€). Un ordre de grandeur, pas un prix de transfert ; plafond 200 M€. La saison en cours s'appuie sur la précédente.
 - **Script hebdomadaire** : rafraîchit aussi le classement UEFA, la notoriété, les cartes et les valeurs.
