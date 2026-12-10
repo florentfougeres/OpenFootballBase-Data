@@ -144,6 +144,37 @@ def test_restore_keeps_the_birth_date_of_a_player_only_loaned_out(con, tmp_path)
     assert compare_with_release(tmp_path / "restored.duckdb", tmp_path / "release") == []
 
 
+def test_restore_keeps_ratings_and_values(con, tmp_path):
+    """Un passage qui ne recalcule pas les cartes et les valeurs (le quotidien) ne doit pas les perdre : la base restaurée les republie."""
+    from openfootball.restore import compare_with_release, restore_database
+    ids = [r[0] for r in con.execute("SELECT id FROM player ORDER BY id LIMIT 3").fetchall()]
+    for i, pid in enumerate(ids):
+        con.execute("INSERT INTO player_rating (player_id, tier, rating, position) VALUES (?, 'or', ?, 'MF')", [pid, 80 + i])
+        con.execute("INSERT INTO player_value (player_id, season, value_index, value_eur) VALUES (?, '2023\u201324', ?, ?)", [pid, 50 + i, 1e6 * (i + 1)])
+    export_all(con, tmp_path / "release")
+    restore_database(tmp_path / "release", tmp_path / "restored.duckdb", log=lambda s: None)
+    assert compare_with_release(tmp_path / "restored.duckdb", tmp_path / "release") == []
+    r = duckdb.connect(str(tmp_path / "restored.duckdb"), read_only=True)
+    assert r.execute("SELECT count(*), sum(rating) FROM player_rating").fetchone() == (3, 80 + 81 + 82)
+    assert r.execute("SELECT count(*) FROM player_value").fetchone()[0] == 3
+
+
+def test_restore_reports_the_ratings_lost_to_unidentified_namesakes(con, tmp_path):
+    """Deux homonymes sans QID n'ont qu'une clé (`name:` + nom) : la note du second est ignorée, et la restauration le dit."""
+    from openfootball.restore import restore_database
+    pid, name = con.execute("SELECT id, name FROM player ORDER BY id LIMIT 1").fetchone()
+    twin = con.execute("SELECT max(id) + 1 FROM player").fetchone()[0]
+    con.execute("INSERT INTO player (id, name) VALUES (?, ?)", [twin, name])
+    for p, rating in ((pid, 80), (twin, 70)):
+        con.execute("INSERT INTO player_rating (player_id, tier, rating) VALUES (?, 'or', ?)", [p, rating])
+    export_all(con, tmp_path / "release")
+    lines: list[str] = []
+    restore_database(tmp_path / "release", tmp_path / "restored.duckdb", log=lines.append)
+    assert any("player_rating : 1 ligne(s) ignorée(s)" in l for l in lines), lines
+    r = duckdb.connect(str(tmp_path / "restored.duckdb"), read_only=True)
+    assert r.execute("SELECT rating FROM player_rating").fetchall() == [(80,)]     # la meilleure note reste
+
+
 def test_restore_refuses_a_release_whose_file_was_altered(con, tmp_path):
     from openfootball.restore import restore_database
     export_all(con, tmp_path / "release")

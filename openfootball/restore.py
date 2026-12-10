@@ -310,12 +310,18 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
         con.execute("""INSERT INTO player_rating (player_id, tier, rating, position, apps, goals, assists, caps, titles, stats_pts, caps_pts, titles_pts, awards_pts)
                        SELECT p.id, x.tier, x.rating, x.position, x.apps, x.goals, x.assists, x.caps, x.titles, x.stats_pts, x.caps_pts, x.titles_pts, x.awards_pts
                        FROM x_player_rating x JOIN _players p ON p.k = coalesce(x.player_qid, 'name:' || x.player)
-                       ON CONFLICT DO NOTHING""")   # deux homonymes sans identifiant partagent une clé : la meilleure note (export trié) reste
+                       ORDER BY x.rating DESC ON CONFLICT DO NOTHING""")   # deux homonymes sans identifiant partagent une clé : la meilleure note (export trié) reste
     if "player_value" in tables:
         con.execute("""INSERT INTO player_value (player_id, season, value_index, age, position, international, level_recent, apps_recent, goals_recent, club_europe, value_eur)
                        SELECT p.id, x.season, x.value_index, x.age, x.position, x.international, x.level_recent, x.apps_recent, x.goals_recent, x.club_europe, x.value_eur
                        FROM x_player_value x JOIN _players p ON p.k = coalesce(x.player_qid, 'name:' || x.player)
-                       ON CONFLICT DO NOTHING""")
+                       ORDER BY x.value_index DESC ON CONFLICT DO NOTHING""")
+    # Une note ou une valeur sans joueur correspondant (homonymes sans identifiant fusionnés, joueur absent de l'export) est ignorée : on le dit, au lieu de la perdre en silence.
+    for table in ("player_rating", "player_value"):
+        if table in tables:
+            lost = con.execute(f"SELECT (SELECT count(*) FROM x_{table}) - (SELECT count(*) FROM {table})").fetchone()[0]
+            if lost:
+                log(f"{table} : {lost} ligne(s) ignorée(s) (homonymes sans identifiant fusionnés, ou joueur absent de la release)")
     counts = {t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
               for t in ("club", "club_season", "player", "player_club_season", "player_career", "player_national", "player_profile")}
     con.close()
