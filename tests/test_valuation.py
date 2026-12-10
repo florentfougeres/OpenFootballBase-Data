@@ -51,3 +51,23 @@ def test_meme_profil_vaut_plus_dans_un_grand_championnat_et_quand_on_est_jeune()
     assert v[1] > v[2]                      # même âge et mêmes stats : le championnat fort pèse
     assert v[1] > v[3]                      # même club et mêmes stats : le plus jeune vaut plus
     assert all(0 <= i <= 100 for (i,) in con.execute("SELECT value_index FROM player_value").fetchall())
+
+
+def test_un_prix_de_transfert_rapproche_la_valeur_du_joueur_puis_s_estompe():
+    import math
+    from openfootball.valuation import _anchor_on_fees
+    con = connect(":memory:")
+    migrate(con)
+    con.execute("INSERT INTO player (id, name) VALUES (1, 'A'), (2, 'B')")
+    for pid in (1, 2):
+        for y in range(2018, 2024):
+            con.execute("INSERT INTO player_value (player_id, season, value_index, score, value_eur) VALUES (?, ?, 50, ?, 10000000)",
+                        [pid, f"{y}–{str(y + 1)[2:]}", math.log(1e7)])
+    # joueur 1 : transféré 30 M€ l'été 2020 (« 2020/21 »), le modèle disait 10 M€ à la fin de 2019–20 ; joueur 2 : prix non communiqué
+    con.execute("""INSERT INTO transfer (id, season, transfer_window, country, kind, player_name, player_id, fee_kind, fee_eur, source_title)
+                   VALUES (1, '2020/21', 'summer', 'ENG', 'transfer', 'A', 1, 'fee', 30000000, 'x'), (2, '2020/21', 'summer', 'ENG', 'transfer', 'B', 2, 'undisclosed', NULL, 'x')""")
+    _anchor_on_fees(con)
+    v = {s: e for s, e in con.execute("SELECT season, value_eur FROM player_value WHERE player_id = 1").fetchall()}
+    assert v["2019–20"] > 14_000_000 > v["2018–19"] > 9_000_000     # la saison du transfert monte le plus (poids 0,38 : 10 M€ x 3^0,38 = 15 M€), la plus lointaine à peine
+    assert v["2020–21"] > v["2021–22"] > v["2023–24"]                  # l'effet décroît
+    assert all(e == 10_000_000 for (e,) in con.execute("SELECT value_eur FROM player_value WHERE player_id = 2").fetchall())

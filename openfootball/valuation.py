@@ -93,6 +93,12 @@ CLUB_EFFECT_FILE = str(Path(__file__).parent / "data" / "club_value_effect.csv")
 STAGE2_LINEAR_BELOW = -2.5                                   # idem vers le bas (le cubique remonterait pour les très petites valeurs)
 # Écart de poste au-dessus de ~1,2 M€ (en log, progressif jusqu'à ~9 M€) : à stats égales, le marché paie plus les défenseurs et gardiens que le modèle (mesuré sur la calibration).
 POS_BOOST = {"DF": 0.12, "GK": 0.10, "MF": 0.03, "FW": -0.03}
+# Ancrage sur les prix de transfert réels (table `transfer`, prix publiés par les listes de Wikipédia). L'écart entre le prix (en euros) et la valeur du modèle à la fenêtre prédit l'écart
+# du modèle à Transfermarkt, de moins en moins avec le temps ; poids mesurés par régression sur les valeurs Transfermarkt (3 500 transferts d'été, 660 d'hiver), indexés par t - y :
+# t = saison de la valeur (« 2015–16 » : 2015), y = saison de la fenêtre (« 2015/16 » : 2015). Été : le prix suit la valeur de fin de saison précédente (t = y - 1) ; hiver : la saison de la fenêtre.
+FEE_WEIGHT = {"summer": {-2: 0.12, -1: 0.38, 0: 0.20, 1: 0.14, 2: 0.12, 3: 0.08, 4: 0.05},
+              "winter": {-1: 0.10, 0: 0.31, 1: 0.12, 2: 0.08, 3: 0.07, 4: 0.07}}
+FEE_RESIDUAL_MAX = 1.5                                       # écart prix / modèle plafonné (en log : x4,5) : un prix mal lu ou un montant lié à des bonus ne doit pas tout déplacer
 STAGE2_TAIL = 1.0                                            # pente de cette droite, en part de la tangente (le haut de l'échelle est peu sûr : on ne l'étire qu'à moitié)
 
 # Expression SQL de chaque variable, sur les colonnes de la table _feat (+ passes décisives par match et palmarès, joints plus bas).
@@ -226,6 +232,35 @@ def _season_label(start: int) -> str:
     return f"{start}–{str(start + 1)[2:]}"
 
 
+def _anchor_on_fees(con: duckdb.DuckDBPyConnection) -> int:
+    """Rapproche la valeur d'un joueur des prix de transfert connus (`FEE_WEIGHT`). Pour chaque transfert payant lié à un joueur : écart r = log(prix en euros) - log(valeur du modèle à la fenêtre),
+    puis chaque saison du joueur gagne poids x r (le transfert dont le poids est le plus fort pour cette saison). À lancer dans la transaction de `compute_values`, une fois `player_value` remplie ;
+    la calibration Transfermarkt (`scripts/calibrate_value`) lit les variables avant ce recalage. Retourne le nombre de lignes déplacées."""
+    w = ", ".join(f"('{k}', {d}, {x})" for k, tab in FEE_WEIGHT.items() for d, x in tab.items())
+    con.execute(f"""CREATE OR REPLACE TEMP TABLE _pv AS SELECT player_id, try_cast(left(season, 4) AS INTEGER) AS t, value_eur FROM player_value""")
+    con.execute(f"""CREATE OR REPLACE TEMP TABLE _adj AS
+        WITH ev AS (SELECT player_id, try_cast(left(season, 4) AS INTEGER) AS y, transfer_window AS win, avg(ln(fee_eur)) AS lf
+                    FROM transfer WHERE kind = 'transfer' AND fee_kind = 'fee' AND fee_eur > 0 AND player_id IS NOT NULL GROUP BY 1, 2, 3),
+             res AS (SELECT e.player_id, e.y, e.win,
+                            greatest(-{FEE_RESIDUAL_MAX}, least({FEE_RESIDUAL_MAX},
+                                e.lf - CASE e.win WHEN 'summer' THEN ln(a.value_eur) ELSE 0.5 * (ln(a.value_eur) + ln(b.value_eur)) END)) AS r
+                     FROM ev e JOIN _pv a ON a.player_id = e.player_id AND a.t = e.y - 1
+                     LEFT JOIN _pv b ON b.player_id = e.player_id AND b.t = e.y
+                     WHERE e.win = 'summer' OR b.value_eur IS NOT NULL),
+             wt(win, d, w) AS (VALUES {w})
+        SELECT r.player_id, r.y + wt.d AS t, wt.w * r.r AS adj
+        FROM res r JOIN wt ON wt.win = r.win
+        QUALIFY row_number() OVER (PARTITION BY r.player_id, r.y + wt.d ORDER BY wt.w DESC, r.y DESC) = 1""")
+    pivot = f"{SMEAR_PIVOT}"
+    con.execute(f"""UPDATE player_value SET score = n.s,
+            value_eur = CAST(greatest({EUR_FLOOR}, round(least({EUR_CEIL}, exp(n.s) * (1 + {SMEAR} / (1 + power(exp(n.s) / {pivot}, {SMEAR_EXP})))) / 10000) * 10000) AS BIGINT),
+            value_index = CAST(greatest(1, least(100, round(100 * ln(greatest(exp(n.s), {EUR_FLOOR}) / {EUR_FLOOR}) / ln(2e8 / {EUR_FLOOR})))) AS INTEGER)
+        FROM (SELECT v.player_id, v.season, round(least(ln({EUR_CEIL}), v.score + a.adj), 4) AS s FROM player_value v
+              JOIN _adj a ON a.player_id = v.player_id AND a.t = try_cast(left(v.season, 4) AS INTEGER)) n
+        WHERE player_value.player_id = n.player_id AND player_value.season = n.season""")
+    return con.execute("SELECT count(*) FROM _adj a JOIN _pv p ON p.player_id = a.player_id AND p.t = a.t").fetchone()[0]
+
+
 def compute_values(con: duckdb.DuckDBPyConnection, *, today: date | None = None, first: int = FIRST_SEASON, log: Callable[[str], None] = print) -> int:
     """Remplace `player_value` : un indice par joueur et par saison depuis `first`. À lancer après `ratings` (statut d'international et poste) et `uefa-ranking`.
     Pour la saison t, « récent » = la saison t et « avant » = la saison t-1 ; l'âge est celui du 30 juin qui la clôt (ou d'aujourd'hui pour la saison en cours)."""
@@ -339,10 +374,12 @@ def compute_values(con: duckdb.DuckDBPyConnection, *, today: date | None = None,
                    round(age, 1), position, international, round(level_r, 3), apps_r, goals_r, round(europe_r, 2), round(lv, 4),
                    CAST(greatest({EUR_FLOOR}, round(least({EUR_CEIL}, exp(lv) * (1 + {SMEAR} / (1 + power(exp(lv) / {SMEAR_PIVOT}, {SMEAR_EXP})))) / 10000) * 10000) AS BIGINT)
             FROM w""")
+        anchored = _anchor_on_fees(con)
         con.execute("COMMIT")
     except Exception:
         con.execute("ROLLBACK")
         raise
     n = con.execute("SELECT count(*) FROM player_value").fetchone()[0]
+    log(f"  prix de transfert : {anchored} valeurs ancrées")
     log(f"  valeur : {n} indices (joueur, saison) de {_season_label(first)} à {_season_label(cur)}")
     return n
