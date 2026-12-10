@@ -34,6 +34,7 @@ if [ "${RESUME:-}" != export ]; then
   # Cartes et valeurs : recalculées sur les effectifs et statistiques à jour (sans cela la release perdrait les tables `player_rating` et `player_value`)
   $OF uefa-ranking || echo "classement UEFA : échec ignoré, celui de la release précédente est conservé"
   $OF sitelinks || echo "notoriété : échec ignoré (Wikidata indisponible), les nouveaux joueurs seront évalués sans ce signal"   # reprenable : seuls les nouveaux joueurs sont relus
+  $OF transfer-lists || echo "listes de transferts : échec ignoré (Wikipedia indisponible), table de la release précédente conservée"   # mouvements et prix (21 pays)
   $OF ratings                                                   # cartes des joueurs (note, palier, poste, sélections, palmarès)
   $OF values                                                    # valeur estimée par joueur et par saison
 fi

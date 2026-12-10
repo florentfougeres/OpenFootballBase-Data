@@ -187,6 +187,55 @@ class WikipediaClient:
             self._cache_put(cached)
         return cached.wikitext.split("\n") if cached.wikitext else []
 
+    def category_members(self, category: str) -> list[str]:
+        """Titres des pages d'une catégorie (« Category:Lists of French football transfers »), espace principal seulement. En cache."""
+        key = f"category:{category}"
+        cached = self._cache_get(key)
+        if cached is None:
+            if self._offline:
+                return []
+            titles: list[str] = []
+            params = {"action": "query", "list": "categorymembers", "cmtitle": category, "cmlimit": 500, "cmnamespace": 0}
+            while True:
+                data = self._call(params)
+                if "query" not in data:
+                    raise WikipediaError(f"catégorie {category!r}: {str(data)[:120]}")
+                titles += [m["title"] for m in data["query"]["categorymembers"]]
+                if "continue" not in data:
+                    break
+                params = {**params, **data["continue"]}
+            cached = Page(title=key, exists=True, wikitext="\n".join(titles))
+            self._cache_put(cached)
+        return cached.wikitext.split("\n") if cached.wikitext else []
+
+    def resolve_titles(self, titles: list[str]) -> dict[str, str]:
+        """Titre canonique de chaque titre (redirections et normalisation suivies) : « A.S. Roma » -> « AS Roma ». Sans contenu, 50 titres par requête, en cache."""
+        out: dict[str, str] = {}
+        todo: list[str] = []
+        for t in dict.fromkeys(titles):
+            cached = self._cache_get(f"redirect:{t}")
+            if cached is not None:
+                out[t] = cached.wikitext or t
+            elif self._offline or "|" in t or not t.strip():
+                out[t] = t
+            else:
+                todo.append(t)
+        for i in range(0, len(todo), 50):
+            batch = todo[i:i + 50]
+            data = self._call({"action": "query", "titles": "|".join(batch), "redirects": 1})
+            q = data.get("query")
+            if q is None:
+                raise WikipediaError(f"redirections: {str(data)[:120]}")
+            moved = {x["from"]: x["to"] for x in q.get("normalized", [])}
+            redirected = {x["from"]: x["to"] for x in q.get("redirects", [])}
+            for t in batch:
+                a = moved.get(t, t)
+                for _ in range(3):                                   # redirection de redirection
+                    a = redirected.get(a, a)
+                out[t] = a
+                self._cache_put(Page(title=f"redirect:{t}", exists=True, wikitext=a))
+        return out
+
     def get_page_as_of(self, title: str, before: str) -> Page:
         """La page telle qu'elle était à la date `before` (ISO 8601) : dernière révision antérieure. En cache (une révision passée ne change pas)."""
         key = f"asof:{before}:{title}"

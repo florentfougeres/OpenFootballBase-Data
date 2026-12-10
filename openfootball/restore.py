@@ -110,7 +110,7 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
         con.execute(f"CREATE TEMP VIEW {view} AS SELECT * FROM read_parquet({_paths(data, files)}, union_by_name = true)")
 
     for name in ("club", "competition", "country", "season", "career", "national", "birth", "entity_wiki", "player_profile",
-                 "squad_source", "known_gap", "competition_club", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "player_external_id", "top_scorer", "points_adjustment", "competition_brand", "club_page_stat","tournament_squad", "tournament_edition", "national_team", "national_team_record", "national_team_honour", "national_team_squad", "national_team_alias", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "match", "match_goal", "match_lineup", "match_card", "match_competition", "player_openfootball", "player_rating", "player_value"):
+                 "squad_source", "known_gap", "competition_club", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "player_external_id", "top_scorer", "points_adjustment", "competition_brand", "club_page_stat","tournament_squad", "tournament_edition", "national_team", "national_team_record", "national_team_honour", "national_team_squad", "national_team_alias", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "match", "match_goal", "match_lineup", "match_card", "match_competition", "player_openfootball", "player_rating", "player_value", "transfer"):
         if name in tables:
             stage(f"x_{name}", [tables[name]])
     stage("x_squad", [s["files"]["squad"]["path"] for s in seasons.values()])
@@ -316,6 +316,16 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
                        SELECT p.id, x.season, x.value_index, x.age, x.position, x.international, x.level_recent, x.apps_recent, x.goals_recent, x.club_europe, x.value_eur
                        FROM x_player_value x JOIN _players p ON p.k = coalesce(x.player_qid, 'name:' || x.player)
                        ORDER BY x.value_index DESC ON CONFLICT DO NOTHING""")
+    if "transfer" in tables:
+        con.execute("""INSERT INTO transfer (id, season, transfer_window, country, kind, moved_on, end_on, player_name, player_link, player_id, nationality,
+                       from_club, from_link, from_club_id, to_club, to_link, to_club_id, fee_text, fee_kind, fee_amount, fee_currency, fee_eur, source_title)
+                       SELECT row_number() OVER (), x.season, x.transfer_window, x.country, x.kind, CAST(x.moved_on AS DATE), CAST(x.end_on AS DATE), x.player_name, x.player_link,
+                              coalesce(pq.id, pl.player_id), x.nationality, x.from_club, x.from_link, coalesce(cf.id, cf2.id), x.to_club, x.to_link, coalesce(ct.id, ct2.id),
+                              x.fee_text, x.fee_kind, x.fee_amount, x.fee_currency, x.fee_eur, x.source_title
+                       FROM x_transfer x LEFT JOIN _players pq ON pq.k = coalesce(x.player_qid, 'name:' || x.player)
+                       LEFT JOIN player_link pl ON pl.link_lang = 'en' AND pl.link_title = x.player_link
+                       LEFT JOIN club cf ON cf.wikipedia_title = x.from_club_key LEFT JOIN club ct ON ct.wikipedia_title = x.to_club_key
+                       LEFT JOIN club cf2 ON cf2.wikipedia_title = x.from_link LEFT JOIN club ct2 ON ct2.wikipedia_title = x.to_link""")
     # Une note ou une valeur sans joueur correspondant (homonymes sans identifiant fusionnés, joueur absent de l'export) est ignorée : on le dit, au lieu de la perdre en silence.
     for table in ("player_rating", "player_value"):
         if table in tables:

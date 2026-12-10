@@ -33,6 +33,7 @@ from openfootball.valuation import compute_values, import_sitelinks, import_uefa
 from openfootball.awards import import_awards, import_ballon_dor
 from openfootball.clubstats import import_club_stats
 from openfootball.deductions import import_deductions
+from openfootball.transferlists import CATEGORIES as TRANSFER_CATEGORIES, consolidate_movements, import_transfer_lists
 from openfootball.topscorers import import_top_scorers
 from openfootball.nationals import import_national_titles
 from openfootball.teams import import_national_teams
@@ -840,6 +841,22 @@ def deductions_cmd(args: argparse.Namespace) -> int:
     return 0
 
 
+def transfer_lists_cmd(args: argparse.Namespace) -> int:
+    """Listes de transferts de Wikipédia (une page par fenêtre et par pays) : qui a bougé, entre quels clubs, et le prix quand la page le donne."""
+    con = connect(args.db)
+    migrate(con)
+    os.environ.pop("OPENFOOTBALL_FRESH", None)
+    client = WikipediaClient("cache/wikipedia_transfers")
+    os.environ["OPENFOOTBALL_FRESH"] = "1"                       # le client « frais » relit chaque page une fois ; l'autre garde le cache
+    fresh = WikipediaClient("cache/wikipedia_transfers")
+    os.environ.pop("OPENFOOTBALL_FRESH", None)
+    since = 0 if args.fresh else current_start_year() - 1        # --fresh : tout ; sinon la saison en cours et la précédente (le reste vient du cache)
+    stats = import_transfer_lists(con, client, args.country or None, recent_client=fresh, recent_from=since)
+    print(dict(stats))
+    print("recoupement avec les mouvements des pages de club :", dict(consolidate_movements(con)))
+    return 0
+
+
 def clubstats_cmd(args: argparse.Namespace) -> int:
     """Statistiques des pages « saison du club » des cinq grands championnats (en et langues locales), consolidées à l'export avec celles des pages de joueurs."""
     con = connect(args.db)
@@ -1268,6 +1285,11 @@ def main(argv: list[str] | None = None) -> int:
     dd.add_argument("--since", type=int, default=2000)
     dd.add_argument("--current-only", action="store_true", help="ne relit que la saison en cours (passage hebdomadaire)")
     dd.set_defaults(func=deductions_cmd)
+    tl = sub.add_parser("transfer-lists", help="listes de transferts de Wikipédia (21 pays) : mouvements et prix")
+    tl.add_argument("--db", default=DB_DEFAULT)
+    tl.add_argument("--country", action="append", choices=sorted(TRANSFER_CATEGORIES), help="un pays seulement (répétable) ; par défaut les vingt et un")
+    tl.add_argument("--fresh", action="store_true", help="relit toutes les pages ; par défaut seulement les fenêtres de la saison en cours et de la précédente")
+    tl.set_defaults(func=transfer_lists_cmd)
     cst = sub.add_parser("clubstats", help="statistiques des pages « saison du club » (cinq grands championnats)")
     cst.add_argument("--db", default=DB_DEFAULT)
     cst.add_argument("--wd-cache", default="cache/wikidata")

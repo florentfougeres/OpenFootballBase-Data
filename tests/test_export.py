@@ -175,6 +175,39 @@ def test_restore_reports_the_ratings_lost_to_unidentified_namesakes(con, tmp_pat
     assert r.execute("SELECT rating FROM player_rating").fetchall() == [(80,)]     # la meilleure note reste
 
 
+def test_restore_keeps_the_transfer_lists(con, tmp_path):
+    """Les transferts des listes Wikipédia survivent à une restauration : joueur retrouvé par son QID, clubs par leur titre, prix intacts."""
+    from openfootball.restore import compare_with_release, restore_database
+    pid, name = con.execute("SELECT id, name FROM player ORDER BY id LIMIT 1").fetchone()
+    con.execute("INSERT INTO player_wikidata VALUES (?, 'Q4242')", [pid])
+    club = con.execute("SELECT id, wikipedia_title FROM club ORDER BY id LIMIT 1").fetchone()
+    con.execute("""INSERT INTO transfer (id, season, transfer_window, country, kind, moved_on, player_name, player_link, player_id, from_club, from_link,
+                   to_club, to_link, to_club_id, fee_text, fee_kind, fee_amount, fee_currency, fee_eur, source_title)
+                   VALUES (1, '2023/24', 'summer', 'ENG', 'transfer', DATE '2023-07-01', ?, ?, ?, 'Elsewhere', NULL, 'Dest', ?, ?, '\u00a312m', 'fee', 12000000, 'GBP', 14000000, 'List of English football transfers summer 2023'),
+                          (2, '2023/24', 'summer', 'FRA', 'loan', NULL, 'Unknown Player', NULL, NULL, 'A', NULL, 'B', NULL, NULL, NULL, 'loan', NULL, NULL, NULL, 'List of French football transfers summer 2023')""",
+                [name, name, pid, club[1], club[0]])
+    export_all(con, tmp_path / "release")
+    restore_database(tmp_path / "release", tmp_path / "restored.duckdb", log=lambda s: None)
+    assert compare_with_release(tmp_path / "restored.duckdb", tmp_path / "release") == []
+    r = duckdb.connect(str(tmp_path / "restored.duckdb"), read_only=True)
+    got = r.execute("SELECT player_id IS NOT NULL, to_club_id IS NOT NULL, fee_eur, moved_on FROM transfer WHERE country = 'ENG'").fetchone()
+    assert got == (True, True, 14000000, __import__("datetime").date(2023, 7, 1))
+    assert r.execute("SELECT count(*) FROM transfer").fetchone()[0] == 2
+
+
+def test_restore_keeps_a_transfer_matched_by_name_without_links(con, tmp_path):
+    """Un joueur sans QID et un club rapprochés par leur nom (aucun lien dans la liste) gardent leurs identifiants à la restauration."""
+    from openfootball.restore import restore_database
+    pid, name = con.execute("SELECT id, name FROM player WHERE id NOT IN (SELECT player_id FROM player_wikidata) ORDER BY id LIMIT 1").fetchone()
+    club = con.execute("SELECT id, wikipedia_title FROM club WHERE wikipedia_title IS NOT NULL ORDER BY id LIMIT 1").fetchone()
+    con.execute("""INSERT INTO transfer (id, season, transfer_window, country, kind, player_name, player_id, from_club, to_club, to_club_id, fee_kind, source_title)
+                   VALUES (1, '2023/24', 'summer', 'FRA', 'transfer', 'Another spelling', ?, 'X', 'Y', ?, 'free', 'List of French football transfers summer 2023')""", [pid, club[0]])
+    export_all(con, tmp_path / "release")
+    restore_database(tmp_path / "release", tmp_path / "restored.duckdb", log=lambda s: None)
+    r = duckdb.connect(str(tmp_path / "restored.duckdb"), read_only=True)
+    assert r.execute("SELECT player_id, to_club_id FROM transfer").fetchone() == (pid, club[0])
+
+
 def test_restore_refuses_a_release_whose_file_was_altered(con, tmp_path):
     from openfootball.restore import restore_database
     export_all(con, tmp_path / "release")

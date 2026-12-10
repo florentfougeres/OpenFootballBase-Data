@@ -109,6 +109,14 @@ SELECT w.qid AS player_qid, p.name AS player, v.season, v.value_index, v.age, v.
 FROM player_value v JOIN player p ON p.id = v.player_id LEFT JOIN player_wikidata w ON w.player_id = p.id
 ORDER BY coalesce(w.qid, 'name:' || p.name), v.season"""
 
+_TRANSFER = """
+SELECT t.season, t.transfer_window, t.country, t.kind, strftime(t.moved_on, '%Y-%m-%d') AS moved_on, strftime(t.end_on, '%Y-%m-%d') AS end_on,
+       w.qid AS player_qid, p.name AS player, t.player_name, t.player_link, t.nationality, t.from_club, t.from_link, cf.wikipedia_title AS from_club_key,
+       t.to_club, t.to_link, ct.wikipedia_title AS to_club_key, t.fee_text, t.fee_kind, t.fee_amount, t.fee_currency, t.fee_eur, t.source_title
+FROM transfer t LEFT JOIN player_wikidata w ON w.player_id = t.player_id LEFT JOIN player p ON p.id = t.player_id
+LEFT JOIN club cf ON cf.id = t.from_club_id LEFT JOIN club ct ON ct.id = t.to_club_id
+ORDER BY t.season, t.transfer_window, t.country, t.source_title, t.moved_on NULLS LAST, t.player_name, t.kind, t.from_club, t.to_club, t.fee_amount"""
+
 _STAT_CLUB = """
 SELECT w.qid AS player_qid, p.name AS player, c.seq, c.club, c.club_link, coalesce(cl.wikidata_qid, m.qid) AS club_qid, c.season, c.division,
        c.competition_group, c.apps, c.goals, c.assists
@@ -336,6 +344,8 @@ def export_all(con: duckdb.DuckDBPyConnection, out_dir: str | Path) -> dict:
         manifest["tables"]["player_rating"] = _write(con, _RATING, out, "player_rating", "player_rating")
     if con.execute("SELECT count(*) FROM player_value").fetchone()[0]:                       # indice de valeur : publié seulement si `values` a été lancé
         manifest["tables"]["player_value"] = _write(con, _VALUE, out, "player_value", "player_value")
+    if con.execute("SELECT count(*) FROM transfer").fetchone()[0]:                           # transferts des listes de Wikipédia : publiés seulement si `transfer-lists` a été lancé
+        manifest["tables"]["transfer"] = _write(con, _TRANSFER, out, "transfer", "transfer")
     if con.execute("SELECT count(*) FROM top_scorer").fetchone()[0]:                         # classements des buteurs : publiés seulement si `topscorers` a été lancé
         manifest["tables"]["top_scorer"] = _write(con, _TOP_SCORER, out, "top_scorer", "top_scorer")
     if con.execute("SELECT count(*) FROM points_adjustment").fetchone()[0]:                  # retraits de points : publiés seulement si `deductions` a été lancé

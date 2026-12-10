@@ -273,6 +273,7 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
             "award": "Distinction (`BALLON_DOR`, `FIFA_WORLD_PLAYER`, `FIFA_BEST`, `UEFA_BEST_PLAYER`, `GOLDEN_SHOE`, `AFRICAN_FOOTBALLER_FF`, `AFRICAN_FOOTBALLER_CAF`, `SOUTH_AMERICAN_EL_MUNDO`, `SOUTH_AMERICAN_EL_PAIS`, `GOLDEN_BOY`, `KOPA`, `YASHIN`, `GERD_MULLER`, `PFA_PLAYERS`, `FWA`, `UCL_PLAYER`, `UCL_YOUNG_PLAYER`, `UCL_GOALKEEPER`, `UCL_DEFENDER`, `UCL_MIDFIELDER`, `UCL_FORWARD`, `UEFA_TEAM_OF_THE_YEAR`, `FIFPRO_WORLD_XI`). Les prix « à saison » sont datés de l'année où la saison se termine.",
             "year": "Année de l'édition (de la cérémonie, ou de la fin de la saison).",
             "rank": "Rang (1 = lauréat ; plusieurs lauréats en cas d'ex æquo). Certaines éditions ne donnent que le podium. Pour un « onze », ordre de la liste : gardien, défenseurs, milieux, attaquants.",
+            "player": "Nom du joueur dans la table `squad` (clé de repli `name:<nom>` quand `player_qid` est vide) ; vide si le joueur n'est pas reconnu.",
             "player_name": "Nom du joueur.",
             "player_qid": "QID Wikidata du joueur (clé de jointure avec `squad.player_qid`) ; vide si sa page n'a pas d'élément.",
             "club_name": "Club au moment de l'édition, tel qu'écrit sur la page.",
@@ -612,6 +613,35 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
             "source_title": "Titre de la page lue.",
         },
     ),
+    "transfer": (
+        "Transferts et prêts lus dans les listes de transferts de Wikipédia (une page par fenêtre et par pays : « List of English football transfers summer 2025 »). "
+        "Le prix n'existe que quand la page le donne (surtout Angleterre, Espagne, Italie) ; les listes française et allemande n'en ont presque jamais. "
+        "Un même mouvement lu dans deux listes (sortie d'un club, entrée dans l'autre) est fusionné.", "(season, transfer_window, country, source_title, player_name, from_club, to_club)",
+        {
+            "season": "Saison de la date du mouvement (1er juillet), ou de la fenêtre de la page quand la ligne n'a pas de date. Exemple `2025/26`.",
+            "transfer_window": "`summer` ou `winter`, d'après le titre de la page.",
+            "country": "Pays de la liste : `ENG`, `FRA`, `ESP`, `DEU`, `ITA`.",
+            "kind": "`transfer` ou `loan` (prêt).",
+            "moved_on": "Date du mouvement (`AAAA-MM-JJ`). Vide pour les listes par club (France, Allemagne, une partie de l'Espagne) qui ne donnent pas de date.",
+            "end_on": "Fin du prêt, quand la page la donne.",
+            "player_qid": "QID Wikidata du joueur, quand il est dans la base. Vide sinon.",
+            "player_name": "Nom du joueur, tel qu'écrit dans la liste.",
+            "player_link": "Titre de la page Wikipedia anglaise du joueur.",
+            "nationality": "Code pays du drapeau de la liste, quand il y en a un.",
+            "from_club": "Club de départ, tel qu'écrit (`Unattached` : sans club).",
+            "from_link": "Titre de la page Wikipedia anglaise du club de départ (même clé que la table `club`).",
+            "from_club_key": "Clé du club de départ dans les tables `club` et `squad` (colonne `club`) ; vide si le club n'est pas reconnu.",
+            "to_club": "Club d'arrivée, tel qu'écrit.",
+            "to_link": "Titre de la page Wikipedia anglaise du club d'arrivée (même clé que la table `club`).",
+            "to_club_key": "Clé du club d'arrivée dans les tables `club` et `squad` (colonne `club`) ; vide si le club n'est pas reconnu.",
+            "fee_text": "La cellule « Fee » de la liste, nettoyée (`£12m`, `Free`, `Undisclosed`…).",
+            "fee_kind": "`fee` (montant connu), `free`, `undisclosed`, `loan`, `swap`. Vide : la liste ne dit rien du prix.",
+            "fee_amount": "Montant publié, dans la monnaie de la page. Jamais pour un prêt ni une copropriété.",
+            "fee_currency": "`GBP`, `EUR` ou `USD`.",
+            "fee_eur": "Montant en euros, au taux moyen de l'année du transfert : APPROXIMATIF (de quoi comparer des ordres de grandeur, pas un prix exact).",
+            "source_title": "Titre de la page Wikipedia d'où vient la ligne.",
+        },
+    ),
     "top_scorer": (
         "Classement des buteurs de chaque championnat et de chaque saison, lu dans le tableau « Top scorers » de la page Wikipedia de la saison (aucun autre calcul). "
         "Le rang est recalculé sur les buts (classement standard : 1, 2, 2, 4).", "(competition, season, rank, player_name)",
@@ -671,7 +701,7 @@ TABLES: dict[str, tuple[str, str, dict[str, str]]] = {
     ),
 }
 
-ORDER = ["squad", "club_season", "squad_source", "club", "competition", "competition_brand", "country", "season", "competition_club","known_gap", "career", "national", "stat_club", "club_page_stat", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "points_adjustment", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "national_team", "national_team_record", "national_team_honour", "national_team_squad", "national_team_alias", "player_profile", "birth", "entity_wiki"]
+ORDER = ["squad", "club_season", "squad_source", "club", "competition", "competition_brand", "country", "season", "competition_club","known_gap", "career", "national", "stat_club", "club_page_stat", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "match", "match_competition", "match_goal", "match_lineup", "match_card", "player_openfootball", "player_external_id", "top_scorer", "points_adjustment", "transfer", "tournament_squad", "tournament_edition", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "national_team", "national_team_record", "national_team_honour", "national_team_squad", "national_team_alias", "player_profile", "birth", "entity_wiki"]
 
 INTRO = """# OpenFootballBase — dictionnaire de données
 
