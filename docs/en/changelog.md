@@ -4,6 +4,9 @@
 
 Published data releases, newest first. Names follow [semantic versioning](https://semver.org): **major** = incompatible schema change, **minor** = new data (league, country, cup, table, column), **patch** = data fixes. Each release is `Data X.Y.Z` with tag `data-X.Y.Z` ([how to publish](publishing-a-release.md)). Changes to the site and tooling that are not tied to a data release are listed under "Site and tooling".
 
+## Data 1.45.5 — 2026-12-10
+- **Fixed**: the daily release 1.45.4 had lost the player cards (`player_rating`) and values (`player_value`): `restore-db` did not restore them and the daily pass does not recompute them, so the export left them out. `restore-db` now restores both from the release, and 1.45.5 publishes them again (cards and values recomputed on the day's data).
+
 ## Data 1.45.3 — 2026-12-09
 - **Player cards**: the top of the gold tier is stretched (the rating follows the rank within the tier raised to the power 3). Gold has about 2,500 players, and the top 10 % all got 89; now only the top handful do, and a player like Bruno Fernandes (89) is no longer level with Mason Mount or Noussair Mazraoui (87).
 

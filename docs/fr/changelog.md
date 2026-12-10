@@ -4,6 +4,9 @@
 
 Les releases de données publiées, la plus récente d'abord. Les noms suivent le [versionnage sémantique](https://semver.org/lang/fr/) : **majeure** = changement de schéma incompatible, **mineure** = nouvelles données (championnat, pays, coupe, table, colonne), **correctif** = corrections de données. Chaque release s'appelle `Data X.Y.Z` avec le tag `data-X.Y.Z` ([comment publier](publishing-a-release.md)). Les changements du site et des outils qui ne sont pas liés à une release de données sont listés sous « Site et outils ».
 
+## Data 1.45.5 — 2026-12-10
+- **Corrigé** : la release quotidienne 1.45.4 avait perdu les cartes (`player_rating`) et les valeurs (`player_value`) des joueurs : `restore-db` ne les restaurait pas et le passage quotidien ne les recalcule pas, donc l'export les omettait. `restore-db` restaure maintenant les deux depuis la release, et la 1.45.5 les publie de nouveau (cartes et valeurs recalculées sur les données du jour).
+
 ## Data 1.45.3 — 2026-12-09
 - **Cartes de joueur** : le haut de l'or est étiré (la note suit le rang dans le niveau élevé à la puissance 3). L'or compte environ 2 500 joueurs, et les 10 % du haut recevaient tous 89 ; seuls les tout premiers l'ont maintenant, et un joueur comme Bruno Fernandes (89) n'est plus au niveau de Mason Mount ou Noussair Mazraoui (87).
 

@@ -110,7 +110,7 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
         con.execute(f"CREATE TEMP VIEW {view} AS SELECT * FROM read_parquet({_paths(data, files)}, union_by_name = true)")
 
     for name in ("club", "competition", "country", "season", "career", "national", "birth", "entity_wiki", "player_profile",
-                 "squad_source", "known_gap", "competition_club", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "player_external_id", "top_scorer", "points_adjustment", "competition_brand", "club_page_stat","tournament_squad", "tournament_edition", "national_team", "national_team_record", "national_team_honour", "national_team_squad", "national_team_alias", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "match", "match_goal", "match_lineup", "match_card", "match_competition", "player_openfootball"):
+                 "squad_source", "known_gap", "competition_club", "stat_club", "stat_national", "stat_source", "winner", "award", "national_title", "coach", "coach_profile", "coach_career", "player_external_id", "top_scorer", "points_adjustment", "competition_brand", "club_page_stat","tournament_squad", "tournament_edition", "national_team", "national_team_record", "national_team_honour", "national_team_squad", "national_team_alias", "selection_match", "selection_goal", "selection_appearance", "selection_callup", "selection_coach", "match", "match_goal", "match_lineup", "match_card", "match_competition", "player_openfootball", "player_rating", "player_value"):
         if name in tables:
             stage(f"x_{name}", [tables[name]])
     stage("x_squad", [s["files"]["squad"]["path"] for s in seasons.values()])
@@ -305,6 +305,17 @@ def restore_database(data_dir: str | Path, db_path: str | Path, *, log: Callable
     for table, columns in (("player_openfootball", "x.height_cm, x.birth_place"), ("player_external_id", "x.transfermarkt_id, x.fbref_id")):
         if table in tables:
             con.execute(f"INSERT INTO {table} SELECT w.player_id, {columns} FROM x_{table} x JOIN player_wikidata w ON w.qid = x.player_qid ON CONFLICT DO NOTHING")
+    # Cartes et valeurs : calculées par `ratings` et `values`, mais publiées. Sans elles, un passage qui ne les recalcule pas (le quotidien) les ferait disparaître de la release suivante.
+    if "player_rating" in tables:
+        con.execute("""INSERT INTO player_rating (player_id, tier, rating, position, apps, goals, assists, caps, titles, stats_pts, caps_pts, titles_pts, awards_pts)
+                       SELECT p.id, x.tier, x.rating, x.position, x.apps, x.goals, x.assists, x.caps, x.titles, x.stats_pts, x.caps_pts, x.titles_pts, x.awards_pts
+                       FROM x_player_rating x JOIN _players p ON p.k = coalesce(x.player_qid, 'name:' || x.player)
+                       ON CONFLICT DO NOTHING""")   # deux homonymes sans identifiant partagent une clé : la meilleure note (export trié) reste
+    if "player_value" in tables:
+        con.execute("""INSERT INTO player_value (player_id, season, value_index, age, position, international, level_recent, apps_recent, goals_recent, club_europe, value_eur)
+                       SELECT p.id, x.season, x.value_index, x.age, x.position, x.international, x.level_recent, x.apps_recent, x.goals_recent, x.club_europe, x.value_eur
+                       FROM x_player_value x JOIN _players p ON p.k = coalesce(x.player_qid, 'name:' || x.player)
+                       ON CONFLICT DO NOTHING""")
     counts = {t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
               for t in ("club", "club_season", "player", "player_club_season", "player_career", "player_national", "player_profile")}
     con.close()
